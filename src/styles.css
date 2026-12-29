@@ -445,3 +445,78 @@ select:focus-visible {
     box-shadow: none;
   }
 }
+
+/* ==========================================
+   CARTAS — VINTAGE AFETIVA
+   Papel antigo, preservado e legível
+========================================== */
+
+.letter-paper {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(133, 94, 62, .13), transparent 35%),
+    radial-gradient(ellipse at 100% 0%, rgba(155, 116, 77, .10), transparent 32%),
+    radial-gradient(ellipse at 100% 100%, rgba(133, 94, 62, .12), transparent 36%),
+    radial-gradient(ellipse at 0% 100%, rgba(155, 116, 77, .09), transparent 32%),
+    radial-gradient(ellipse at 50% 45%, #f8f0df 0%, #f2e6d1 100%);
+  border: 1px solid #d8c4a8;
+  border-radius: 3px;
+  box-shadow:
+    0 15px 35px rgba(75, 55, 39, .12),
+    inset 0 0 35px rgba(135, 99, 62, .09);
+  padding: 48px clamp(23px, 6vw, 46px) 42px;
+}
+
+/* Moldura delicada de papelaria */
+.letter-paper::after {
+  content: "";
+  position: absolute;
+  inset: 13px;
+  border: 1px solid rgba(151, 115, 79, .22);
+  pointer-events: none;
+}
+
+/* Selo discreto no canto superior */
+.letter-paper::before {
+  content: "✦";
+  position: absolute;
+  top: 15px;
+  right: 22px;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #95666a, #70454b);
+  color: #f4e6d5;
+  font-size: 12px;
+  box-shadow: 0 2px 6px rgba(80, 48, 43, .16);
+  z-index: 2;
+}
+
+.letter-body {
+  position: relative;
+  color: #51463b;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 16px;
+  line-height: 1.95;
+  letter-spacing: .05px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .letter-paper {
+    padding: 48px 23px 32px;
+  }
+
+  .letter-paper::after {
+    inset: 9px;
+  }
+
+  .letter-body {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+}
