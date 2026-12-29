@@ -144,3 +144,26 @@
 .spotify-link{display:inline-flex;align-items:center;gap:7px;margin:12px 0 8px;padding:10px 15px;border-radius:999px;background:#e2eee5;color:#376b4c;font-size:13px;font-weight:700;text-decoration:none;transition:transform .2s,background .2s}
 .spotify-link:hover{background:#d4e8d9;transform:translateY(-1px)}
 .spotify-link-small{margin:8px 0 0;padding:7px 11px;font-size:11px}
+
+
+/* Calendário afetivo — dias selecionáveis e agenda diária */
+.calendar-enhanced{padding:clamp(14px,3vw,22px)}
+.calendar-day-button{width:100%;border:0;cursor:pointer;font:inherit;transition:background .18s,transform .18s}
+.calendar-day-button:hover{background:#eaf1eb;transform:translateY(-1px)}
+.calendar-day-button.selected-day{background:#dce9df;color:#426d60;box-shadow:inset 0 0 0 1px #bfd3c4}
+.calendar-day-button.is-today{outline:1px solid #b78d98;outline-offset:-2px}
+.calendar-day-button:focus-visible{outline:2px solid #7d9e8c;outline-offset:2px}
+.calendar-day-events{margin-top:24px;padding:20px 0 4px;border-top:1px solid #e8e4da}
+.calendar-events-heading h4{font:600 21px 'Playfair Display',serif;color:#496b60;text-transform:capitalize;margin:4px 0 15px}
+.calendar-event-list{display:flex;flex-direction:column;gap:9px}
+.calendar-event-card{display:flex;align-items:center;gap:13px;padding:13px 14px;border:1px solid #ebe6dc;border-radius:13px;background:#fffdf8;color:#536b60}
+.calendar-event-symbol{width:38px;height:38px;flex:none;border-radius:12px;background:#eaf0e9;display:grid;place-items:center;color:#648476;font-size:20px}
+.calendar-event-card>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.calendar-event-card strong{font:600 16px 'Playfair Display',serif;color:#4c6b60;overflow-wrap:anywhere}
+.calendar-event-card small{font-size:11px;color:#92978b}
+.calendar-event-card.event-music .calendar-event-symbol{background:#f1e7ef;color:#a17b98}
+.calendar-event-card.event-memory .calendar-event-symbol,.calendar-event-card.event-letter .calendar-event-symbol,.calendar-event-card.event-unlock .calendar-event-symbol{background:#f4e9e9;color:#a77f88}
+.calendar-event-card.event-workout .calendar-event-symbol{background:#e6eee8;color:#5f8978}
+.calendar-no-events{padding:18px;border-radius:13px;background:#f7f5ef;color:#92968a;font:italic 14px/1.7 'Playfair Display',serif;text-align:center}
+.calendar-footnote{margin-top:18px}
+@media(max-width:600px){.calendar-day-button{min-height:44px}.calendar-event-card{padding:11px}.calendar-events-heading h4{font-size:19px}}
