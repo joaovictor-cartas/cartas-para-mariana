@@ -86,3 +86,19 @@
 .timeline-music .timeline-dot{background:#ad91b1;box-shadow:0 0 0 1px #d2bfd5}
 .timeline-milestone .timeline-dot{background:#c29b70;box-shadow:0 0 0 1px #dfc9a9}
 @media(max-width:600px){.timeline-list{margin-top:22px}.timeline-item{grid-template-columns:20px minmax(0,1fr);gap:9px;padding-bottom:16px}.timeline-card{padding:14px}.timeline-card h3{font-size:18px}.timeline-body{font-size:13px}.timeline-image{max-height:230px}}
+
+/* Cartas — papel, leitura e abertura programada */
+.letter-card{position:relative;transition:transform .18s ease,box-shadow .18s ease}
+.letter-card:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(57,76,65,.10)}
+.letter-card-locked{cursor:not-allowed;background:linear-gradient(135deg,#f7f1ed,#f2eee8);border-style:dashed;opacity:.88}
+.letter-card-locked .letter-number{background:#eee5e3;color:#a47e83}
+.letter-card-locked .letter-meta h3{color:#8e7779;font-style:italic}
+.letter-locked-panel{margin:35px auto;padding:clamp(28px,6vw,52px);max-width:560px;text-align:center;background:linear-gradient(145deg,#fffdf8,#f3eee7);border:1px solid #e9e1d6;border-radius:20px;box-shadow:0 12px 32px rgba(64,70,56,.08);color:#8d9b8d}
+.letter-locked-panel>svg{color:#b28c98;margin:0 auto 18px}
+.letter-locked-panel h2{font:600 clamp(25px,5vw,34px)/1.2 'Playfair Display',serif;color:#526e63;margin:10px 0 14px}
+.letter-locked-panel p:last-child{font:italic 15px/1.7 'Playfair Display',serif;color:#8b8d82;margin:0}
+.letter-paper{position:relative;background:#fffdf8 url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");border:1px solid #eee6d9;box-shadow:0 12px 35px rgba(65,58,47,.07)}
+.letter-paper:before{content:"";position:absolute;top:-9px;left:50%;width:66px;height:19px;transform:translateX(-50%) rotate(-2deg);background:rgba(218,199,171,.42)}
+.letter-form input[type=date]{color-scheme:light}
+.letter-form .muted{margin:0 0 5px;padding:11px 13px;background:#f1f4ee;border-radius:10px;color:#778a7d}
+@media(max-width:600px){.letter-locked-panel{margin:24px auto;padding:30px 20px}.letter-paper{padding:24px 19px}.letter-body{font-size:15px;line-height:1.95}}
