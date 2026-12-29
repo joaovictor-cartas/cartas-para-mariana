@@ -709,3 +709,265 @@ select:focus-visible {
     line-height: 1.9;
   }
 }
+
+/* ==========================================
+   TERMO — ACABAMENTO VINTAGE
+   Identidade visual Cartas para Mariana
+========================================== */
+
+.termo-page {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 8px 0 30px;
+  color: #52675e;
+}
+
+.termo-page .termo-intro {
+  text-align: center;
+  margin: 18px 0 30px;
+}
+
+.termo-page .termo-intro h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 7vw, 40px);
+  color: #75545a;
+  margin: 12px 0;
+}
+
+.termo-page .termo-intro p {
+  color: #899187;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.termo-page .termo-panel {
+  background: #fffdf8;
+  border: 1px solid #e9dfd3;
+  border-radius: 20px;
+  padding: 24px;
+  margin: 18px 0;
+  box-shadow: 0 9px 25px rgba(76,57,48,.06);
+}
+
+.termo-page .termo-panel h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: #52675e;
+  margin: 0 0 20px;
+}
+
+.termo-page button {
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.termo-page button:active {
+  transform: scale(.98);
+}
+
+.termo-page .primary-btn,
+.termo-page .secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 11px 18px;
+  margin: 5px 5px 5px 0;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.termo-page .primary-btn {
+  color: #fffdf8;
+  background: #71877b;
+  border: 1px solid #71877b;
+  box-shadow: 0 4px 10px rgba(82,103,94,.12);
+}
+
+.termo-page .primary-btn:hover {
+  background: #5e7669;
+}
+
+.termo-page .secondary-btn {
+  color: #75545a;
+  background: #f5eee8;
+  border: 1px solid #e8dcd4;
+}
+
+.termo-page .secondary-btn:hover {
+  background: #eee2dc;
+}
+
+.termo-page input {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 15px;
+  margin-top: 8px;
+  border: 1px solid #e5dfd5;
+  border-radius: 12px;
+  background: #fffdf8;
+  color: #52675e;
+  font: inherit;
+  outline: none;
+}
+
+.termo-page input:focus {
+  border-color: #9aab9d;
+  box-shadow: 0 0 0 3px rgba(113,135,123,.12);
+}
+
+.termo-page label {
+  display: block;
+  margin-top: 16px;
+  color: #75545a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.termo-page .termo-score {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.termo-page .termo-score button {
+  width: 100%;
+  margin: 0;
+}
+
+.termo-page .termo-message {
+  text-align: center;
+  color: #899187;
+  font: italic 15px/1.7 'Playfair Display', serif;
+  padding: 12px 5px;
+}
+
+.termo-page .termo-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 340px;
+  margin: 22px auto;
+}
+
+.termo-page .termo-tile {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #e5dfd5;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: #52675e;
+  font-size: clamp(20px, 5vw, 27px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.termo-page .termo-tile.correct {
+  background: #71977d;
+  border-color: #71977d;
+  color: white;
+}
+
+.termo-page .termo-tile.present {
+  background: #c6a45e;
+  border-color: #c6a45e;
+  color: white;
+}
+
+.termo-page .termo-tile.absent {
+  background: #92958e;
+  border-color: #92958e;
+  color: white;
+}
+
+.termo-page .termo-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 470px;
+  margin: 22px auto 10px;
+}
+
+.termo-page .termo-keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.termo-page .termo-key {
+  min-width: 0;
+  flex: 1;
+  height: 46px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 8px;
+  background: #e9eee8;
+  color: #526d64;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.termo-page .termo-key.correct {
+  background: #71977d;
+  color: white;
+}
+
+.termo-page .termo-key.present {
+  background: #c6a45e;
+  color: white;
+}
+
+.termo-page .termo-key.absent {
+  background: #92958e;
+  color: white;
+}
+
+.termo-page .termo-key.action {
+  flex: 1.5;
+  background: #e8dfd8;
+  color: #75545a;
+  font-size: 11px;
+}
+
+.termo-page .termo-key:hover {
+  filter: brightness(.96);
+}
+
+@media (max-width: 600px) {
+  .termo-page {
+    padding-bottom: 20px;
+  }
+
+  .termo-page .termo-panel {
+    padding: 20px 16px;
+    border-radius: 17px;
+  }
+
+  .termo-page .primary-btn,
+  .termo-page .secondary-btn {
+    font-size: 13px;
+    padding: 11px 14px;
+  }
+
+  .termo-page .termo-board {
+    max-width: 310px;
+    gap: 6px;
+  }
+
+  .termo-page .termo-tile {
+    border-radius: 7px;
+  }
+
+  .termo-page .termo-key {
+    height: 43px;
+    font-size: 12px;
+  }
+}
