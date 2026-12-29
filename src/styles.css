@@ -61,3 +61,28 @@
 .sticker-card img{pointer-events:none}
 .sticker-card .sticker-actions button{touch-action:manipulation}
 @media(max-width:600px){.sticker-wall{min-height:760px;border-radius:16px;background-size:14px 14px}.sticker-card{width:40%;padding:8px}.sticker-card h3{font-size:.9rem}.sticker-card p{font-size:.75rem}.sticker-card small{font-size:.58rem}.sticker-emoji{height:100px;font-size:3.2rem}.sticker-actions button{font-size:.68rem;padding:6px 8px}}
+
+
+/* Nossa história — linha do tempo */
+.timeline-list{position:relative;max-width:790px;margin:30px auto 18px;padding:0 0 10px}
+.timeline-item{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;position:relative;padding-bottom:22px}
+.timeline-rail{position:relative;display:flex;justify-content:center}
+.timeline-rail:before{content:"";position:absolute;top:10px;bottom:-22px;width:2px;background:linear-gradient(#c8d8cb,#e8dcd7)}
+.timeline-item:last-child .timeline-rail:before{display:none}
+.timeline-dot{position:relative;z-index:1;width:13px;height:13px;margin-top:7px;border-radius:50%;background:#9ab4a2;border:3px solid #f8f5ee;box-shadow:0 0 0 1px #b9cbbd}
+.timeline-card{background:#fffdf8;border:1px solid #ebe5da;border-radius:16px;padding:18px 20px;box-shadow:0 7px 22px #354e440b;min-width:0}
+.timeline-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.timeline-label{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#a17f89;font-weight:700}
+.timeline-card time{font-size:11px;color:#9a9b8e}
+.timeline-card h3{font:600 21px 'Playfair Display',serif;color:#496a60;margin:5px 0 10px}
+.timeline-body{font:14px/1.8 'Playfair Display',serif;color:#77786f;white-space:pre-wrap;margin:8px 0 0}
+.timeline-image{display:block;width:100%;max-height:300px;object-fit:contain;background:#f1eee7;border-radius:10px;margin:12px 0}
+.timeline-subtitle{font-size:12px;color:#8a9588;margin:0 0 8px}
+.timeline-meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;color:#8a978a;font-size:11px}
+.timeline-meta span{display:flex;align-items:center;gap:5px}
+.timeline-memory .timeline-dot{background:#b28c98;box-shadow:0 0 0 1px #d3b8c0}
+.timeline-letter .timeline-dot{background:#8da8a0;box-shadow:0 0 0 1px #b8ccc3}
+.timeline-workout .timeline-dot{background:#b7a16d;box-shadow:0 0 0 1px #d8c99f}
+.timeline-music .timeline-dot{background:#ad91b1;box-shadow:0 0 0 1px #d2bfd5}
+.timeline-milestone .timeline-dot{background:#c29b70;box-shadow:0 0 0 1px #dfc9a9}
+@media(max-width:600px){.timeline-list{margin-top:22px}.timeline-item{grid-template-columns:20px minmax(0,1fr);gap:9px;padding-bottom:16px}.timeline-card{padding:14px}.timeline-card h3{font-size:18px}.timeline-body{font-size:13px}.timeline-image{max-height:230px}}
