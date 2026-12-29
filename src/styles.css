@@ -51,3 +51,13 @@
 .memory-album-navigation button{display:flex;align-items:center;gap:5px}
 .memory-album-navigation button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:600px){.memory-album-frame{padding:8px 8px 30px}.memory-album-frame:after{bottom:9px}.memory-album-navigation button{padding:9px 11px;font-size:12px}.memory-album-caption{font-size:11px}.memory-album-note{padding:16px}}
+
+
+/* Mural Pequenas Coisas — cartões reposicionáveis */
+.sticker-hint{margin:12px 0 6px;color:#8b958a;font:italic 13px 'Playfair Display',serif}
+.sticker-wall{position:relative;display:block;min-height:760px;overflow:hidden;border:1px solid #e9e1d7;border-radius:22px;background-color:#f1eee6;background-image:radial-gradient(#d8d2c6 0.7px,transparent 0.7px);background-size:17px 17px;padding:0;touch-action:pan-y}
+.sticker-card{position:absolute;left:0;top:0;width:clamp(135px,22%,190px);min-width:0;touch-action:none;cursor:grab;user-select:none;transition:box-shadow .18s}
+.sticker-card.is-dragging{z-index:30;cursor:grabbing;box-shadow:0 18px 35px rgba(50,40,50,.25);transform:rotate(0deg) scale(1.04)}
+.sticker-card img{pointer-events:none}
+.sticker-card .sticker-actions button{touch-action:manipulation}
+@media(max-width:600px){.sticker-wall{min-height:760px;border-radius:16px;background-size:14px 14px}.sticker-card{width:40%;padding:8px}.sticker-card h3{font-size:.9rem}.sticker-card p{font-size:.75rem}.sticker-card small{font-size:.58rem}.sticker-emoji{height:100px;font-size:3.2rem}.sticker-actions button{font-size:.68rem;padding:6px 8px}}
