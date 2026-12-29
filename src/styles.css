@@ -311,3 +311,137 @@
     min-height: 200px;
   }
 }
+
+/* ==========================================
+   AMBIENTAÇÃO — CARTAS PARA MARIANA
+   Atmosfera romântica, vintage e minimalista
+========================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(184, 143, 152, .10), transparent 32%),
+    radial-gradient(ellipse at 92% 35%, rgba(172, 190, 174, .13), transparent 35%),
+    linear-gradient(180deg, #f0ebe2 0%, #f7f3ec 48%, #f1ece4 100%);
+  background-attachment: fixed;
+}
+
+/* Superfície principal */
+.app-shell {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.30), transparent 220px),
+    #faf8f3;
+}
+
+/* Cabeçalho mais delicado */
+.topbar {
+  background: rgba(251, 250, 246, .94);
+  backdrop-filter: blur(12px);
+  border-bottom-color: #e8dfd5;
+}
+
+/* Navegação */
+.archive-navigation {
+  background: rgba(250, 248, 243, .92);
+  border-bottom-color: rgba(174, 139, 126, .18);
+}
+
+.archive-nav-link {
+  transition:
+    background .25s ease,
+    color .25s ease,
+    border-color .25s ease,
+    transform .25s ease;
+}
+
+.archive-nav-link.active {
+  background: #f0e4e3;
+  border-color: #e5d0d0;
+  color: #805c63;
+}
+
+/* Cartões e superfícies */
+.letter-card,
+.entry-card,
+.calendar-panel,
+.calendar-event-card,
+.home-recent-card,
+.home-stats button {
+  transition:
+    transform .22s ease,
+    box-shadow .22s ease,
+    border-color .22s ease;
+}
+
+.letter-card:hover,
+.entry-card:hover,
+.home-recent-card:hover {
+  border-color: #e4d5d0;
+  box-shadow: 0 10px 26px rgba(92, 67, 61, .08);
+}
+
+/* Botões */
+.primary {
+  background: linear-gradient(135deg, #66877b, #52766d);
+  box-shadow: 0 4px 12px rgba(72, 105, 92, .10);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 17px rgba(72, 105, 92, .16);
+}
+
+.secondary {
+  background: #eee8e1;
+  color: #765f5c;
+}
+
+/* Seleção de texto */
+::selection {
+  background: #ead6d6;
+  color: #674950;
+}
+
+/* Campos */
+input,
+textarea,
+select {
+  accent-color: #9b737b;
+}
+
+/* Detalhes de foco para acessibilidade */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #b58c91;
+  outline-offset: 3px;
+}
+
+/* Transições suaves, respeitando preferências do aparelho */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .app-shell {
+    box-shadow: none;
+  }
+}
