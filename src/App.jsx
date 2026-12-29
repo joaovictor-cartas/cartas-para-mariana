@@ -42,6 +42,7 @@ export default function App() {
   const [view, setView] = useState('home');
   const [section, setSection] = useState('letters');
   const [selectedGame, setSelectedGame] = useState(null);
+  const [heroPhotoIndex, setHeroPhotoIndex] = useState(0);
   const [entryDraft, setEntryDraft] = useState(blankEntry);
   const [calendarMonth, setCalendarMonth] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 
@@ -595,6 +596,21 @@ export default function App() {
   const latestMemory = memories[0];
   const latestEntry = [...entries].sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date)))[0];
   const collageMemories = memories.filter(m=>m.image_url).slice(0,3);
+  const heroPhotos = memories.filter(m => m.image_url);
+  const heroPhoto = heroPhotos.length ? heroPhotos[heroPhotoIndex % heroPhotos.length] : null;
+
+  useEffect(() => {
+    if (heroPhotos.length < 2) {
+      setHeroPhotoIndex(0);
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      setHeroPhotoIndex(current => (current + 1) % heroPhotos.length);
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+  }, [heroPhotos.length]);
 
   if (!supabase) return <SetupScreen />;
   if (!authReady) return <div className="loading">Abrindo seu diário...</div>;
@@ -726,7 +742,10 @@ export default function App() {
   return <main className="app-shell">
     <Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/>
     <section className="hero">
-      <div className="hero-image">{memories.some(m => m.image_url) && <img loading="lazy" decoding="async" src={memories.find(m => m.image_url)?.image_url} alt="Fotografia guardada no início deste diário" />}</div>
+      <div className="hero-image">
+        {heroPhoto && <img key={heroPhoto.id} className="hero-slideshow-image" loading="eager" decoding="async" src={heroPhoto.image_url} alt={heroPhoto.title || 'Fotografia guardada no scrapbook'} />}
+        <style>{`@keyframes heroPhotoFade { from { opacity: .35; } to { opacity: 1; } } .hero-slideshow-image { animation: heroPhotoFade 900ms ease; }`}</style>
+      </div>
       <p className="eyebrow">UM ARQUIVO DE LEMBRANÇAS</p>
       <h1>Cartas para Mariana</h1>
       <p className="tagline">Palavras, imagens e pequenos instantes.</p>
