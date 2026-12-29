@@ -24,3 +24,5 @@ Build command: `npm run build`
 Output directory: `dist`
 
 A fotografia da capa está em `public/foto-do-casal.jpg` e, como todo arquivo estático incluído no site, pode ser acessada por URL direta. O conteúdo das tabelas e as fotos adicionadas pelo scrapbook usam políticas privadas no Supabase.
+
+Projeto conectado à Vercel.
