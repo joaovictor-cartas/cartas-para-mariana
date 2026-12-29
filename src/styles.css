@@ -971,3 +971,325 @@ select:focus-visible {
     font-size: 12px;
   }
 }
+
+/* =========================================
+   UMA PALAVRA, UMA MÚSICA
+   ========================================= */
+
+.music-word-game {
+  max-width: 850px;
+  margin: 0 auto;
+  padding-bottom: 40px;
+}
+
+.music-word-game .music-game-back {
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+
+.music-game-title-icon {
+  width: 58px;
+  height: 58px;
+  margin: 12px auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #7b4a50;
+  background: #eee1dc;
+  border: 1px solid #d8c1b9;
+}
+
+.music-word-game .termo-intro {
+  text-align: center;
+}
+
+.music-word-game .termo-intro h1 {
+  color: #67464a;
+  font-family: Georgia, serif;
+}
+
+.music-word-game .termo-intro p {
+  color: #82736a;
+  line-height: 1.6;
+}
+
+.music-word-game .termo-panel {
+  background: #fbf7ee;
+  border: 1px solid #e2d6c5;
+  border-radius: 17px;
+  padding: 22px;
+  margin-bottom: 18px;
+  box-shadow: 0 5px 18px rgba(83, 62, 45, 0.06);
+}
+
+.music-word-game .termo-panel h2 {
+  color: #67464a;
+  font-family: Georgia, serif;
+}
+
+.music-game-score-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0 12px;
+}
+
+.music-game-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 15px 8px;
+  background: #f2eadf;
+  border: 1px solid #e4d7c7;
+  border-radius: 13px;
+  color: #735457;
+}
+
+.music-game-score strong {
+  font-family: Georgia, serif;
+  font-size: 30px;
+  color: #785158;
+}
+
+.music-game-score small {
+  color: #8c7c70;
+  font-size: 12px;
+}
+
+.music-game-small-note {
+  color: #928478;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.music-game-label {
+  display: block;
+  margin: 17px 0 7px;
+  color: #735457;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.music-word-game input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #d9cbb9;
+  background: #fffdf8;
+  color: #55463e;
+  font-size: 15px;
+}
+
+.music-word-game input:focus {
+  outline: none;
+  border-color: #9a7475;
+  box-shadow: 0 0 0 3px rgba(154, 116, 117, 0.12);
+}
+
+.music-game-main-button {
+  width: 100%;
+  margin-top: 17px;
+  justify-content: center;
+}
+
+.music-game-stage {
+  text-align: center;
+}
+
+.music-game-step {
+  display: inline-block;
+  margin-bottom: 12px;
+  color: #9b7774;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.music-game-instruction {
+  color: #82736a;
+  line-height: 1.5;
+}
+
+.music-game-word {
+  display: inline-block;
+  margin: 17px auto;
+  padding: 15px 25px;
+  border-radius: 12px;
+  border: 1px solid #d9c6a9;
+  background: #f0e6d5;
+  color: #704b50;
+  font-family: Georgia, serif;
+  font-size: clamp(25px, 7vw, 37px);
+  font-weight: bold;
+  letter-spacing: 2px;
+  box-shadow: inset 0 0 12px rgba(111, 81, 56, 0.05);
+}
+
+.music-game-difficulty {
+  display: block;
+  color: #8b7a6c;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+
+.music-game-stage > svg {
+  color: #967276;
+  margin-bottom: 12px;
+}
+
+.music-game-stage > p {
+  color: #82736a;
+  line-height: 1.6;
+}
+
+.music-game-choice-row,
+.music-game-choice-list {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.music-game-choice-row > *,
+.music-game-choice-list > * {
+  flex: 1;
+  justify-content: center;
+}
+
+.music-word-game .secondary-btn.selected {
+  background: #e5d8c9;
+  border-color: #977276;
+  color: #69484d;
+  box-shadow: inset 0 0 0 1px #977276;
+}
+
+.music-game-song-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #805a60;
+  margin-bottom: 10px;
+}
+
+.music-game-song-heading svg {
+  color: #a0787b;
+}
+
+.music-game-stage .termo-player-card {
+  margin: 18px 0;
+  padding: 17px;
+  background: #f4ede2;
+  border: 1px solid #e1d4c3;
+  border-radius: 13px;
+  text-align: center;
+}
+
+.music-game-stage .termo-player-card h3 {
+  color: #63484a;
+  font-family: Georgia, serif;
+  margin: 7px 0;
+}
+
+.music-game-stage .termo-player-card p {
+  color: #88766b;
+  margin: 5px 0;
+}
+
+.music-game-validity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.music-game-validity.is-valid {
+  color: #55765b;
+}
+
+.music-game-validity.is-invalid {
+  color: #9a5d5d;
+}
+
+.music-game-history {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.music-game-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px;
+  background: #f5eee3;
+  border: 1px solid #e4d7c8;
+  border-radius: 12px;
+}
+
+.music-game-history-item strong {
+  display: block;
+  color: #704b50;
+  font-family: Georgia, serif;
+  font-size: 18px;
+}
+
+.music-game-history-item small {
+  color: #9a897b;
+  font-size: 11px;
+}
+
+.music-game-history-item p {
+  margin: 5px 0 0;
+  color: #75675d;
+  font-size: 12px;
+}
+
+.music-game-winner {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  background: #e8dfd0;
+  color: #735457;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.music-game-votes-result {
+  margin-top: 18px;
+  padding: 13px;
+  background: #f2eadf;
+  border-radius: 12px;
+  color: #735457;
+}
+
+.music-game-votes-result p {
+  margin: 6px 0;
+}
+
+@media (max-width: 520px) {
+  .music-word-game .termo-panel {
+    padding: 17px;
+  }
+
+  .music-game-choice-row,
+  .music-game-choice-list {
+    flex-direction: column;
+  }
+
+  .music-game-history-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .music-game-winner {
+    align-self: flex-start;
+  }
+}
