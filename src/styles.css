@@ -102,3 +102,39 @@
 .letter-form input[type=date]{color-scheme:light}
 .letter-form .muted{margin:0 0 5px;padding:11px 13px;background:#f1f4ee;border-radius:10px;color:#778a7d}
 @media(max-width:600px){.letter-locked-panel{margin:24px auto;padding:30px 20px}.letter-paper{padding:24px 19px}.letter-body{font-size:15px;line-height:1.95}}
+
+
+/* Trilha sonora — coleção de canções */
+.music-library{margin-top:8px}
+.music-hero-panel{display:grid;grid-template-columns:1.2fr .8fr;align-items:center;gap:20px;padding:clamp(24px,5vw,42px);border-radius:23px;background:linear-gradient(135deg,#e9eee7 0%,#f1e7e3 55%,#eee8f0 100%);overflow:hidden;min-height:250px}
+.music-hero-copy h2{font:500 clamp(28px,4vw,39px)/1.15 'Playfair Display',serif;color:#49675e;margin:10px 0 12px}
+.music-hero-copy>p:not(.eyebrow){max-width:390px;color:#7d867b;font:italic 14px/1.8 'Playfair Display',serif;margin:0 0 20px}
+.music-record-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.music-record-art small{font-size:10px;letter-spacing:1.4px;color:#7f8b80;text-transform:uppercase}
+.music-record{position:relative;width:clamp(145px,22vw,205px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle at center,#242b2b 0 2px,#343c3a 3px 5px,#202827 6px 7px);box-shadow:0 15px 28px #33433c30;animation:none}
+.music-record:before{content:"";position:absolute;width:clamp(145px,22vw,205px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#ffffff00 0 10px,#ffffff12 11px 12px)}
+.music-record>span{width:34%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#d8b9b4;color:#5c6e63;border:5px solid #eee3d7;z-index:1}
+.music-library-heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 15px}
+.music-library-heading h3{font:600 24px 'Playfair Display',serif;color:#49675e;margin:4px 0}
+.music-library-heading>span{font-size:10px;letter-spacing:1.5px;color:#9a9b8d}
+.music-featured{position:relative;display:grid;grid-template-columns:145px 1fr auto;gap:20px;align-items:center;background:#fffdf8;border:1px solid #e9e3d8;border-radius:18px;padding:19px;margin:12px 0 15px;box-shadow:0 8px 24px #334e4a08}
+.music-featured-disc{width:135px;aspect-ratio:1;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#dce8df,#f0e2e3)}
+.music-featured-disc>div{width:88px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#e7d9d0;background:repeating-radial-gradient(circle,#313b39 0 3px,#252e2c 4px 6px);box-shadow:0 8px 15px #33433c30}
+.music-featured-label{font-size:9px;letter-spacing:1.4px;color:#a28e8b}
+.music-featured-info h3{font:600 23px 'Playfair Display',serif;color:#49675e;margin:7px 0 3px}
+.music-featured-info>p{font-size:12px;color:#8b9388;margin:0}
+.music-featured-info blockquote{border-left:2px solid #d8c3bd;padding:2px 0 2px 12px;margin:12px 0;color:#7d8278;font:italic 13px/1.6 'Playfair Display',serif}
+.music-featured-info time{font-size:10px;color:#9a9b8d}
+.music-featured-actions,.music-track-actions{display:flex;gap:5px}
+.music-featured-actions button,.music-track-actions button{border:0;background:#f3f1eb;color:#718278;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.music-track-list{display:flex;flex-direction:column;gap:8px}
+.music-track{display:grid;grid-template-columns:34px 42px 1fr auto;gap:12px;align-items:center;padding:12px 14px;background:#fffdf8;border:1px solid #ece7dd;border-radius:13px}
+.music-track-number{font:italic 14px 'Playfair Display',serif;color:#a0a397;text-align:center}
+.music-track-icon{width:40px;height:40px;border-radius:12px;background:#eaf0e9;color:#668174;display:grid;place-items:center}
+.music-track-info h4{font:600 16px 'Playfair Display',serif;color:#526d64;margin:0 0 3px}
+.music-track-info span{font-size:10px;color:#96998d}
+.music-track-info p{font:italic 12px/1.5 'Playfair Display',serif;color:#82877c;margin:6px 0 0}
+.music-empty-note{display:flex;flex-direction:column;align-items:center;text-align:center;padding:34px 20px;margin-top:15px;border:1px dashed #d9ded5;border-radius:17px;color:#789083;background:#fbfaf6}
+.music-empty-note p{font:20px 'Playfair Display',serif;color:#55776c;margin:12px 0 5px}
+.music-empty-note span{font-size:12px;color:#92988d;max-width:330px;line-height:1.6}
+@media(max-width:600px){.music-hero-panel{grid-template-columns:1fr .7fr;gap:8px;padding:22px 17px;min-height:220px}.music-hero-copy h2{font-size:27px}.music-hero-copy>p:not(.eyebrow){font-size:12px}.music-record{width:118px}.music-featured{grid-template-columns:82px 1fr;gap:12px;padding:13px}.music-featured-disc{width:80px;border-radius:12px}.music-featured-disc>div{width:55px}.music-featured-info h3{font-size:19px}.music-featured-actions{grid-column:2;justify-content:flex-end}.music-track{grid-template-columns:25px 36px 1fr;gap:8px;padding:10px}.music-track-icon{width:35px;height:35px}.music-track-actions{grid-column:3;justify-content:flex-end}.music-library-heading h3{font-size:21px}}
