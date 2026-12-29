@@ -169,6 +169,195 @@
 @media(max-width:600px){.calendar-day-button{min-height:44px}.calendar-event-card{padding:11px}.calendar-events-heading h4{font-size:19px}}
 
 /* ==========================================
+/* ==========================================
+   JOGOS — TERMO
+   Coleção afetiva de jogos
+========================================== */
+
+.termo-page {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.termo-intro {
+  text-align: center;
+  margin: 10px 0 28px;
+}
+
+.termo-intro h2 {
+  font: 600 32px 'Playfair Display', serif;
+  color: #75545a;
+  margin: 8px 0;
+}
+
+.termo-intro p {
+  color: #899187;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.termo-panel {
+  background: #fffdf8;
+  border: 1px solid #e9dfd3;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 9px 25px rgba(76,57,48,.06);
+  margin: 18px 0;
+}
+
+.termo-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  max-width: 340px;
+  margin: 22px auto;
+}
+
+.termo-tile {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 2px solid #e5dfd5;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #52675e;
+  font-size: clamp(20px, 5vw, 27px);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.termo-tile.correct {
+  background: #71977d;
+  border-color: #71977d;
+  color: white;
+}
+
+.termo-tile.present {
+  background: #c6a45e;
+  border-color: #c6a45e;
+  color: white;
+}
+
+.termo-tile.absent {
+  background: #92958e;
+  border-color: #92958e;
+  color: white;
+}
+
+.termo-keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 470px;
+  margin: 20px auto 8px;
+}
+
+.termo-keyboard-row {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+
+.termo-key {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  border: 0;
+  border-radius: 7px;
+  background: #e9eee8;
+  color: #526d64;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.termo-key.correct {
+  background: #71977d;
+  color: white;
+}
+
+.termo-key.present {
+  background: #c6a45e;
+  color: white;
+}
+
+.termo-key.absent {
+  background: #92958e;
+  color: white;
+}
+
+.termo-key.action {
+  flex: 1.5;
+  background: #e8dfd8;
+  font-size: 10px;
+}
+
+.termo-player-card {
+  background: linear-gradient(135deg, #f5eee8, #edf1e9);
+  border: 1px solid #e9dfd5;
+  border-radius: 15px;
+  padding: 17px;
+  text-align: center;
+}
+
+.termo-player-card h3 {
+  font: 600 21px 'Playfair Display', serif;
+  color: #75545a;
+  margin: 5px 0;
+}
+
+.termo-message {
+  text-align: center;
+  color: #71877b;
+  font: italic 15px/1.7 'Playfair Display', serif;
+  padding: 12px;
+}
+
+.termo-score {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 18px 0;
+}
+
+.termo-score > div {
+  background: #f5f2eb;
+  border: 1px solid #e9e2d7;
+  border-radius: 13px;
+  padding: 15px;
+  text-align: center;
+}
+
+.termo-score strong {
+  display: block;
+  font: 600 25px 'Playfair Display', serif;
+  color: #66877b;
+}
+
+.termo-score span {
+  font-size: 11px;
+  color: #899187;
+}
+
+@media(max-width: 600px) {
+  .termo-panel {
+    padding: 15px 10px;
+  }
+
+  .termo-board {
+    gap: 6px;
+    max-width: 310px;
+  }
+
+  .termo-tile {
+    border-radius: 6px;
+  }
+
+  .termo-key {
+    height: 42px;
+    font-size: 12px;
+  }
+}
+
    CARTAS PARA MARIANA
    Papelaria romântica, vintage e elegante
 ========================================== */
