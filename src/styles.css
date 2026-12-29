@@ -35,3 +35,19 @@
 .archive-nav-link.active{background:#dfeae1;border-color:#cbdccf;color:#496b59;font-weight:650;box-shadow:0 2px 8px rgba(76,105,83,.08)}
 .archive-nav-link:focus-visible,.nav-home:focus-visible{outline:3px solid #a8c5ae;outline-offset:2px}
 @media(max-width:640px){.archive-navigation{margin-bottom:22px;padding:10px 0 12px}.archive-nav-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.archive-nav-link{width:100%;padding:10px 8px;font-size:12px;justify-content:flex-start}.archive-nav-link span{overflow:hidden;text-overflow:ellipsis}.nav-home{margin-bottom:9px}}
+
+/* Scrapbook: visualização em formato de álbum */
+.memory-album-page{max-width:760px}
+.memory-album-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0 14px}
+.memory-album-caption{font-family:Georgia,serif;font-style:italic;color:#8b9385;font-size:13px}
+.memory-album-frame{padding:14px 14px 38px;background:#fffdf8;border:1px solid #eee8dc;border-radius:5px;box-shadow:0 12px 35px rgba(72,66,52,.09);transform:rotate(-.35deg);position:relative}
+.memory-album-frame:after{content:"";position:absolute;bottom:12px;left:50%;width:58px;height:13px;transform:translateX(-50%) rotate(-2deg);background:rgba(215,194,165,.38)}
+.memory-detail-image{display:block;width:100%;max-height:620px;object-fit:contain;background:#eee9df;border-radius:2px;margin:0}
+.memory-detail-empty{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#8b9b8d;background:#f1eee6;font-family:Georgia,serif;font-style:italic}
+.memory-album-heading{text-align:center;margin:28px 0 18px}
+.memory-album-heading h2{font-size:clamp(27px,5vw,38px);margin:8px 0;color:#536e63}
+.memory-album-note{background:#fbf8f0;border:1px solid #eee7d9;border-radius:12px;padding:22px;margin:18px 0;color:#665f55;line-height:1.85}
+.memory-album-navigation{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 16px;padding:12px 0;border-top:1px solid #e9e5dc;border-bottom:1px solid #e9e5dc;color:#78877c;font-size:13px}
+.memory-album-navigation button{display:flex;align-items:center;gap:5px}
+.memory-album-navigation button:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:600px){.memory-album-frame{padding:8px 8px 30px}.memory-album-frame:after{bottom:9px}.memory-album-navigation button{padding:9px 11px;font-size:12px}.memory-album-caption{font-size:11px}.memory-album-note{padding:16px}}
