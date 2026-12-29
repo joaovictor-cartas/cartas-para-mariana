@@ -27,5 +27,3 @@ A fotografia da capa está em `public/foto-do-casal.jpg` e, como todo arquivo es
 
 Projeto conectado à Vercel.
 
-
-Versão de testes — Termo e melhorias do site.
