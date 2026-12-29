@@ -167,3 +167,147 @@
 .calendar-no-events{padding:18px;border-radius:13px;background:#f7f5ef;color:#92968a;font:italic 14px/1.7 'Playfair Display',serif;text-align:center}
 .calendar-footnote{margin-top:18px}
 @media(max-width:600px){.calendar-day-button{min-height:44px}.calendar-event-card{padding:11px}.calendar-events-heading h4{font-size:19px}}
+
+/* ==========================================
+   CARTAS PARA MARIANA
+   Papelaria romântica, vintage e elegante
+========================================== */
+
+/* Papel principal */
+.letter-paper {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 10% 10%, rgba(190, 155, 133, .09), transparent 38%),
+    radial-gradient(ellipse at 90% 90%, rgba(177, 137, 143, .07), transparent 38%),
+    linear-gradient(145deg, #fffdf8, #f8f1e7);
+  border: 1px solid #e7daca;
+  border-radius: 5px;
+  box-shadow:
+    0 16px 38px rgba(76, 57, 48, .09),
+    0 3px 9px rgba(76, 57, 48, .04);
+  padding: 54px clamp(24px, 6vw, 48px) 42px;
+}
+
+/* Moldura interna */
+.letter-paper::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(174, 139, 126, .23);
+  pointer-events: none;
+}
+
+/* Selo delicado */
+.letter-paper::before {
+  content: "✦";
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #98666d, #75464f);
+  color: #f8e9df;
+  font-size: 13px;
+  box-shadow: 0 3px 8px rgba(100, 55, 62, .18);
+  z-index: 2;
+}
+
+/* Texto da carta */
+.letter-body {
+  position: relative;
+  color: #62574f;
+  font: 16px/2.05 'Playfair Display', Georgia, serif;
+  letter-spacing: .08px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Título na leitura da carta */
+.serif {
+  color: #75545a !important;
+  font-weight: 500 !important;
+  line-height: 1.25;
+  letter-spacing: -.4px;
+}
+
+/* Formulário de escrita */
+.letter-form {
+  gap: 11px;
+}
+
+.letter-form label {
+  color: #80656a;
+  letter-spacing: .2px;
+}
+
+.letter-form input,
+.letter-form textarea,
+.letter-form select {
+  background: #fffdf8;
+  border: 1px solid #e6dcd0;
+  border-radius: 10px;
+  color: #5d6258;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.letter-form input:focus,
+.letter-form textarea:focus,
+.letter-form select:focus {
+  border-color: #b58c91;
+  box-shadow: 0 0 0 3px rgba(181, 140, 145, .12);
+  outline: none;
+}
+
+.letter-form textarea {
+  min-height: 220px;
+  line-height: 1.9;
+  font-family: 'Playfair Display', Georgia, serif;
+  color: #62574f;
+}
+
+.letter-form input::placeholder,
+.letter-form textarea::placeholder {
+  color: #b0a49a;
+}
+
+/* Botão de salvar */
+.letter-form .primary {
+  background: linear-gradient(135deg, #8d6269, #76515a);
+  box-shadow: 0 5px 14px rgba(118, 81, 90, .15);
+}
+
+/* Adaptação para celulares */
+@media (max-width: 600px) {
+  .letter-paper {
+    padding: 46px 24px 30px;
+    border-radius: 4px;
+  }
+
+  .letter-paper::after {
+    inset: 9px;
+  }
+
+  .letter-paper::before {
+    top: 10px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .letter-body {
+    font-size: 15px;
+    line-height: 1.95;
+  }
+
+  .serif {
+    font-size: 29px !important;
+  }
+
+  .letter-form textarea {
+    min-height: 200px;
+  }
+}
