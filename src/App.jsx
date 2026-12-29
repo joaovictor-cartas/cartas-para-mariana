@@ -1,97 +1,955 @@
-import React, { useEffect, useMemo, useState } from 'react';
+
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight } from 'lucide-react';
+import TermoGame from './TermoGame';
+import UmaPalavraUmaMusica from './UmaPalavraUmaMusica';
+import Top3Game from './Top3Game';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+
 const initialLetters = [
   { number: 1, date: '2026-12-27', title: 'O dia em que aceitei o nosso fim', body: `Oi, Mari. Hoje eu não quero escrever para pedir que você volte. Não quero escrever para tentar convencê-la de que mudei, nem para encontrar uma maneira de chegar novamente até você.\nHoje escrevo porque preciso encontrar um lugar para colocar tudo aquilo que ainda existe dentro de mim.\nHoje está sendo um dia difícil, eu definitivamente estou decidido a deixar você ir, a libertar você do meu amor que tanto machucou seu coração. A partir de hoje em diante, eu te escreverei todos os dias, sempre quero mandar mensagem e falar um coisa ou outra, então farei isso nessas cartas. Hoje você postou a foto da unha com nossa música no status do WhatsApp, eu acredito que deva ter sido só compartilhado somente comigo e eu pensei que de duas uma: ou você simplesmente queria me mostrar (que ficou incrível) ou poderia ser uma abertura pra gente se falar. Mas depois que eu prontamente respondi tomei consciência que realmente você só queria que eu visse, e obrigado por compartilhar, você sabe que não teria como ou ver de uma outra forma. Enfim, é isso meu amor, essa é a primeira de incontáveis cartas que irei te escrever, pode ser que um dia você chegue a ver alguma ou talvez nunca nem saiba da existência de nenhuma delas, mas ainda sim escreverei. Te amo demais e espero que um dia compreenda que você salvou minha vida, mesmo tendo que ir embora pra isso. Até amanhã, amor.` },
   { number: 2, date: '2026-12-28', title: 'Entre a saudade e a realidade', body: `Oi, Mari. Mais uma vez venho escrever pra você e sobre você. Sei que você ta viajando e te segui hoje no tiktok pra acompanhar tudo, eu sei que isso vai me machucar mas eu preciso hoje de qualquer migalha sua, o que é muito irônico porquê sempre me deu tudo em abundância e eu nunca fui capaz de realmente da valor ou reconhecer, enfim, faz parte da vida. Estamos a poucos dias da virada, e só Deus sabe a vontade de passar essa virada ao seu lado, mas fico feliz pq sei que passará bem e como você gosta, viajando e tendo novas experiências. Conversava com Yaskara e cai na real, um choque de realidade em mim, você já tem a vida toda definida e arquitetada e eu hoje já não tenho mais nada, então antes de eu querer ter você comigo, eu preciso organizar minha vida, pra que se um dia você voltar, eu conseguir ser aquilo que você merece e conseguir proporcionar momentos como o que você deve está tendo hoje. Enfim, Maricota, eu te amo demais. Até amanhã, amor` }
 ];
+
 const blankMemory = { title: '', date: new Date().toISOString().slice(0,10), place: '', music: '', description: '' };
 const today = () => new Date().toISOString().slice(0,10);
-const blankEntry = { kind: 'workout', title: '', date: today(), body: '', activity: 'academia', duration: '', distance: '', metric: '', song: '', artist: '', place: '' };
-function formatDate(date) { return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)); }
-function nextNumber(letters) { return letters.reduce((m, l) => Math.max(m, l.number || 0), 0) + 1; }
+const blankEntry = { kind: 'workout', title: '', date: today(), body: '', activity: 'academia', duration: '', distance: '', metric: '', song: '', artist: '', spotify_url: '', place: '' };
 
-export default function App() {
-  const [session, setSession] = useState(null); const [authReady, setAuthReady] = useState(false); const [authMode, setAuthMode] = useState('login');
-  const [email, setEmail] = useState('ss.joaovic@gmail.com'); const [password, setPassword] = useState(''); const [authMessage, setAuthMessage] = useState('');
-  const [letters, setLetters] = useState([]); const [memories, setMemories] = useState([]); const [entries, setEntries] = useState([]); const [view, setView] = useState('archive'); const [section, setSection] = useState('letters'); const [entryDraft, setEntryDraft] = useState(blankEntry); const [calendarMonth, setCalendarMonth] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const [selected, setSelected] = useState(null); const [selectedMemory, setSelectedMemory] = useState(null); const [editingEntry, setEditingEntry] = useState(null); const [stickers, setStickers] = useState([]); const [stickerDraft, setStickerDraft] = useState({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'}); const [stickerFile,setStickerFile]=useState(null); const [query, setQuery] = useState(''); const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState({ title: '', body: '', date: new Date().toISOString().slice(0,10) }); const [memoryDraft, setMemoryDraft] = useState(blankMemory); const [editingMemory,setEditingMemory]=useState(null); const [memoryFile, setMemoryFile] = useState(null); const [busy, setBusy] = useState(false);
-  useEffect(() => { if (!supabase) { setAuthReady(true); return; } supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthReady(true); }); const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => setSession(s)); return () => listener.subscription.unsubscribe(); }, []);
-  useEffect(() => { if (session) { loadLetters(); loadMemories(); loadEntries(); loadStickers(); } }, [session]);
-  async function loadLetters() { const { data, error } = await supabase.from('letters').select('*').order('number', { ascending: false }); if (error) setAuthMessage(error.message); else setLetters(data || []); }
-  async function loadMemories() {
-    const { data, error } = await supabase.from('memories').select('*').order('memory_date', { ascending: false });
-    if (error) { setAuthMessage(error.message.includes('memories') ? 'A área de memórias precisa ser ativada no Supabase. Consulte o arquivo INSTRUCOES_MEMORIAS.txt dentro do pacote.' : error.message); return; }
-    const rows = await Promise.all((data || []).map(async m => { if (!m.image_path) return { ...m, image_url: null }; const { data: signed } = await supabase.storage.from('memorias').createSignedUrl(m.image_path, 604800); return { ...m, image_url: signed?.signedUrl || null }; }));
-    setMemories(rows);
-  }
-  async function loadEntries() { const { data, error } = await supabase.from('personal_entries').select('*').order('entry_date', { ascending: false }); if (error) { if (!error.message.toLowerCase().includes('personal_entries')) setAuthMessage(error.message); return; } setEntries(data || []); }
-  function startEntry(kind) { setEntryDraft({ ...blankEntry, kind, date: today(), activity: 'academia' }); setView('entry-new'); }
-  function editEntry(item) { setEditingEntry(item); setEntryDraft({kind:item.kind,title:item.title||'',date:item.entry_date||today(),body:item.body||'',activity:item.activity||'academia',duration:item.duration_minutes??'',distance:item.distance_km??'',metric:item.metric||'',song:item.song||'',artist:item.artist||'',place:item.place||''}); setView('entry-new'); }
-  async function saveEntry(e) { e.preventDefault(); setBusy(true); try { const payload = { user_id: session.user.id, kind: entryDraft.kind, title: entryDraft.title.trim(), entry_date: entryDraft.date, body: entryDraft.body.trim() || null, activity: entryDraft.kind === 'workout' ? entryDraft.activity : null, duration_minutes: entryDraft.duration ? Number(entryDraft.duration) : null, distance_km: entryDraft.distance ? Number(entryDraft.distance) : null, metric: entryDraft.metric.trim() || null, song: entryDraft.kind === 'music' ? entryDraft.song.trim() || null : null, artist: entryDraft.kind === 'music' ? entryDraft.artist.trim() || null : null, place: entryDraft.place.trim() || null }; const result = editingEntry ? await supabase.from('personal_entries').update(payload).eq('id', editingEntry.id) : await supabase.from('personal_entries').insert(payload); if (result.error) throw result.error; await loadEntries(); setEditingEntry(null); setView('archive'); setSection(entryDraft.kind === 'diary' ? 'diary' : entryDraft.kind === 'music' ? 'music' : 'journey'); } catch (err) { alert(`Não foi possível salvar: ${err.message}\n\nConfira se executou o arquivo supabase/novas_areas.sql no Supabase.`); } finally { setBusy(false); } }
-  async function deleteEntry(entry) { if (!window.confirm('Apagar este registro?')) return; const { error } = await supabase.from('personal_entries').delete().eq('id', entry.id); if (error) alert(`Não foi possível apagar: ${error.message}`); else loadEntries(); }
-  const [editingSticker,setEditingSticker]=useState(null);
-
-  async function loadStickers() {
-    const {data,error}=await supabase.from('stickers').select('*').order('created_at',{ascending:false});
-    if(error){ if(!error.message.toLowerCase().includes('stickers')) setAuthMessage(error.message); return; }
-    const rows=await Promise.all((data||[]).map(async s=>{if(!s.image_path)return {...s,image_url:null};const {data:signed}=await supabase.storage.from('pequenas-coisas').createSignedUrl(s.image_path,604800);return {...s,image_url:signed?.signedUrl||null};}));
-    setStickers(rows);
-  }
-  async function saveSticker(e){
-    e.preventDefault();setBusy(true);
-    try{
-      let image_path=editingSticker?.image_path||null;
-      if(stickerFile){const ext=stickerFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';image_path=`${session.user.id}/${crypto.randomUUID()}.${ext}`;const {error:upErr}=await supabase.storage.from('pequenas-coisas').upload(image_path,stickerFile,{upsert:false,contentType:stickerFile.type});if(upErr)throw upErr;}
-      const payload={user_id:session.user.id,title:stickerDraft.title.trim(),caption:stickerDraft.caption.trim()||null,category:stickerDraft.category,color:stickerDraft.color,image_path};
-      const result=editingSticker?await supabase.from('stickers').update(payload).eq('id',editingSticker.id):await supabase.from('stickers').insert(payload);
-      if(result.error){if(stickerFile&&image_path)await supabase.storage.from('pequenas-coisas').remove([image_path]);throw result.error;}
-      await loadStickers();setEditingSticker(null);setStickerDraft({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});setStickerFile(null);setView('archive');setSection('stickers');
-    }catch(err){alert(`Não foi possível salvar o adesivo: ${err.message}`);}finally{setBusy(false);}
-  }
-  async function deleteSticker(item){if(!window.confirm('Apagar este adesivo?'))return;try{if(item.image_path)await supabase.storage.from('pequenas-coisas').remove([item.image_path]);const {error}=await supabase.from('stickers').delete().eq('id',item.id);if(error)throw error;await loadStickers();}catch(err){alert(err.message);}}
-  function editSticker(item){setEditingSticker(item);setStickerDraft({title:item.title||'',caption:item.caption||'',category:item.category||'Outras pequenas coisas',color:item.color||'pink'});setStickerFile(null);setView('sticker-new');}
-
-  async function authenticate(e) { e.preventDefault(); setBusy(true); setAuthMessage(''); try { const result = authMode === 'login' ? await supabase.auth.signInWithPassword({ email, password }) : await supabase.auth.signUp({ email, password }); if (result.error) throw result.error; if (authMode === 'signup' && !result.data.session) setAuthMessage('Confira seu e-mail para confirmar o cadastro. Depois, volte para entrar.'); } catch (err) { setAuthMessage(err.message || 'Não foi possível autenticar.'); } finally { setBusy(false); } }
-  async function resetPassword() { if (!email) { setAuthMessage('Informe seu e-mail primeiro.'); return; } const { error } = await supabase.auth.resetPasswordForEmail(email); setAuthMessage(error ? error.message : 'Se o endereço estiver cadastrado, você receberá um link para redefinir a senha.'); }
-  async function importInitialLetters() { if (!window.confirm('Importar as duas cartas iniciais para sua conta?')) return; setBusy(true); try { const rows = initialLetters.map(l => ({ user_id: session.user.id, number: l.number, date: l.date, title: l.title, body: l.body })); const { error } = await supabase.from('letters').upsert(rows, { onConflict: 'user_id,number' }); if (error) throw error; await loadLetters(); } catch (err) { alert(`Não foi possível importar: ${err.message}`); } finally { setBusy(false); } }
-  async function saveLetter(e) { e.preventDefault(); setBusy(true); const payload = { user_id: session.user.id, title: draft.title.trim(), body: draft.body.trim(), date: draft.date }; try { if (editing && selected?.id) { const { error } = await supabase.from('letters').update(payload).eq('id', selected.id); if (error) throw error; } else { payload.number = nextNumber(letters); const { error } = await supabase.from('letters').insert(payload); if (error) throw error; } await loadLetters(); setView('archive'); setSelected(null); setEditing(false); } catch (err) { alert(`Não foi possível salvar: ${err.message}`); } finally { setBusy(false); } }
-  function startNew() { setDraft({ title: '', body: '', date: new Date().toISOString().slice(0,10) }); setSelected(null); setEditing(false); setView('write'); }
-  function editLetter(letter) { setDraft({ title: letter.title, body: letter.body, date: letter.date }); setSelected(letter); setEditing(true); setView('write'); }
-  function exportLetters() { const content = letters.slice().sort((a,b) => a.number-b.number).map(l => `CARTA ${String(l.number).padStart(3,'0')} — ${formatDate(l.date)}\n${l.title}\n\n${l.body}`).join('\n\n----------------------------------------\n\n'); const blob = new Blob([content], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'cartas-para-mariana.txt'; a.click(); URL.revokeObjectURL(url); }
-  async function saveMemory(e) {
-    e.preventDefault(); setBusy(true);
-    try {
-      let image_path = editingMemory?.image_path || null;
-      if (memoryFile) { const ext = memoryFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg'; image_path = `${session.user.id}/${crypto.randomUUID()}.${ext}`; const { error: uploadError } = await supabase.storage.from('memorias').upload(image_path, memoryFile, { upsert: false, contentType: memoryFile.type }); if (uploadError) throw uploadError; }
-      const payload = { user_id: session.user.id, title: memoryDraft.title.trim(), memory_date: memoryDraft.date, place: memoryDraft.place.trim() || null, music: memoryDraft.music.trim() || null, description: memoryDraft.description.trim() || null, image_path };
-      const result = editingMemory ? await supabase.from('memories').update(payload).eq('id', editingMemory.id) : await supabase.from('memories').insert(payload); const error = result.error; if (error) { if (image_path) await supabase.storage.from('memorias').remove([image_path]); throw error; }
-      await loadMemories(); setMemoryDraft(blankMemory); setMemoryFile(null); setEditingMemory(null); setView('archive'); setSection('memories');
-    } catch (err) { alert(`Não foi possível guardar a lembrança: ${err.message}\n\nConfira se executou o arquivo INSTRUCOES_MEMORIAS.txt no Supabase.`); } finally { setBusy(false); }
-  }
-  function editMemory(memory) { setEditingMemory(memory); setMemoryDraft({title:memory.title||'',date:memory.memory_date||today(),place:memory.place||'',music:memory.music||'',description:memory.description||''}); setMemoryFile(null); setView('memory-new'); }
-  async function deleteMemory(memory) { if (!window.confirm('Apagar esta lembrança do scrapbook?')) return; setBusy(true); try { if (memory.image_path) { const { error: storageError } = await supabase.storage.from('memorias').remove([memory.image_path]); if (storageError) throw storageError; } const { error } = await supabase.from('memories').delete().eq('id', memory.id); if (error) throw error; setSelectedMemory(null); await loadMemories(); } catch (err) { alert(`Não foi possível apagar: ${err.message}`); } finally { setBusy(false); } }
-  const filtered = useMemo(() => letters.filter(l => `${l.title} ${l.body}`.toLowerCase().includes(query.toLowerCase())), [letters, query]);
-  if (!supabase) return <SetupScreen />; if (!authReady) return <div className="loading">Abrindo seu diário...</div>;
-  if (!session) return <main className="auth-shell"><div className="auth-card"><div className="brand-mark"><Shell size={25}/></div><p className="eyebrow">UM DIÁRIO PRIVADO</p><h1>Cartas para Mariana</h1><p className="muted center">Palavras que o silêncio não levou.</p><div className="auth-divider"></div><h2>{authMode === 'login' ? 'Bem-vindo de volta' : 'Criar sua conta'}</h2><form onSubmit={authenticate}><label>E-mail</label><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/><label>Senha</label><input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength="8" required placeholder="Mínimo de 8 caracteres"/><button className="primary full" disabled={busy}>{busy ? 'Aguarde...' : authMode === 'login' ? 'Entrar no diário' : 'Criar conta'}</button></form>{authMessage && <p className="notice">{authMessage}</p>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthMessage('');}}>{authMode==='login'?'Ainda não tem conta? Criar cadastro':'Já tem uma conta? Entrar'}</button>{authMode==='login' && <button className="text-button" type="button" onClick={resetPassword}>Esqueci minha senha</button>}<p className="tiny center">Acesse com sua conta para consultar seu arquivo pessoal.</p></div></main>;
-  if (view === 'write') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('archive')}/><section className="content narrow"><button className="back" onClick={()=>setView(selected?'read':'archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">NOVO REGISTRO</p><h2>{editing?'Editar carta':'Uma nova carta'}</h2><form className="letter-form" onSubmit={saveLetter}><label>Data</label><input type="date" value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})} required/><label>Título</label><input value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})} placeholder="O que marcou este dia?" required/><label>Sua carta</label><textarea value={draft.body} onChange={e=>setDraft({...draft,body:e.target.value})} rows="13" placeholder="Escreva para organizar seus pensamentos..." required/><button className="primary full" disabled={busy}>{busy?'Salvando...':'Salvar carta no diário'}</button></form></section></main>;
-  if (view === 'memory-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('archive')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao scrapbook</button><p className="eyebrow">UMA PÁGINA DO ÁLBUM</p><h2>{editingMemory?'Editar lembrança':'Guardar uma lembrança'}</h2><p className="muted">Um detalhe, uma fotografia, uma música ou um lugar que merece ficar registrado.</p><form className="letter-form" onSubmit={saveMemory}><label>O que vamos guardar?</label><input value={memoryDraft.title} onChange={e=>setMemoryDraft({...memoryDraft,title:e.target.value})} placeholder="Um dia especial..." required/><label>Data</label><input type="date" value={memoryDraft.date} onChange={e=>setMemoryDraft({...memoryDraft,date:e.target.value})} required/><label>Fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{memoryFile ? memoryFile.name : 'Escolher uma foto do celular'}</span><input type="file" accept="image/*" onChange={e=>setMemoryFile(e.target.files?.[0] || null)}/></label>{memoryFile && <button type="button" className="text-button" onClick={()=>setMemoryFile(null)}>Remover foto escolhida</button>}<label>Lugar (opcional)</label><input value={memoryDraft.place} onChange={e=>setMemoryDraft({...memoryDraft,place:e.target.value})} placeholder="Onde foi?"/><label>Música (opcional)</label><input value={memoryDraft.music} onChange={e=>setMemoryDraft({...memoryDraft,music:e.target.value})} placeholder="Qual canção lembra esse momento?"/><label>Legenda ou história (opcional)</label><textarea value={memoryDraft.description} onChange={e=>setMemoryDraft({...memoryDraft,description:e.target.value})} rows="5" placeholder="Conte o que você gostaria de lembrar..."/><button className="primary full" disabled={busy}>{busy?'Salvando...':editingMemory?'Salvar alterações':'Guardar no scrapbook'}</button></form></section></main>;
-
-  if (view === 'sticker-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('archive')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao mural</button><p className="eyebrow">PEQUENAS COISAS</p><h2>{editingSticker?'Editar adesivo':'Adicionar adesivo'}</h2><form className="letter-form" onSubmit={saveSticker}><label>Imagem ou fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{stickerFile?stickerFile.name:'Escolher imagem do celular'}</span><input type="file" accept="image/*" onChange={e=>setStickerFile(e.target.files?.[0]||null)}/></label><label>Título</label><input value={stickerDraft.title} onChange={e=>setStickerDraft({...stickerDraft,title:e.target.value})} required placeholder="Barbie, Hogwarts, rosa..."/><label>Legenda (opcional)</label><textarea rows="3" value={stickerDraft.caption} onChange={e=>setStickerDraft({...stickerDraft,caption:e.target.value})} placeholder="Por que isso lembra ela?"/><label>Categoria</label><select value={stickerDraft.category} onChange={e=>setStickerDraft({...stickerDraft,category:e.target.value})}>{['Barbie e universo rosa','Harry Potter e magia','Gocase e acessórios','Cores, flores e estética','Filmes, séries e personagens','Outras pequenas coisas'].map(x=><option key={x}>{x}</option>)}</select><label>Cor do adesivo</label><select value={stickerDraft.color} onChange={e=>setStickerDraft({...stickerDraft,color:e.target.value})}><option value="pink">Rosa</option><option value="lilac">Lilás</option><option value="mint">Verde-menta</option><option value="yellow">Amarelo</option><option value="peach">Pêssego</option><option value="blue">Azul</option></select><button className="primary full" disabled={busy}>{busy?'Salvando...':editingSticker?'Salvar alterações':'Adicionar ao mural'}</button></form></section></main>;
-
-  if (view === 'entry-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('archive')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">UM NOVO REGISTRO</p><h2>{entryDraft.kind==='workout'?'Registrar atividade':entryDraft.kind==='diary'?'Escrever no diário':entryDraft.kind==='music'?'Guardar uma música':'Registrar uma conquista'}</h2><form className="letter-form" onSubmit={saveEntry}><label>Data</label><input type="date" value={entryDraft.date} onChange={e=>setEntryDraft({...entryDraft,date:e.target.value})} required/><label>{entryDraft.kind==='music'?'Nome da música':'Título'}</label><input value={entryDraft.kind==='music'?entryDraft.song:entryDraft.title} onChange={e=>setEntryDraft({...entryDraft,[entryDraft.kind==='music'?'song':'title']:e.target.value, ...(entryDraft.kind==='music'?{title:e.target.value}:{})})} placeholder={entryDraft.kind==='music'?'Nome da canção':'Como foi esse dia?'} required/>{entryDraft.kind==='workout' && <><label>Atividade</label><select value={entryDraft.activity} onChange={e=>setEntryDraft({...entryDraft,activity:e.target.value})}><option value="academia">Academia</option><option value="corrida">Corrida</option><option value="natacao">Natação</option></select><label>Duração em minutos (opcional)</label><input type="number" min="0" step="1" value={entryDraft.duration} onChange={e=>setEntryDraft({...entryDraft,duration:e.target.value})} placeholder="Ex.: 45"/>{entryDraft.activity!=='academia' && <><label>Distância em km (opcional)</label><input type="number" min="0" step="0.01" value={entryDraft.distance} onChange={e=>setEntryDraft({...entryDraft,distance:e.target.value})} placeholder="Ex.: 5"/></>}{entryDraft.activity==='academia' && <><label>Carga, exercício ou observação (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Ex.: supino 50 kg"/></>}</>}{entryDraft.kind==='music' && <><label>Artista (opcional)</label><input value={entryDraft.artist} onChange={e=>setEntryDraft({...entryDraft,artist:e.target.value})} placeholder="Quem canta?"/><label>O que essa música representa? (opcional)</label></>}{entryDraft.kind==='milestone' && <><label>Categoria (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Corpo, mente, espiritualidade..."/></>}{entryDraft.kind!=='music' && <label>{entryDraft.kind==='diary'?'Seu registro':'Observações (opcional)'}</label>}{entryDraft.kind!=='music' && <textarea rows="7" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder={entryDraft.kind==='diary'?'Escreva sobre seu dia...':'Como foi? O que você quer guardar desse momento?'}/ >}{entryDraft.kind==='music' && <textarea rows="5" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder="Uma lembrança, uma frase ou o motivo de guardar essa canção..."/>}<button className="primary full" disabled={busy}>{busy?'Salvando...':editingEntry?'Salvar alterações':'Guardar registro'}</button></form></section></main>;
-  if (view === 'read' && selected) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('archive')}/><article className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Arquivo de cartas</button><p className="eyebrow">CARTA {String(selected.number).padStart(3,'0')} · {formatDate(selected.date)}</p><h2 className="serif">{selected.title}</h2><div className="letter-paper"><div className="letter-body">{selected.body}</div></div><button className="secondary full" onClick={()=>editLetter(selected)}>Editar esta carta</button></article></main>;
-  if (view === 'memory-read' && selectedMemory) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('archive')}/><article className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar às memórias</button>{selectedMemory.image_url && <img className="memory-detail-image" src={selectedMemory.image_url} alt={selectedMemory.title}/>}<p className="eyebrow">UMA LEMBRANÇA · {formatDate(selectedMemory.memory_date)}</p><h2 className="serif">{selectedMemory.title}</h2>{selectedMemory.description && <div className="letter-paper"><div className="letter-body">{selectedMemory.description}</div></div>}<div className="memory-details">{selectedMemory.place && <p><MapPin size={16}/>{selectedMemory.place}</p>}{selectedMemory.music && <p><Music2 size={16}/>{selectedMemory.music}</p>}</div><button className="secondary full" onClick={()=>editMemory(selectedMemory)}><Feather size={16}/> Editar lembrança</button><button className="danger-button full" disabled={busy} onClick={()=>deleteMemory(selectedMemory)}><Trash2 size={16}/> Apagar lembrança</button></article></main>;
-  return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>{setView('archive');setSection('letters')}}/><section className="hero"><div className="hero-image">{memories.some(m => m.image_url) && <img src={memories.find(m => m.image_url)?.image_url} alt="Fotografia guardada no início deste diário" />}</div><p className="eyebrow">UM ARQUIVO DE LEMBRANÇAS</p><h1>Cartas para Mariana</h1><p className="tagline">Palavras, imagens e pequenos instantes.</p><p className="hero-copy">Um espaço pessoal para registrar o que foi vivido e organizar, com carinho, as lembranças.</p><div className="stats"><div><strong>{letters.length}</strong><span>cartas</span></div><div><strong>{memories.length}</strong><span>memórias</span></div><div><strong>∞</strong><span>páginas</span></div></div></section><section className="content"><div className="section-tabs section-tabs-wrap"><button className={section==='letters'?'active':''} onClick={()=>setSection('letters')}><BookOpen size={16}/> Cartas</button><button className={section==='memories'?'active':''} onClick={()=>setSection('memories')}><Heart size={16}/> Scrapbook</button><button className={section==='diary'?'active':''} onClick={()=>setSection('diary')}><NotebookPen size={16}/> Diário</button><button className={section==='journey'?'active':''} onClick={()=>setSection('journey')}><Sprout size={16}/> Jornada</button><button className={section==='music'?'active':''} onClick={()=>setSection('music')}><ListMusic size={16}/> Músicas</button><button className={section==='calendar'?'active':''} onClick={()=>setSection('calendar')}><CalendarDays size={16}/> Calendário</button><button className={section==='stickers'?'active':''} onClick={()=>setSection('stickers')}><Heart size={16}/> Pequenas coisas</button></div>{section==='letters' ? <><div className="section-heading"><div><p className="eyebrow">SEU ARQUIVO PESSOAL</p><h2>Cartas escritas</h2></div><button className="primary" onClick={startNew}><Plus size={17}/> Nova carta</button></div><div className="toolbar"><div className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar nas cartas..."/></div><button className="icon-button" title="Exportar cartas" onClick={exportLetters}><Download size={17}/></button></div>{filtered.length===0?<div className="empty"><Feather size={28}/><p>Ainda não há cartas aqui.</p><span>Quando quiser, escreva a primeira.</span><button className="secondary" disabled={busy} onClick={importInitialLetters}>Importar cartas 001 e 002</button></div>:<div className="letter-list">{filtered.slice().sort((a,b)=>b.number-a.number).map(l=><button className="letter-card" key={l.id} onClick={()=>{setSelected(l);setView('read')}}><div className="letter-number">{String(l.number).padStart(3,'0')}</div><div className="letter-meta"><span>{formatDate(l.date)}</span><h3>{l.title}</h3><p>{l.body.slice(0,145)}{l.body.length>145?'…':''}</p></div><span className="arrow">↗</span></button>)}</div>}</> : section==='memories' ? <><div className="section-heading"><div><p className="eyebrow">RECORTES DE UMA HISTÓRIA</p><h2>Pequenas grandes memórias</h2></div><button className="primary" onClick={()=>setView('memory-new')}><Plus size={17}/> Nova memória</button></div><p className="scrapbook-intro">Fotografias, lugares, músicas e histórias guardadas como páginas de um álbum.</p>{memories.length===0 ? <div className="empty scrapbook-empty"><Shell size={30}/><p>Este álbum ainda está em branco.</p><span>Quando quiser, escolha uma lembrança para preencher a primeira página.</span><button className="secondary" onClick={()=>setView('memory-new')}><Plus size={16}/> Criar primeira memória</button></div> : <div className="scrapbook-grid">{memories.map((m,i)=><button className={`memory-card paper-${i%3}`} key={m.id} onClick={()=>{setSelectedMemory(m);setView('memory-read')}}>{m.image_url ? <img src={m.image_url} alt={m.title}/> : <div className="memory-placeholder"><Shell size={28}/></div>}<span className="memory-date"><CalendarDays size={12}/>{formatDate(m.memory_date)}</span><h3>{m.title}</h3>{m.description && <p>{m.description}</p>}<div className="memory-card-meta">{m.place && <span><MapPin size={12}/>{m.place}</span>}{m.music && <span><Music2 size={12}/>{m.music}</span>}</div><span className="tape"/></button>)}</div>}</> : section==='diary' ? <><div className="section-heading"><div><p className="eyebrow">PENSAMENTOS E APRENDIZADOS</p><h2>Meu diário</h2></div><button className="primary" onClick={()=>startEntry('diary')}><Plus size={17}/> Novo texto</button></div><p className="scrapbook-intro">Um lugar para escrever sobre os dias como eles são.</p><EntryList entries={entries.filter(x=>x.kind==='diary')} onDelete={deleteEntry} onEdit={editEntry}/></> : section==='journey' ? <><div className="section-heading"><div><p className="eyebrow">CORPO, MENTE E CONQUISTAS</p><h2>Minha jornada</h2></div><button className="primary" onClick={()=>startEntry('workout')}><Plus size={17}/> Registrar treino</button></div><p className="scrapbook-intro">Pequenas pérolas de constância. Cada passo conta, inclusive respeitar o descanso.</p><p className="muted">Resumo deste mês</p><div className="movement-stats"><div><Dumbbell/><strong>{entries.filter(x=>x.kind==='workout'&&x.activity==='academia'&&x.entry_date.slice(0,7)===today().slice(0,7)).length}</strong><span>Academia</span></div><div><Footprints/><strong>{entries.filter(x=>x.kind==='workout'&&x.activity==='corrida'&&x.entry_date.slice(0,7)===today().slice(0,7)).length}</strong><span>Corridas</span></div><div><Waves/><strong>{entries.filter(x=>x.kind==='workout'&&x.activity==='natacao'&&x.entry_date.slice(0,7)===today().slice(0,7)).length}</strong><span>Natações</span></div></div><div className="section-heading subheading"><h2>Histórico de atividades</h2><button className="secondary" onClick={()=>startEntry('milestone')}><Plus size={15}/> Nova conquista</button></div><EntryList entries={entries.filter(x=>x.kind==='workout'||x.kind==='milestone')} onDelete={deleteEntry} onEdit={editEntry}/></> : section==='stickers' ? <><div className="section-heading"><div><p className="eyebrow">UM MURAL DE REFERÊNCIAS</p><h2>Pequenas coisas</h2></div><button className="primary" onClick={()=>{setEditingSticker(null);setStickerDraft({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});setView('sticker-new')}}><Plus size={17}/> Novo adesivo</button></div><p className="scrapbook-intro">Imagens, desenhos e detalhes que guardam pequenas histórias.</p>{stickers.length===0?<div className="empty scrapbook-empty"><Heart size={28}/><p>Seu mural ainda está em branco.</p><span>Comece adicionando uma imagem, uma ilustração ou uma pequena referência.</span></div>:<div className="sticker-wall">{stickers.map((s,i)=><article className={`sticker-card sticker-${s.color||'pink'} sticker-tilt-${i%4}`} key={s.id}>{s.image_url?<img src={s.image_url} alt={s.title}/>:<div className="sticker-emoji">✦</div>}<h3>{s.title}</h3>{s.caption&&<p>{s.caption}</p>}<small>{s.category}</small><div className="sticker-actions"><button onClick={()=>editSticker(s)}>Editar</button><button onClick={()=>deleteSticker(s)}>Excluir</button></div></article>)}</div>}</> : section==='music' ? <><div className="section-heading"><div><p className="eyebrow">TRILHA SONORA DA SUA HISTÓRIA</p><h2>Músicas guardadas</h2></div><button className="primary" onClick={()=>startEntry('music')}><Plus size={17}/> Guardar música</button></div><p className="scrapbook-intro">Canções que acompanham lembranças, fases e descobertas.</p><EntryList entries={entries.filter(x=>x.kind==='music')} onDelete={deleteEntry} onEdit={editEntry}/></> : <><div className="section-heading"><div><p className="eyebrow">UM OLHAR SOBRE O TEMPO</p><h2>Calendário</h2></div></div><CalendarView month={calendarMonth} setMonth={setCalendarMonth} entries={entries} letters={letters} memories={memories}/></>}<p className="footer-note"><Shell size={16}/> Um álbum de lembranças, no seu próprio tempo.</p></section></main>;
+function formatDate(date) {
+  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
 }
 
-function EntryList({entries,onDelete,onEdit}) { if (!entries.length) return <div className="empty scrapbook-empty"><Shell size={28}/><p>Ainda não há registros por aqui.</p><span>Quando quiser, comece com uma pequena anotação.</span></div>; return <div className="entry-list">{entries.map(item=><article className="entry-card" key={item.id}><div className="entry-card-top"><span className="memory-date"><CalendarDays size={12}/>{formatDate(item.entry_date)}</span><div className="entry-actions"><button className="delete-entry" onClick={()=>onEdit(item)} aria-label="Editar registro"><Feather size={15}/></button><button className="delete-entry" onClick={()=>onDelete(item)} aria-label="Apagar registro"><Trash2 size={15}/></button></div></div><h3>{item.kind==='music'?(item.song||item.title):item.title}</h3>{item.kind==='music'&&item.artist&&<p className="entry-subtitle">{item.artist}</p>}{item.kind==='workout'&&<p className="entry-subtitle">{item.activity==='academia'?'Academia':item.activity==='corrida'?'Corrida':'Natação'}{item.duration_minutes?` · ${item.duration_minutes} min`:''}{item.distance_km?` · ${item.distance_km} km`:''}{item.metric?` · ${item.metric}`:''}</p>}{item.body&&<p className="entry-body">{item.body}</p>}</article>)}</div>; }
-function CalendarView({month,setMonth,entries,letters,memories}) { const year=month.getFullYear(), m=month.getMonth(), first=new Date(year,m,1), offset=(first.getDay()+6)%7, days=new Date(year,m+1,0).getDate(); const marks={}; [...entries.map(x=>({date:x.entry_date,type:x.kind})),...letters.map(x=>({date:x.date,type:'letter'})),...memories.map(x=>({date:x.memory_date,type:'memory'}))].forEach(x=>{(marks[x.date] ||= []).push(x.type)}); const cells=[...Array(offset).fill(null),...Array.from({length:days},(_,i)=>i+1)]; return <div className="calendar-panel"><div className="calendar-heading"><button className="icon-button" onClick={()=>setMonth(new Date(year,m-1,1))}><ChevronLeft size={17}/></button><h3>{new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(month)}</h3><button className="icon-button" onClick={()=>setMonth(new Date(year,m+1,1))}><ChevronRight size={17}/></button></div><div className="calendar-grid">{['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=><span className="weekday" key={d}>{d}</span>)}{cells.map((day,i)=>{if(!day)return <span key={`blank-${i}`}/>; const key=`${year}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`; const types=marks[key]||[]; return <div key={key} className={`calendar-day ${types.length?'has-events':''}`}><b>{day}</b>{types.length>0&&<div className="calendar-dots">{types.includes('workout')&&<i className="dot workout"/>}{types.includes('diary')&&<i className="dot diary"/>}{(types.includes('letter')||types.includes('memory'))&&<i className="dot memory"/>}{types.includes('music')&&<i className="dot music"/>}{types.includes('milestone')&&<i className="dot milestone"/>}</div>}</div>})}</div><div className="calendar-legend"><span><i className="dot workout"/> Atividades</span><span><i className="dot diary"/> Diário</span><span><i className="dot memory"/> Cartas/memórias</span><span><i className="dot music"/> Música</span><span><i className="dot milestone"/> Conquistas</span></div><p className="muted">O calendário reúne automaticamente as datas das cartas, memórias e registros pessoais.</p></div>; }
+function nextNumber(letters) {
+  return letters.reduce((m, l) => Math.max(m, l.number || 0), 0) + 1;
+}
 
-function Header({email,onLogout,onHome}) { return <header className="topbar"><button className="brand" onClick={onHome}><Shell size={20}/><span>Cartas para Mariana</span></button><div className="account"><span>{email}</span><button className="icon-button" onClick={onLogout} title="Sair"><LogOut size={16}/></button></div></header>; }
-function SetupScreen() { return <main className="auth-shell"><div className="auth-card"><div className="brand-mark"><Shell size={25}/></div><p className="eyebrow">QUASE PRONTO</p><h1>Cartas para Mariana</h1><p className="muted center">O diário já tem sua estrutura visual. Falta conectar o banco de dados privado para ativar o login e salvar os registros.</p><div className="setup-steps"><p><b>1.</b> Criar um projeto no Supabase.</p><p><b>2.</b> Executar o arquivo <code>supabase/schema.sql</code>.</p><p><b>3.</b> Copiar a URL e a chave pública para o arquivo <code>.env</code>.</p><p><b>4.</b> Iniciar o site e cadastrar seu e-mail.</p></div><p className="tiny center">Nenhuma senha foi solicitada ou armazenada neste pacote.</p></div></main>; }
+export default function App() {
+  const [session, setSession] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [email, setEmail] = useState('ss.joaovic@gmail.com');
+  const [password, setPassword] = useState('');
+  const [authMessage, setAuthMessage] = useState('');
+
+  const [letters, setLetters] = useState([]);
+  const [memories, setMemories] = useState([]);
+  const [entries, setEntries] = useState([]);
+  const [trashItems, setTrashItems] = useState([]);
+  const [view, setView] = useState('home');
+  const [section, setSection] = useState('letters');
+  const [selectedGame, setSelectedGame] = useState(null);
+  const [heroPhotoIndex, setHeroPhotoIndex] = useState(0);
+  const [entryDraft, setEntryDraft] = useState(blankEntry);
+  const [calendarMonth, setCalendarMonth] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+
+  const [selected, setSelected] = useState(null);
+  const [selectedMemory, setSelectedMemory] = useState(null);
+  const [editingEntry, setEditingEntry] = useState(null);
+  const [stickers, setStickers] = useState([]);
+  const [stickerDraft, setStickerDraft] = useState({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});
+  const [stickerFile,setStickerFile]=useState(null);
+  const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState(false);
+
+  const [draft, setDraft] = useState({ title: '', body: '', date: new Date().toISOString().slice(0,10), unlockDate: '' });
+  const [memoryDraft, setMemoryDraft] = useState(blankMemory);
+  const [editingMemory,setEditingMemory]=useState(null);
+  const [memoryFile, setMemoryFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!supabase) {
+      setAuthReady(true);
+      return;
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      setAuthReady(true);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (session) {
+      loadLetters();
+      loadMemories();
+      loadEntries();
+      loadStickers();
+    }
+  }, [session]);
+
+  async function loadLetters() {
+    const { data, error } = await supabase.from('letters').select('*').is('deleted_at', null).order('number', { ascending: false });
+    if (error) setAuthMessage(error.message);
+    else setLetters(data || []);
+  }
+
+  async function loadMemories() {
+    const { data, error } = await supabase.from('memories').select('*').is('deleted_at', null).order('memory_date', { ascending: false });
+
+    if (error) {
+      setAuthMessage(error.message.includes('memories') ? 'A área de memórias precisa ser ativada no Supabase. Consulte o arquivo INSTRUCOES_MEMORIAS.txt dentro do pacote.' : error.message);
+      return;
+    }
+
+    const rows = await Promise.all((data || []).map(async m => {
+      if (!m.image_path) return { ...m, image_url: null };
+      const { data: signed } = await supabase.storage.from('memorias').createSignedUrl(m.image_path, 604800);
+      return { ...m, image_url: signed?.signedUrl || null };
+    }));
+
+    setMemories(rows);
+  }
+
+  async function loadEntries() {
+    const { data, error } = await supabase.from('personal_entries').select('*').is('deleted_at', null).order('entry_date', { ascending: false });
+    if (error) {
+      if (!error.message.toLowerCase().includes('personal_entries')) setAuthMessage(error.message);
+      return;
+    }
+    setEntries(data || []);
+  }
+
+  function startEntry(kind) {
+    setEntryDraft({ ...blankEntry, kind, date: today(), activity: 'academia' });
+    setView('entry-new');
+  }
+
+  function editEntry(item) {
+    setEditingEntry(item);
+    setEntryDraft({
+      kind:item.kind,
+      title:item.title||'',
+      date:item.entry_date||today(),
+      body:item.body||'',
+      activity:item.activity||'academia',
+      duration:item.duration_minutes??'',
+      distance:item.distance_km??'',
+      metric:item.metric||'',
+      song:item.song||'',
+      artist:item.artist||'',
+      spotify_url:item.spotify_url||'',
+      place:item.place||''
+    });
+    setView('entry-new');
+  }
+
+  async function saveEntry(e) {
+    e.preventDefault();
+    setBusy(true);
+
+    try {
+      const payload = {
+        user_id: session.user.id,
+        kind: entryDraft.kind,
+        title: entryDraft.title.trim(),
+        entry_date: entryDraft.date,
+        body: entryDraft.body.trim() || null,
+        activity: entryDraft.kind === 'workout' ? entryDraft.activity : null,
+        duration_minutes: entryDraft.duration ? Number(entryDraft.duration) : null,
+        distance_km: entryDraft.distance ? Number(entryDraft.distance) : null,
+        metric: entryDraft.metric.trim() || null,
+        song: entryDraft.kind === 'music' ? entryDraft.song.trim() || null : null,
+        artist: entryDraft.kind === 'music' ? entryDraft.artist.trim() || null : null,
+        spotify_url: entryDraft.kind === 'music' ? entryDraft.spotify_url.trim() || null : null,
+        place: entryDraft.place.trim() || null
+      };
+
+      const result = editingEntry
+        ? await supabase.from('personal_entries').update(payload).eq('id', editingEntry.id)
+        : await supabase.from('personal_entries').insert(payload);
+
+      if (result.error) throw result.error;
+
+      await loadEntries();
+      setEditingEntry(null);
+      setView('archive');
+      setSection(entryDraft.kind === 'diary' ? 'diary' : entryDraft.kind === 'music' ? 'music' : 'journey');
+    } catch (err) {
+      alert(`Não foi possível salvar: ${err.message}\n\nConfira se executou o arquivo supabase/novas_areas.sql no Supabase.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteEntry(entry) {
+    if (!window.confirm('Mover este registro para a Lixeira? Você poderá restaurá-lo depois.')) return;
+    const { error } = await supabase.from('personal_entries').update({ deleted_at: new Date().toISOString() }).eq('id', entry.id);
+    if (error) alert(`Não foi possível mover para a Lixeira: ${error.message}`);
+    else {
+      await loadEntries();
+      await loadTrash();
+    }
+  }
+
+  const [editingSticker,setEditingSticker]=useState(null);
+  const stickerBoardRef=useRef(null);
+  const stickerDragRef=useRef(null);
+  const [draggingSticker,setDraggingSticker]=useState(null);
+
+  async function loadStickers() {
+    const {data,error}=await supabase.from('stickers').select('*').is('deleted_at', null).order('created_at',{ascending:false});
+    if(error){
+      if(!error.message.toLowerCase().includes('stickers')) setAuthMessage(error.message);
+      return;
+    }
+
+    const rows=await Promise.all((data||[]).map(async s=>{
+      if(!s.image_path)return {...s,image_url:null};
+      const {data:signed}=await supabase.storage.from('pequenas-coisas').createSignedUrl(s.image_path,604800);
+      return {...s,image_url:signed?.signedUrl||null};
+    }));
+
+    setStickers(rows);
+  }
+
+  async function saveSticker(e){
+    e.preventDefault();
+    setBusy(true);
+
+    try{
+      let image_path=editingSticker?.image_path||null;
+
+      if(stickerFile){
+        const ext=stickerFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+        image_path=`${session.user.id}/${crypto.randomUUID()}.${ext}`;
+        const {error:upErr}=await supabase.storage.from('pequenas-coisas').upload(image_path,stickerFile,{upsert:false,contentType:stickerFile.type});
+        if(upErr)throw upErr;
+      }
+
+      const stickerIndex=stickers.length;
+      const payload={
+        user_id:session.user.id,
+        title:stickerDraft.title.trim(),
+        caption:stickerDraft.caption.trim()||null,
+        category:stickerDraft.category,
+        color:stickerDraft.color,
+        image_path,
+        position_x:editingSticker?.position_x??(4+(stickerIndex%3)*31),
+        position_y:editingSticker?.position_y??(5+Math.floor(stickerIndex/3)*25)
+      };
+
+      const result=editingSticker
+        ?await supabase.from('stickers').update(payload).eq('id',editingSticker.id)
+        :await supabase.from('stickers').insert(payload);
+
+      if(result.error){
+        if(stickerFile&&image_path)await supabase.storage.from('pequenas-coisas').remove([image_path]);
+        throw result.error;
+      }
+
+      await loadStickers();
+      setEditingSticker(null);
+      setStickerDraft({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});
+      setStickerFile(null);
+      setView('archive');
+      setSection('stickers');
+    }catch(err){
+      alert(`Não foi possível salvar o adesivo: ${err.message}`);
+    }finally{
+      setBusy(false);
+    }
+  }
+
+  async function deleteSticker(item){
+    if(!window.confirm('Mover este adesivo para a Lixeira? A imagem será preservada.'))return;
+
+    try{
+      const {error}=await supabase.from('stickers').update({deleted_at:new Date().toISOString()}).eq('id',item.id);
+      if(error)throw error;
+      await loadStickers();
+      await loadTrash();
+    }catch(err){
+      alert(err.message);
+    }
+  }
+
+  function editSticker(item){
+    setEditingSticker(item);
+    setStickerDraft({title:item.title||'',caption:item.caption||'',category:item.category||'Outras pequenas coisas',color:item.color||'pink'});
+    setStickerFile(null);
+    setView('sticker-new');
+  }
+
+  function startStickerDrag(e,item){
+    if(e.target.closest('button'))return;
+    const board=stickerBoardRef.current;
+    if(!board)return;
+    const card=e.currentTarget;
+    const rect=card.getBoundingClientRect();
+    stickerDragRef.current={id:item.id,offsetX:e.clientX-rect.left,offsetY:e.clientY-rect.top};
+    card.setPointerCapture(e.pointerId);
+    setDraggingSticker(item.id);
+    e.preventDefault();
+  }
+
+  function moveStickerDrag(e){
+    if(!stickerDragRef.current||!stickerBoardRef.current)return;
+    const board=stickerBoardRef.current;
+    const rect=board.getBoundingClientRect();
+    const {id,offsetX,offsetY}=stickerDragRef.current;
+    const card=e.currentTarget;
+    const maxX=Math.max(0,100-(card.offsetWidth/rect.width)*100);
+    const maxY=Math.max(0,100-(card.offsetHeight/rect.height)*100);
+    const x=Math.max(0,Math.min(maxX,((e.clientX-rect.left-offsetX)/rect.width)*100));
+    const y=Math.max(0,Math.min(maxY,((e.clientY-rect.top-offsetY)/rect.height)*100));
+    stickerDragRef.current={...stickerDragRef.current,x,y};
+    setStickers(old=>old.map(item=>item.id===id?{...item,position_x:x,position_y:y}:item));
+  }
+
+  async function finishStickerDrag(){
+    const drag=stickerDragRef.current;
+    if(!drag)return;
+    stickerDragRef.current=null;
+    setDraggingSticker(null);
+    const item=stickers.find(x=>x.id===drag.id);
+    if(!item)return;
+    const {error}=await supabase.from('stickers').update({position_x:drag.x??item.position_x,position_y:drag.y??item.position_y}).eq('id',item.id);
+    if(error){
+      alert(`Não foi possível guardar a posição: ${error.message}`);
+      loadStickers();
+    }
+  }
+
+  async function authenticate(e) {
+    e.preventDefault();
+    setBusy(true);
+    setAuthMessage('');
+
+    try {
+      const result = authMode === 'login'
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password });
+
+      if (result.error) throw result.error;
+
+      if (authMode === 'signup' && !result.data.session) {
+        setAuthMessage('Confira seu e-mail para confirmar o cadastro. Depois, volte para entrar.');
+      }
+    } catch (err) {
+      setAuthMessage(err.message || 'Não foi possível autenticar.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function resetPassword() {
+    if (!email) {
+      setAuthMessage('Informe seu e-mail primeiro.');
+      return;
+    }
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email);
+    setAuthMessage(error ? error.message : 'Se o endereço estiver cadastrado, você receberá um link para redefinir a senha.');
+  }
+
+  async function importInitialLetters() {
+    if (!window.confirm('Importar as duas cartas iniciais para sua conta?')) return;
+    setBusy(true);
+
+    try {
+      const rows = initialLetters.map(l => ({
+        user_id: session.user.id,
+        number: l.number,
+        date: l.date,
+        title: l.title,
+        body: l.body
+      }));
+
+      const { error } = await supabase.from('letters').upsert(rows, { onConflict: 'user_id,number' });
+      if (error) throw error;
+      await loadLetters();
+    } catch (err) {
+      alert(`Não foi possível importar: ${err.message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveLetter(e) {
+    e.preventDefault();
+    setBusy(true);
+
+    const payload = {
+      user_id: session.user.id,
+      title: draft.title.trim(),
+      body: draft.body.trim(),
+      date: draft.date,
+      unlock_date: draft.unlockDate || null
+    };
+
+    try {
+      if (editing && selected?.id) {
+        const { error } = await supabase.from('letters').update(payload).eq('id', selected.id);
+        if (error) throw error;
+      } else {
+        payload.number = nextNumber(letters);
+        const { error } = await supabase.from('letters').insert(payload);
+        if (error) throw error;
+      }
+
+      await loadLetters();
+      setView('archive');
+      setSelected(null);
+      setEditing(false);
+    } catch (err) {
+      alert(`Não foi possível salvar: ${err.message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function startNew() {
+    setDraft({ title: '', body: '', date: new Date().toISOString().slice(0,10), unlockDate: '' });
+    setSelected(null);
+    setEditing(false);
+    setView('write');
+  }
+
+  function editLetter(letter) {
+    setDraft({ title: letter.title, body: letter.body, date: letter.date, unlockDate: letter.unlock_date || '' });
+    setSelected(letter);
+    setEditing(true);
+    setView('write');
+  }
+
+  function exportLetters() {
+    const content = letters.filter(l=>!l.unlock_date || l.unlock_date<=today()).slice().sort((a,b) => a.number-b.number).map(l => `CARTA ${String(l.number).padStart(3,'0')} — ${formatDate(l.date)}\n${l.title}\n\n${l.body}`).join('\n\n----------------------------------------\n\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'cartas-para-mariana.txt';
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function saveMemory(e) {
+    e.preventDefault();
+    setBusy(true);
+
+    try {
+      let image_path = editingMemory?.image_path || null;
+
+      if (memoryFile) {
+        const ext = memoryFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
+        image_path = `${session.user.id}/${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await supabase.storage.from('memorias').upload(image_path, memoryFile, { upsert: false, contentType: memoryFile.type });
+        if (uploadError) throw uploadError;
+      }
+
+      const payload = {
+        user_id: session.user.id,
+        title: memoryDraft.title.trim(),
+        memory_date: memoryDraft.date,
+        place: memoryDraft.place.trim() || null,
+        music: memoryDraft.music.trim() || null,
+        description: memoryDraft.description.trim() || null,
+        image_path
+      };
+
+      const result = editingMemory
+        ? await supabase.from('memories').update(payload).eq('id', editingMemory.id)
+        : await supabase.from('memories').insert(payload);
+
+      const error = result.error;
+
+      if (error) {
+        if (image_path) await supabase.storage.from('memorias').remove([image_path]);
+        throw error;
+      }
+
+      await loadMemories();
+      setMemoryDraft(blankMemory);
+      setMemoryFile(null);
+      setEditingMemory(null);
+      setView('archive');
+      setSection('memories');
+    } catch (err) {
+      alert(`Não foi possível guardar a lembrança: ${err.message}\n\nConfira se executou o arquivo INSTRUCOES_MEMORIAS.txt no Supabase.`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function editMemory(memory) {
+    setEditingMemory(memory);
+    setMemoryDraft({
+      title:memory.title||'',
+      date:memory.memory_date||today(),
+      place:memory.place||'',
+      music:memory.music||'',
+      description:memory.description||''
+    });
+    setMemoryFile(null);
+    setView('memory-new');
+  }
+
+  async function deleteMemory(memory) {
+    if (!window.confirm('Mover esta lembrança para a Lixeira? A fotografia será preservada.')) return;
+    setBusy(true);
+
+    try {
+      const { error } = await supabase.from('memories').update({ deleted_at: new Date().toISOString() }).eq('id', memory.id);
+      if (error) throw error;
+      setSelectedMemory(null);
+      setView('archive');
+      setSection('memories');
+      await loadMemories();
+      await loadTrash();
+    } catch (err) {
+      alert(`Não foi possível mover para a Lixeira: ${err.message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function deleteLetter(letter) {
+    if (!window.confirm('Mover esta carta para a Lixeira? Você poderá restaurá-la depois.')) return;
+    const { error } = await supabase.from('letters').update({ deleted_at: new Date().toISOString() }).eq('id', letter.id);
+    if (error) alert(`Não foi possível mover a carta: ${error.message}`);
+    else {
+      setSelected(null);
+      setView('archive');
+      await loadLetters();
+      await loadTrash();
+    }
+  }
+
+  async function loadTrash() {
+    const tables = [['letters','Carta'],['memories','Memória'],['personal_entries','Registro'],['stickers','Pequena coisa']];
+
+    const results = await Promise.all(tables.map(async ([table,label]) => {
+      const { data, error } = await supabase.from(table).select('*').not('deleted_at','is',null).order('deleted_at',{ascending:false});
+      if (error) throw error;
+      return (data||[]).map(item => ({...item, trash_table:table, trash_label:label, trash_date:item.deleted_at}));
+    }));
+
+    setTrashItems(results.flat().sort((a,b)=>String(b.trash_date).localeCompare(String(a.trash_date))));
+  }
+
+  async function restoreTrashItem(item) {
+    setBusy(true);
+
+    try {
+      const { error } = await supabase.from(item.trash_table).update({deleted_at:null}).eq('id',item.id);
+      if(error) throw error;
+      await Promise.all([loadLetters(),loadMemories(),loadEntries(),loadStickers(),loadTrash()]);
+    } catch(err) {
+      alert(`Não foi possível restaurar: ${err.message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function permanentlyDeleteTrashItem(item) {
+    if(!window.confirm('Excluir definitivamente? Esta ação não poderá ser desfeita.')) return;
+    setBusy(true);
+
+    try {
+      if(item.trash_table==='memories' && item.image_path) {
+        const {error}=await supabase.storage.from('memorias').remove([item.image_path]);
+        if(error) throw error;
+      }
+
+      if(item.trash_table==='stickers' && item.image_path) {
+        const {error}=await supabase.storage.from('pequenas-coisas').remove([item.image_path]);
+        if(error) throw error;
+      }
+
+      const {error}=await supabase.from(item.trash_table).delete().eq('id',item.id);
+      if(error) throw error;
+      await loadTrash();
+    } catch(err) {
+      alert(`Não foi possível excluir definitivamente: ${err.message}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const filtered = useMemo(() => letters.filter(l => `${l.title} ${l.body}`.toLowerCase().includes(query.toLowerCase())), [letters, query]);
+
+  function openSection(nextSection) {
+    setSection(nextSection);
+    setView('archive');
+
+    if (nextSection === 'games') {
+      setSelectedGame(null);
+    }
+
+    if (nextSection === 'trash') {
+      loadTrash().catch(err =>
+        alert(`Não foi possível abrir a Lixeira: ${err.message}`)
+      );
+    }
+  }
+
+  const isLetterLocked = letter => Boolean(letter?.unlock_date && letter.unlock_date > today());
+  const latestLetter = [...letters].filter(letter=>!isLetterLocked(letter)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
+  const latestMemory = memories[0];
+  const latestEntry = [...entries].sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date)))[0];
+  const collageMemories = memories.filter(m=>m.image_url).slice(0,3);
+  const heroPhotos = memories.filter(m => m.image_url);
+  const heroPhoto = heroPhotos.length ? heroPhotos[heroPhotoIndex % heroPhotos.length] : null;
+
+  useEffect(() => {
+    if (heroPhotos.length < 2) {
+      setHeroPhotoIndex(0);
+      return;
+    }
+
+    const interval = window.setInterval(() => {
+      setHeroPhotoIndex(current => (current + 1) % heroPhotos.length);
+    }, 5000);
+
+    return () => window.clearInterval(interval);
+  }, [heroPhotos.length]);
+
+  if (!supabase) return <SetupScreen />;
+  if (!authReady) return <div className="loading">Abrindo seu diário...</div>;
+
+  if (!session) {
+    return <main className="auth-shell">
+      <div className="auth-card">
+        <div className="brand-mark"><Shell size={25}/></div>
+        <p className="eyebrow">UM DIÁRIO PRIVADO</p>
+        <h1>Cartas para Mariana</h1>
+        <p className="muted center">Palavras que o silêncio não levou.</p>
+        <div className="auth-divider"></div>
+        <h2>{authMode === 'login' ? 'Bem-vindo de volta' : 'Criar sua conta'}</h2>
+        <form onSubmit={authenticate}>
+          <label>E-mail</label>
+          <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/>
+          <label>Senha</label>
+          <input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength="8" required placeholder="Mínimo de 8 caracteres"/>
+          <button className="primary full" disabled={busy}>{busy ? 'Aguarde...' : authMode === 'login' ? 'Entrar no diário' : 'Criar conta'}</button>
+        </form>
+        {authMessage && <p className="notice">{authMessage}</p>}
+        <button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthMessage('');}}>
+          {authMode==='login'?'Ainda não tem conta? Criar cadastro':'Já tem uma conta? Entrar'}
+        </button>
+        {authMode==='login' && <button className="text-button" type="button" onClick={resetPassword}>Esqueci minha senha</button>}
+        <p className="tiny center">Acesse com sua conta para consultar seu arquivo pessoal.</p>
+      </div>
+    </main>;
+  }
+
+  if (view === 'home') {
+    return <main className="app-shell home-shell">
+      <Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/>
+      <section className="home-content">
+        <div className="home-kicker">UM PEQUENO UNIVERSO <span>✦</span></div>
+        <div className="home-hero">
+          <div className="home-copy">
+            <p className="eyebrow">CARTAS PARA MARIANA</p>
+            <h1> tudo aquilo que merece <em>ficar.</em></h1>
+            <p>Cartas, fotografias, músicas e pequenos pedaços de uma história, guardados com carinho.</p>
+            <button className="primary" onClick={()=>openSection('letters')}><BookOpen size={16}/> Entrar no arquivo</button>
+          </div>
+          <div className="home-collage">
+            {collageMemories.length ? collageMemories.map((m,i)=><div className={`home-polaroid polaroid-${i}`} key={m.id}><img src={m.image_url} alt={m.title} loading="eager" decoding="async" fetchPriority="high"/><span>{m.title}</span></div>) : <>
+              <div className="home-polaroid polaroid-0 placeholder-polaroid"><div>✿</div><span>um detalhe especial</span></div>
+              <div className="home-polaroid polaroid-1 placeholder-polaroid"><div>♡</div><span>uma lembrança</span></div>
+              <div className="home-polaroid polaroid-2 placeholder-polaroid"><div>✦</div><span>um pequeno instante</span></div>
+            </>}
+          </div>
+          <span className="home-flower flower-one">✿</span>
+          <span className="home-flower flower-two">✧</span>
+        </div>
+
+        <div className="home-stats">
+          <button onClick={()=>openSection('letters')}><Feather/><strong>{letters.length}</strong><span>cartas</span></button>
+          <button onClick={()=>openSection('memories')}><ImagePlus/><strong>{memories.length}</strong><span>memórias</span></button>
+          <button onClick={()=>openSection('music')}><Music2/><strong>{entries.filter(x=>x.kind==='music').length}</strong><span>músicas</span></button>
+          <button onClick={()=>openSection('stickers')}><Heart/><strong>{stickers.length}</strong><span>pequenas coisas</span></button>
+        </div>
+
+        <section className="home-recent">
+          <div className="home-section-title">
+            <div><p className="eyebrow">RECENTEMENTE GUARDADO</p><h2>Pequenos fragmentos</h2></div>
+            <span>✧</span>
+          </div>
+
+          <div className="home-recent-grid">
+            {latestLetter ? <button className="home-recent-card" onClick={()=>{setSelected(latestLetter);setView('read')}}><Feather/><small>ÚLTIMA CARTA</small><strong>{latestLetter.title}</strong><span>{formatDate(latestLetter.date)}</span></button> : <button className="home-recent-card" onClick={()=>openSection('letters')}><Feather/><small>CARTAS</small><strong>Um espaço para palavras</strong><span>Visitar arquivo</span></button>}
+            {latestMemory ? <button className="home-recent-card blush" onClick={()=>{setSelectedMemory(latestMemory);setView('memory-read')}}><Shell/><small>ÚLTIMA MEMÓRIA</small><strong>{latestMemory.title}</strong><span>{formatDate(latestMemory.memory_date)}</span></button> : <button className="home-recent-card blush" onClick={()=>openSection('memories')}><Shell/><small>SCRAPBOOK</small><strong>Uma lembrança por vez</strong><span>Visitar álbum</span></button>}
+            {latestEntry ? <button className="home-recent-card sage" onClick={()=>openSection(latestEntry.kind==='music'?'music':latestEntry.kind==='diary'?'diary':'journey')}><Sprout/><small>ÚLTIMO REGISTRO</small><strong>{latestEntry.kind==='music'?(latestEntry.song||latestEntry.title):latestEntry.title}</strong><span>{formatDate(latestEntry.entry_date)}</span></button> : <button className="home-recent-card sage" onClick={()=>openSection('diary')}><NotebookPen/><small>DIÁRIO</small><strong>Um lugar para registrar o dia</strong><span>Visitar diário</span></button>}
+          </div>
+        </section>
+
+        <section className="home-shortcuts">
+          <p className="eyebrow">EXPLORE SEU ARQUIVO</p>
+          <div>
+            {[
+              ['letters','Cartas',BookOpen],
+              ['memories','Scrapbook',Heart],
+              ['diary','Diário',NotebookPen],
+              ['journey','Jornada',Sprout],
+              ['music','Músicas',ListMusic],
+              ['calendar','Calendário',CalendarDays],
+              ['stickers','Pequenas coisas',Shell],
+              ['games','Jogos',Trophy]
+            ].map(([key,label,Icon])=>(
+              <button key={key} onClick={()=>openSection(key)}><Icon size={17}/>{label}<span>↗</span></button>
+            ))}
+          </div>
+        </section>
+
+        <p className="home-footer">um álbum de lembranças, no seu próprio tempo <span>♡</span></p>
+      </section>
+    </main>;
+  }
+
+  if (view === 'write') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView(selected?'read':'archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">NOVO REGISTRO</p><h2>{editing?'Editar carta':'Uma nova carta'}</h2><form className="letter-form" onSubmit={saveLetter}><label>Data da carta</label><input type="date" value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})} required/><label>Data para abrir (opcional)</label><input type="date" min={today()} value={draft.unlockDate||''} onChange={e=>setDraft({...draft,unlockDate:e.target.value})}/><p className="muted">Se escolher uma data futura, a carta ficará guardada e só poderá ser aberta a partir desse dia.</p><label>Título</label><input value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})} placeholder="O que marcou este dia?" required/><label>Sua carta</label><textarea value={draft.body} onChange={e=>setDraft({...draft,body:e.target.value})} rows="13" placeholder="Escreva para organizar seus pensamentos..." required/><button className="primary full" disabled={busy}>{busy?'Salvando...':'Salvar carta no diário'}</button></form></section></main>;
+
+  if (view === 'memory-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao scrapbook</button><p className="eyebrow">UMA PÁGINA DO ÁLBUM</p><h2>{editingMemory?'Editar lembrança':'Guardar uma lembrança'}</h2><p className="muted">Um detalhe, uma fotografia, uma música ou um lugar que merece ficar registrado.</p><form className="letter-form" onSubmit={saveMemory}><label>O que vamos guardar?</label><input value={memoryDraft.title} onChange={e=>setMemoryDraft({...memoryDraft,title:e.target.value})} placeholder="Um dia especial..." required/><label>Data</label><input type="date" value={memoryDraft.date} onChange={e=>setMemoryDraft({...memoryDraft,date:e.target.value})} required/><label>Fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{memoryFile ? memoryFile.name : 'Escolher uma foto do celular'}</span><input type="file" accept="image/*" onChange={e=>setMemoryFile(e.target.files?.[0] || null)}/></label>{memoryFile && <button type="button" className="text-button" onClick={()=>setMemoryFile(null)}>Remover foto escolhida</button>}<label>Lugar (opcional)</label><input value={memoryDraft.place} onChange={e=>setMemoryDraft({...memoryDraft,place:e.target.value})} placeholder="Onde foi?"/><label>Música (opcional)</label><input value={memoryDraft.music} onChange={e=>setMemoryDraft({...memoryDraft,music:e.target.value})} placeholder="Qual canção lembra esse momento?"/><label>Legenda ou história (opcional)</label><textarea value={memoryDraft.description} onChange={e=>setMemoryDraft({...memoryDraft,description:e.target.value})} rows="5" placeholder="Conte o que você gostaria de lembrar..."/><button className="primary full" disabled={busy}>{busy?'Salvando...':editingMemory?'Salvar alterações':'Guardar no scrapbook'}</button></form></section></main>;
+
+  if (view === 'sticker-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao mural</button><p className="eyebrow">PEQUENAS COISAS</p><h2>{editingSticker?'Editar adesivo':'Adicionar adesivo'}</h2><form className="letter-form" onSubmit={saveSticker}><label>Imagem ou fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{stickerFile?stickerFile.name:'Escolher imagem do celular'}</span><input type="file" accept="image/*" onChange={e=>setStickerFile(e.target.files?.[0]||null)}/></label><label>Título</label><input value={stickerDraft.title} onChange={e=>setStickerDraft({...stickerDraft,title:e.target.value})} required placeholder="Barbie, Hogwarts, rosa..."/><label>Legenda (opcional)</label><textarea rows="3" value={stickerDraft.caption} onChange={e=>setStickerDraft({...stickerDraft,caption:e.target.value})} placeholder="Por que isso lembra ela?"/><label>Categoria</label><select value={stickerDraft.category} onChange={e=>setStickerDraft({...stickerDraft,category:e.target.value})}>{['Barbie e universo rosa','Harry Potter e magia','Gocase e acessórios','Cores, flores e estética','Filmes, séries e personagens','Outras pequenas coisas'].map(x=><option key={x}>{x}</option>)}</select><label>Cor do adesivo</label><select value={stickerDraft.color} onChange={e=>setStickerDraft({...stickerDraft,color:e.target.value})}><option value="pink">Rosa</option><option value="lilac">Lilás</option><option value="mint">Verde-menta</option><option value="yellow">Amarelo</option><option value="peach">Pêssego</option><option value="blue">Azul</option></select><button className="primary full" disabled={busy}>{busy?'Salvando...':editingSticker?'Salvar alterações':'Adicionar ao mural'}</button></form></section></main>;
+
+  if (view === 'entry-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">UM NOVO REGISTRO</p><h2>{entryDraft.kind==='workout'?'Registrar atividade':entryDraft.kind==='diary'?'Escrever no diário':entryDraft.kind==='music'?'Guardar uma música':'Registrar uma conquista'}</h2><form className="letter-form" onSubmit={saveEntry}><label>Data</label><input type="date" value={entryDraft.date} onChange={e=>setEntryDraft({...entryDraft,date:e.target.value})} required/><label>{entryDraft.kind==='music'?'Nome da música':'Título'}</label><input value={entryDraft.kind==='music'?entryDraft.song:entryDraft.title} onChange={e=>setEntryDraft({...entryDraft,[entryDraft.kind==='music'?'song':'title']:e.target.value, ...(entryDraft.kind==='music'?{title:e.target.value}:{})})} placeholder={entryDraft.kind==='music'?'Nome da canção':'Como foi esse dia?'} required/>{entryDraft.kind==='workout' && <><label>Atividade</label><select value={entryDraft.activity} onChange={e=>setEntryDraft({...entryDraft,activity:e.target.value})}><option value="academia">Academia</option><option value="corrida">Corrida</option><option value="natacao">Natação</option></select><label>Duração em minutos (opcional)</label><input type="number" min="0" step="1" value={entryDraft.duration} onChange={e=>setEntryDraft({...entryDraft,duration:e.target.value})} placeholder="Ex.: 45"/>{entryDraft.activity!=='academia' && <><label>Distância em km (opcional)</label><input type="number" min="0" step="0.01" value={entryDraft.distance} onChange={e=>setEntryDraft({...entryDraft,distance:e.target.value})} placeholder="Ex.: 5"/></>}{entryDraft.activity==='academia' && <><label>Carga, exercício ou observação (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Ex.: supino 50 kg"/></>}</>}{entryDraft.kind==='music' && <><label>Artista (opcional)</label><input value={entryDraft.artist} onChange={e=>setEntryDraft({...entryDraft,artist:e.target.value})} placeholder="Quem canta?"/><label>Link da música no Spotify (opcional)</label><input type="url" value={entryDraft.spotify_url} onChange={e=>setEntryDraft({...entryDraft,spotify_url:e.target.value})} placeholder="https://open.spotify.com/track/... - cole o link compartilhado"/><p className="muted">No Spotify, toque em Compartilhar e depois Copiar link.</p><label>O que essa música representa? (opcional)</label></>}{entryDraft.kind==='milestone' && <><label>Categoria (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Corpo, mente, espiritualidade..."/></>}{entryDraft.kind!=='music' && <label>{entryDraft.kind==='diary'?'Seu registro':'Observações (opcional)'}</label>}{entryDraft.kind!=='music' && <textarea rows="7" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder={entryDraft.kind==='diary'?'Escreva sobre seu dia...':'Como foi? O que você quer guardar desse momento?'}/ >}{entryDraft.kind==='music' && <textarea rows="5" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder="Uma lembrança, uma frase ou o motivo de guardar essa canção..."/>}<button className="primary full" disabled={busy}>{busy?'Salvando...':editingEntry?'Salvar alterações':'Guardar registro'}</button></form></section></main>;
+
+  if (view === 'read' && selected && isLetterLocked(selected)) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Arquivo de cartas</button><div className="letter-locked-panel"><Clock3 size={34}/><p className="eyebrow">CARTA RESERVADA</p><h2>Esta carta ainda está guardada.</h2><p>Ela poderá ser aberta em {formatDate(selected.unlock_date)}.</p></div></article></main>;
+
+  if (view === 'read' && selected) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Arquivo de cartas</button><p className="eyebrow">CARTA {String(selected.number).padStart(3,'0')} · {formatDate(selected.date)}</p><h2 className="serif">{selected.title}</h2><div className="letter-paper"><div className="letter-body">{selected.body}</div></div><button className="secondary full" onClick={()=>editLetter(selected)}>Editar esta carta</button><button className="danger-button full" disabled={busy} onClick={()=>deleteLetter(selected)}><Trash2 size={16}/> Mover para a Lixeira</button></article></main>;
+
+  if (view === 'memory-read' && selectedMemory) {
+    const album = memories.slice().sort((a,b)=>new Date(a.memory_date)-new Date(b.memory_date));
+    const currentIndex = album.findIndex(m=>m.id===selectedMemory.id);
+    const goMemory = (step) => {
+      const next = album[currentIndex+step];
+      if(next) setSelectedMemory(next);
+    };
+
+    return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow memory-album-page">
+      <button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao álbum</button>
+      <div className="memory-album-top"><span className="eyebrow">PÁGINA {String(currentIndex+1).padStart(2,'0')} · {String(album.length).padStart(2,'0')}</span><span className="memory-album-caption">Uma lembrança de cada vez</span></div>
+      <div className="memory-album-frame">{selectedMemory.image_url ? <img className="memory-detail-image" src={selectedMemory.image_url} alt={selectedMemory.title} loading="lazy" decoding="async"/> : <div className="memory-detail-empty"><Shell size={42}/><span>Esta lembrança também merece seu espaço.</span></div>}</div>
+      <div className="memory-album-heading"><p className="eyebrow">GUARDADO EM {formatDate(selectedMemory.memory_date)}</p><h2 className="serif">{selectedMemory.title}</h2></div>
+      {selectedMemory.description && <div className="memory-album-note"><div className="letter-body">{selectedMemory.description}</div></div>}
+      <div className="memory-details">{selectedMemory.place && <p><MapPin size={16}/>{selectedMemory.place}</p>}{selectedMemory.music && <p><Music2 size={16}/>{selectedMemory.music}</p>}</div>
+      <div className="memory-album-navigation"><button className="secondary" disabled={currentIndex<=0} onClick={()=>goMemory(-1)}><ChevronLeft size={17}/> Anterior</button><span>{currentIndex+1} de {album.length}</span><button className="secondary" disabled={currentIndex===album.length-1} onClick={()=>goMemory(1)}>Próxima <ChevronRight size={17}/></button></div>
+      <button className="secondary full" onClick={()=>editMemory(selectedMemory)}><Feather size={16}/> Editar lembrança</button><button className="danger-button full" disabled={busy} onClick={()=>deleteMemory(selectedMemory)}><Trash2 size={16}/> Mover para a Lixeira</button>
+    </article></main>;
+  }
+
+  return <main className="app-shell">
+    <Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/>
+    <section className="hero">
+      <div className="hero-image">
+        {heroPhoto && <img key={heroPhoto.id} className="hero-slideshow-image" loading="eager" decoding="async" src={heroPhoto.image_url} alt={heroPhoto.title || 'Fotografia guardada no scrapbook'} />}
+        <style>{`@keyframes heroPhotoFade { from { opacity: .35; } to { opacity: 1; } } .hero-slideshow-image { animation: heroPhotoFade 900ms ease; }`}</style>
+      </div>
+      <p className="eyebrow">UM ARQUIVO DE LEMBRANÇAS</p>
+      <h1>Cartas para Mariana</h1>
+      <p className="tagline">Palavras, imagens e pequenos instantes.</p>
+      <p className="hero-copy">Um espaço pessoal para registrar o que foi vivido e organizar, com carinho, as lembranças.</p>
+      <div className="stats"><div><strong>{letters.length}</strong><span>cartas</span></div><div><strong>{memories.length}</strong><span>memórias</span></div><div><strong>∞</strong><span>páginas</span></div></div>
+    </section>
+
+    <section className="content">
+      <ArchiveNavigation section={section} onNavigate={openSection} onHome={()=>setView('home')}/>
+
+      {section === 'games' ? (
+        selectedGame === 'termo' ? (
+          <TermoGame
+            supabase={supabase}
+            userId={session.user.id}
+            onBack={() => setSelectedGame(null)}
+          />
+        ) : selectedGame === 'musica' ? (
+          <UmaPalavraUmaMusica
+            supabase={supabase}
+            userId={session.user.id}
+            onBack={() => setSelectedGame(null)}
+          />
+        ) : selectedGame === 'top3' ? (
+          <Top3Game onBack={() => setSelectedGame(null)} />
+        ) : (
+          <div className="termo-page">
+            <div className="termo-intro">
+              <p className="eyebrow">UM MOMENTO DE DIVERSÃO</p>
+              <h1>Nossos jogos</h1>
+              <p>Pequenas disputas, boas músicas e momentos para guardar.</p>
+            </div>
+
+            <div className="termo-panel">
+              <button
+                className="primary-btn music-game-main-button"
+                onClick={() => setSelectedGame('termo')}
+              >
+                <Trophy size={20} />
+                Termo
+              </button>
+
+              <button
+                className="primary-btn music-game-main-button"
+                onClick={() => setSelectedGame('musica')}
+              >
+                <Music2 size={20} />
+                Uma palavra, uma música
+              </button>
+
+              <button
+                className="primary-btn music-game-main-button"
+                onClick={() => setSelectedGame('top3')}
+              >
+                <Trophy size={20} />
+                Top 3
+              </button>
+
+              <div className="music-game-small-note">
+                Em breve, outros jogos.
+              </div>
+            </div>
+          </div>
+        )
+      ) : section==='trash' ? <>
+        <div className="section-heading"><div><p className="eyebrow">REGISTROS REMOVIDOS</p><h2>Sua Lixeira</h2></div></div>
+        <p className="scrapbook-intro">Os itens ficam aqui até você restaurá-los ou excluí-los definitivamente. Fotografias são preservadas enquanto estiverem na Lixeira.</p>
+        {trashItems.length===0?<div className="empty scrapbook-empty"><Trash2 size={28}/><p>A Lixeira está vazia.</p><span>Quando você mover algo para cá, poderá recuperar por aqui.</span></div>:<div className="trash-list">{trashItems.map(item=><article className="trash-card" key={`${item.trash_table}-${item.id}`}><div className="trash-card-copy"><span className="eyebrow">{item.trash_label} · {formatDate(String(item.trash_date).slice(0,10))}</span><h3>{item.title||item.song||item.caption||item.name||'Registro sem título'}</h3><p>{item.body||item.description||item.caption||item.category||'Item guardado na Lixeira.'}</p></div><div className="trash-card-actions"><button className="secondary" disabled={busy} onClick={()=>restoreTrashItem(item)}>Restaurar</button><button className="danger-button" disabled={busy} onClick={()=>permanentlyDeleteTrashItem(item)}>Excluir definitivamente</button></div></article>)}</div>}
+      </> : section==='letters' ? <>
+        <div className="section-heading"><div><p className="eyebrow">SEU ARQUIVO PESSOAL</p><h2>Cartas escritas</h2></div><button className="primary" onClick={startNew}><Plus size={17}/> Nova carta</button></div>
+        <div className="toolbar"><div className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar nas cartas..."/></div><button className="icon-button" title="Exportar cartas" onClick={exportLetters}><Download size={17}/></button></div>
+        {filtered.length===0?<div className="empty"><Feather size={28}/><p>Ainda não há cartas aqui.</p><span>Quando quiser, escreva a primeira.</span><button className="secondary" disabled={busy} onClick={importInitialLetters}>Importar cartas 001 e 002</button></div>:<div className="letter-list">{filtered.slice().sort((a,b)=>b.number-a.number).map(l=>{const locked=isLetterLocked(l);return <button className={`letter-card ${locked?'letter-card-locked':''}`} key={l.id} onClick={()=>{if(!locked){setSelected(l);setView('read')}}} disabled={locked}><div className="letter-number">{locked?<Clock3 size={18}/>:String(l.number).padStart(3,'0')}</div><div className="letter-meta"><span>{locked?`GUARDADA ATÉ ${formatDate(l.unlock_date)}`:formatDate(l.date)}</span><h3>{locked?'Uma carta esperando seu momento':l.title}</h3><p>{locked?'O conteúdo permanece fechado até a data escolhida.':`${l.body.slice(0,145)}${l.body.length>145?'…':''}`}</p></div><span className="arrow">{locked?'⌛':'↗'}</span></button>})}</div>}
+      </> : section==='memories' ? <>
+        <div className="section-heading"><div><p className="eyebrow">RECORTES DE UMA HISTÓRIA</p><h2>Pequenas grandes memórias</h2></div><button className="primary" onClick={()=>setView('memory-new')}><Plus size={17}/> Nova memória</button></div>
+        <p className="scrapbook-intro">Fotografias, lugares, músicas e histórias guardadas como páginas de um álbum.</p>
+        {memories.length===0 ? <div className="empty scrapbook-empty"><Shell size={30}/><p>Este álbum ainda está em branco.</p><span>Quando quiser, escolha uma lembrança para preencher a primeira página.</span><button className="secondary" onClick={()=>setView('memory-new')}><Plus size={16}/> Criar primeira memória</button></div> : <div className="scrapbook-grid">{memories.map((m,i)=><button className={`memory-card paper-${i%3}`} key={m.id} onClick={()=>{setSelectedMemory(m);setView('memory-read')}}>{m.image_url ? <img src={m.image_url} alt={m.title} loading="lazy" decoding="async"/> : <div className="memory-placeholder"><Shell size={28}/></div>}<span className="memory-date"><CalendarDays size={12}/>{formatDate(m.memory_date)}</span><h3>{m.title}</h3>{m.description && <p>{m.description}</p>}<div className="memory-card-meta">{m.place && <span><MapPin size={12}/>{m.place}</span>}{m.music && <span><Music2 size={12}/>{m.music}</span>}</div><span className="tape"/></button>)}</div>}
+      </> : section==='diary' ? <>
+        <div className="section-heading"><div><p className="eyebrow">PENSAMENTOS E APRENDIZADOS</p><h2>Meu diário</h2></div><button className="primary" onClick={()=>startEntry('diary')}><Plus size={17}/> Novo texto</button></div>
+        <p className="scrapbook-intro">Um lugar para escrever sobre os dias como eles são.</p>
+        <EntryList entries={entries.filter(x=>x.kind==='diary')} onDelete={deleteEntry} onEdit={editEntry}/>
+      </> : section==='journey' ? <>
+        <div className="section-heading"><div><p className="eyebrow">CORPO, MENTE E CONQUISTAS</p><h2>Minha jornada</h2></div><button className="primary" onClick={()=>startEntry('workout')}><Plus size={17}/> Registrar treino</button></div>
+        <p className="scrapbook-intro">Pequenas pérolas de constância. Cada passo conta, inclusive respeitar o descanso.</p>
+        <p className="muted">Resumo deste mês</p>
+        <div className="movement-stats"><div><Dumbbell/><strong>{entries.filter(x=>x.kind==='workout'&&x.activity==='academia'&&x.entry_date.slice(0,7)===today().slice(0,7)).length}</strong><span>Academia</span></div><div><Footprints/><strong>{entries.filter(x=>x.kind==='workout'&&x.activity==='corrida'&&x.entry_date.slice(0,7)===today().slice(0,7)).length}</strong><span>Corridas</span></div><div><Waves/><strong>{entries.filter(x=>x.kind==='workout'&&x.activity==='natacao'&&x.entry_date.slice(0,7)===today().slice(0,7)).length}</strong><span>Natações</span></div></div>
+        <div className="section-heading subheading"><h2>Histórico de atividades</h2><button className="secondary" onClick={()=>startEntry('milestone')}><Plus size={15}/> Nova conquista</button></div>
+        <EntryList entries={entries.filter(x=>x.kind==='workout'||x.kind==='milestone')} onDelete={deleteEntry} onEdit={editEntry}/>
+      </> : section==='stickers' ? <>
+        <div className="section-heading"><div><p className="eyebrow">UM MURAL DE REFERÊNCIAS</p><h2>Pequenas coisas</h2></div><button className="primary" onClick={()=>{setEditingSticker(null);setStickerDraft({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});setView('sticker-new')}}><Plus size={17}/> Novo adesivo</button></div>
+        <p className="scrapbook-intro">Imagens, desenhos e detalhes que guardam pequenas histórias.</p>
+        {stickers.length===0?<div className="empty scrapbook-empty"><Heart size={28}/><p>Seu mural ainda está em branco.</p><span>Comece adicionando uma imagem, uma ilustração ou uma pequena referência.</span></div>:<><p className="sticker-hint">Toque e arraste os cartões para organizar o mural do seu jeito. As posições ficam salvas.</p><div className="sticker-wall" ref={stickerBoardRef} style={{height:`${Math.max(760,Math.ceil(stickers.length/3)*280)}px`}}>{stickers.map((s,i)=><article className={`sticker-card sticker-${s.color||'pink'} sticker-tilt-${i%4} ${draggingSticker===s.id?'is-dragging':''}`} key={s.id} style={{left:`${s.position_x??(4+(i%3)*31)}%`,top:`${s.position_y??(5+Math.floor(i/3)*25)}%`}} onPointerDown={e=>startStickerDrag(e,s)} onPointerMove={moveStickerDrag} onPointerUp={finishStickerDrag} onPointerCancel={finishStickerDrag}>{s.image_url?<img src={s.image_url} alt={s.title} loading="lazy" decoding="async"/>:<div className="sticker-emoji">✦</div>}<h3>{s.title}</h3>{s.caption&&<p>{s.caption}</p>}<small>{s.category}</small><div className="sticker-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={()=>editSticker(s)}>Editar</button><button onPointerDown={e=>e.stopPropagation()} onClick={()=>deleteSticker(s)}>Excluir</button></div></article>)}</div></>}
+      </> : section==='music' ? <MusicLibrary entries={entries.filter(x=>x.kind==='music')} onAdd={()=>startEntry('music')} onDelete={deleteEntry} onEdit={editEntry}/> : section==='timeline' ? <>
+        <div className="section-heading"><div><p className="eyebrow">CAPÍTULOS DE UMA HISTÓRIA</p><h2>Nossa história</h2></div></div>
+        <p className="scrapbook-intro">Uma linha do tempo feita de palavras, fotografias, canções e pequenos passos.</p>
+        <TimelineView letters={letters.filter(l=>!isLetterLocked(l))} memories={memories} entries={entries}/>
+      </> : <>
+        <div className="section-heading"><div><p className="eyebrow">UM OLHAR SOBRE O TEMPO</p><h2>Calendário</h2></div></div>
+        <CalendarView month={calendarMonth} setMonth={setCalendarMonth} entries={entries} letters={letters} memories={memories}/>
+      </>}
+
+      <p className="footer-note"><Shell size={16}/> Um álbum de lembranças, no seu próprio tempo.</p>
+    </section>
+  </main>;
+}
+
+function MusicLibrary({entries,onAdd,onDelete,onEdit}) {
+  const songs=entries.slice().sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date)));
+  const featured=songs[0];
+
+  if(!songs.length) return <section className="music-library">
+    <div className="music-hero-panel"><div className="music-hero-copy"><p className="eyebrow">TRILHA SONORA DA SUA HISTÓRIA</p><h2>Canções que guardam sentimentos.</h2><p>Algumas músicas parecem guardar um lugar, uma época ou uma pessoa inteira.</p><button className="primary" onClick={onAdd}><Plus size={17}/> Guardar primeira música</button></div><div className="music-record-art"><div className="music-record"><span><Music2 size={25}/></span></div></div></div>
+    <div className="music-empty-note"><ListMusic size={24}/><p>Seu repertório ainda está em branco.</p><span>Guarde aqui as canções que merecem continuar fazendo parte da história.</span></div>
+  </section>;
+
+  return <section className="music-library">
+    <div className="music-hero-panel"><div className="music-hero-copy"><p className="eyebrow">TRILHA SONORA DA SUA HISTÓRIA</p><h2>Canções que guardam sentimentos.</h2><p>Uma coleção de melodias, lembranças e capítulos que ganharam trilha sonora.</p><button className="primary" onClick={onAdd}><Plus size={17}/> Guardar música</button></div><div className="music-record-art"><div className="music-record"><span><Music2 size={25}/></span></div><small>{songs.length} {songs.length===1?'canção guardada':'canções guardadas'}</small></div></div>
+    <div className="music-library-heading"><div><p className="eyebrow">SEU REPERTÓRIO</p><h3>Faixas da nossa história</h3></div><span>{String(songs.length).padStart(2,'0')} FAIXAS</span></div>
+    {featured && <article className="music-featured"><div className="music-featured-disc"><div><Music2 size={27}/></div></div><div className="music-featured-info"><span className="music-featured-label">ADICIONADA MAIS RECENTEMENTE</span><h3>{featured.song||featured.title}</h3><p>{featured.artist||'Artista não informado'}</p>{featured.body&&<blockquote>{featured.body}</blockquote>}{featured.spotify_url&&<a className="spotify-link" href={featured.spotify_url} target="_blank" rel="noopener noreferrer">♫ Ouvir no Spotify ↗</a>}<time>{formatDate(featured.entry_date)}</time></div><div className="music-featured-actions"><button onClick={()=>onEdit(featured)} aria-label="Editar música"><Feather size={16}/></button><button onClick={()=>onDelete(featured)} aria-label="Apagar música"><Trash2 size={16}/></button></div></article>}
+    <div className="music-track-list">{songs.slice(1).map((item,index)=><article className="music-track" key={item.id}><div className="music-track-number">{String(index+2).padStart(2,'0')}</div><div className="music-track-icon"><Music2 size={18}/></div><div className="music-track-info"><h4>{item.song||item.title}</h4><span>{item.artist||'Artista não informado'} · {formatDate(item.entry_date)}</span>{item.body&&<p>{item.body}</p>}{item.spotify_url&&<a className="spotify-link spotify-link-small" href={item.spotify_url} target="_blank" rel="noopener noreferrer">♫ Ouvir no Spotify ↗</a>}</div><div className="music-track-actions"><button onClick={()=>onEdit(item)} aria-label="Editar música"><Feather size={15}/></button><button onClick={()=>onDelete(item)} aria-label="Apagar música"><Trash2 size={15}/></button></div></article>)}</div>
+  </section>;
+}
+
+function TimelineView({letters,memories,entries}) {
+  const items=[
+    ...letters.map(item=>({id:`letter-${item.id||item.number}`,date:item.date,type:'letter',label:`Carta ${String(item.number||'').padStart(3,'0')}`,title:item.title,body:item.body})),
+    ...memories.map(item=>({id:`memory-${item.id}`,date:item.memory_date,type:'memory',label:'Memória',title:item.title,body:item.description,image:item.image_url,place:item.place,music:item.music})),
+    ...entries.map(item=>({id:`entry-${item.id}`,date:item.entry_date,type:item.kind,label:item.kind==='workout'?'Jornada':item.kind==='music'?'Música':item.kind==='milestone'?'Conquista':'Diário',title:item.kind==='music'?(item.song||item.title):item.title,body:item.body,subtitle:item.kind==='music'?item.artist:item.kind==='workout'?[item.activity==='academia'?'Academia':item.activity==='corrida'?'Corrida':'Natação',item.duration_minutes?`${item.duration_minutes} min`:null,item.distance_km?`${item.distance_km} km`:null].filter(Boolean).join(' · '):null}))
+  ].filter(item=>item.date).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+
+  if(!items.length)return <div className="empty scrapbook-empty"><Clock3 size={30}/><p>A história ainda está esperando seus primeiros capítulos.</p><span>Cartas, memórias e registros aparecerão aqui automaticamente.</span></div>;
+
+  return <div className="timeline-list">{items.map((item,index)=><article className={`timeline-item timeline-${item.type}`} key={item.id}><div className="timeline-rail"><span className="timeline-dot"/></div><div className="timeline-card"><div className="timeline-card-top"><span className="timeline-label">{item.label}</span><time>{formatDate(item.date)}</time></div><h3>{item.title||item.label}</h3>{item.image&&<img className="timeline-image" src={item.image} alt={item.title||'Fotografia de uma lembrança'} loading="lazy" decoding="async"/>}{item.subtitle&&<p className="timeline-subtitle">{item.subtitle}</p>}{item.body&&<p className="timeline-body">{item.body}</p>}{(item.place||item.music)&&<div className="timeline-meta">{item.place&&<span><MapPin size={12}/>{item.place}</span>}{item.music&&<span><Music2 size={12}/>{item.music}</span>}</div>}</div></article>)}</div>;
+}
+
+function ArchiveNavigation({section,onNavigate,onHome}) {
+  const items=[
+    ['letters','Cartas',BookOpen],
+    ['memories','Scrapbook',Heart],
+    ['diary','Diário',NotebookPen],
+    ['journey','Jornada',Sprout],
+    ['music','Músicas',ListMusic],
+    ['calendar','Calendário',CalendarDays],
+    ['stickers','Pequenas coisas',Shell],
+    ['games','Jogos',Trophy],
+    ['timeline','Nossa história',Clock3],
+    ['trash','Lixeira',Trash2]
+  ];
+
+  return <nav className="archive-navigation" aria-label="Navegação do arquivo">
+    <button className="nav-home" onClick={onHome}><Shell size={17}/><span>Início</span></button>
+    <div className="archive-nav-items">
+      {items.map(([key,label,Icon])=>(
+        <button key={key} className={section===key?'archive-nav-link active':'archive-nav-link'} aria-current={section===key?'page':undefined} onClick={()=>onNavigate(key)}>
+          <Icon size={16}/><span>{label}</span>
+        </button>
+      ))}
+    </div>
+  </nav>;
+}
+
+function EntryList({entries,onDelete,onEdit}) {
+  if (!entries.length) return <div className="empty scrapbook-empty"><Shell size={28}/><p>Ainda não há registros por aqui.</p><span>Quando quiser, comece com uma pequena anotação.</span></div>;
+
+  return <div className="entry-list">{entries.map(item=><article className="entry-card" key={item.id}><div className="entry-card-top"><span className="memory-date"><CalendarDays size={12}/>{formatDate(item.entry_date)}</span><div className="entry-actions"><button className="delete-entry" onClick={()=>onEdit(item)} aria-label="Editar registro"><Feather size={15}/></button><button className="delete-entry" onClick={()=>onDelete(item)} aria-label="Apagar registro"><Trash2 size={15}/></button></div></div><h3>{item.kind==='music'?(item.song||item.title):item.title}</h3>{item.kind==='music'&&item.artist&&<p className="entry-subtitle">{item.artist}</p>}{item.kind==='workout'&&<p className="entry-subtitle">{item.activity==='academia'?'Academia':item.activity==='corrida'?'Corrida':'Natação'}{item.duration_minutes?` · ${item.duration_minutes} min`:''}{item.distance_km?` · ${item.distance_km} km`:''}{item.metric?` · ${item.metric}`:''}</p>}{item.body&&<p className="entry-body">{item.body}</p>}</article>)}</div>;
+}
+
+function CalendarView({month,setMonth,entries,letters,memories}) {
+  const year=month.getFullYear(), m=month.getMonth(), first=new Date(year,m,1), offset=(first.getDay()+6)%7, days=new Date(year,m+1,0).getDate();
+  const todayKey=today();
+  const [selectedDate,setSelectedDate]=useState(todayKey.startsWith(`${year}-${String(m+1).padStart(2,'0')}`)?todayKey:`${year}-${String(m+1).padStart(2,'0')}-01`);
+
+  const eventList=[
+    ...entries.map(x=>({date:x.entry_date,type:x.kind,title:x.title|| (x.kind==='music'?'Música guardada':x.kind==='diary'?'Registro do diário':'Atividade'),detail:x.kind==='music'?(x.artist||'Canção'):x.kind==='workout'?(x.activity==='corrida'?'Corrida':x.activity==='natação'?'Natação':'Academia'):'Diário'})),
+    ...letters.filter(x=>!x.unlock_date||x.unlock_date<=todayKey).map(x=>({date:x.date,type:'letter',title:x.title||`Carta ${x.number}`,detail:`Carta nº ${String(x.number).padStart(3,'0')}`})),
+    ...letters.filter(x=>x.unlock_date&&x.unlock_date>todayKey).map(x=>({date:x.unlock_date,type:'unlock',title:'Uma carta estará disponível',detail:'Abertura programada'})),
+    ...memories.map(x=>({date:x.memory_date,type:'memory',title:x.title||'Lembrança',detail:x.place||'Memória'}))
+  ].filter(x=>x.date);
+
+  const marks={};
+  eventList.forEach(x=>{(marks[x.date] ||= []).push(x.type)});
+
+  const cells=[...Array(offset).fill(null),...Array.from({length:days},(_,i)=>i+1)];
+  const selectedEvents=eventList.filter(x=>x.date===selectedDate);
+  const prettyDate=selectedDate?new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${selectedDate}T12:00:00Z`)):'';
+
+  const moveMonth=(delta)=>{
+    const next=new Date(year,m+delta,1);
+    setMonth(next);
+    setSelectedDate(`${next.getFullYear()}-${String(next.getMonth()+1).padStart(2,'0')}-01`);
+  };
+
+  return <div className="calendar-panel calendar-enhanced">
+    <div className="calendar-heading"><button className="icon-button" onClick={()=>moveMonth(-1)} aria-label="Mês anterior"><ChevronLeft size={17}/></button><h3>{new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(month)}</h3><button className="icon-button" onClick={()=>moveMonth(1)} aria-label="Próximo mês"><ChevronRight size={17}/></button></div>
+    <div className="calendar-grid">{['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'].map(d=><span className="weekday" key={d}>{d}</span>)}{cells.map((day,i)=>{if(!day)return <span key={`blank-${i}`}/>; const key=`${year}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`; const types=marks[key]||[]; return <button type="button" key={key} onClick={()=>setSelectedDate(key)} className={`calendar-day calendar-day-button ${types.length?'has-events':''} ${selectedDate===key?'selected-day':''} ${key===todayKey?'is-today':''}`} aria-label={`${day} ${types.length?`— ${types.length} registro(s)`:''}`}><b>{day}</b>{types.length>0&&<div className="calendar-dots">{types.includes('workout')&&<i className="dot workout"/>}{types.includes('diary')&&<i className="dot diary"/>}{(types.includes('letter')||types.includes('memory')||types.includes('unlock'))&&<i className="dot memory"/>}{types.includes('music')&&<i className="dot music"/>}</div>}</button>})}</div>
+    <div className="calendar-legend"><span><i className="dot workout"/> Atividades</span><span><i className="dot diary"/> Diário</span><span><i className="dot memory"/> Cartas/memórias</span><span><i className="dot music"/> Música</span></div>
+    <section className="calendar-day-events"><div className="calendar-events-heading"><p className="eyebrow">SEU DIA NO ARQUIVO</p><h4>{prettyDate}</h4></div>{selectedEvents.length?<div className="calendar-event-list">{selectedEvents.map((item,i)=><article className={`calendar-event-card event-${item.type}`} key={`${item.type}-${item.date}-${i}`}><span className="calendar-event-symbol">{item.type==='workout'?'✦':item.type==='music'?'♫':item.type==='diary'?'✎':item.type==='unlock'?'⌛':item.type==='memory'?'♡':'✉'}</span><div><strong>{item.title}</strong><small>{item.detail}</small></div></article>)}</div>:<p className="calendar-no-events">Nenhum registro nesta data. Um espaço em branco para uma nova lembrança. ♡</p>}</section>
+    <p className="muted calendar-footnote">Seu calendário reúne automaticamente cartas, datas de abertura, memórias, músicas, diário e atividades registradas.</p>
+  </div>;
+}
+
+function Header({email,onLogout,onHome}) {
+  return <header className="topbar"><button className="brand" onClick={onHome}><Shell size={20}/><span>Cartas para Mariana</span></button><div className="account"><span>{email}</span><button className="icon-button" onClick={onLogout} title="Sair"><LogOut size={16}/></button></div></header>;
+}
+
+function SetupScreen() {
+  return <main className="auth-shell"><div className="auth-card"><div className="brand-mark"><Shell size={25}/></div><p className="eyebrow">QUASE PRONTO</p><h1>Cartas para Mariana</h1><p className="muted center">O diário já tem sua estrutura visual. Falta conectar o banco de dados privado para ativar o login e salvar os registros.</p><div className="setup-steps"><p><b>1.</b> Criar um projeto no Supabase.</p><p><b>2.</b> Executar o arquivo <code>supabase/schema.sql</code>.</p><p><b>3.</b> Copiar a URL e a chave pública para o arquivo <code>.env</code>.</p><p><b>4.</b> Iniciar o site e cadastrar seu e-mail.</p></div><p className="tiny center">Nenhuma senha foi solicitada ou armazenada neste pacote.</p></div></main>;
+}
