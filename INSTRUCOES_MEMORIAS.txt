@@ -1,0 +1,16 @@
+ATIVAR O SCRAPBOOK NO SUPABASE
+
+Antes de publicar a nova versão do site, é necessário criar a estrutura de dados das memórias.
+
+1. Abra https://supabase.com/dashboard e entre no projeto cartas-para-mariana-novo.
+2. No menu lateral, abra SQL Editor.
+3. Escolha New query.
+4. Abra o arquivo supabase/memorias.sql deste pacote, copie todo o conteúdo e cole na consulta.
+5. Clique em Run e aguarde a confirmação de sucesso.
+
+O script cria a tabela memories e o bucket privado memorias. As fotografias enviadas pelo scrapbook ficam privadas e cada conta só consegue acessar os próprios arquivos.
+
+IMPORTANTE SOBRE A FOTOGRAFIA DA CAPA
+A fotografia que já está em public/foto-do-casal.jpg faz parte dos arquivos públicos do site publicado. A tela de login protege o conteúdo do banco, mas não transforma arquivos estáticos do site em arquivos privados. Portanto, quem descobrir o endereço direto desse arquivo poderá visualizá-lo. Se quiser privacidade total também para a fotografia da capa, será necessário movê-la para o bucket privado e ajustar a capa para carregar uma URL temporária autenticada.
+
+As cartas existentes não são apagadas nem alteradas por este script.
