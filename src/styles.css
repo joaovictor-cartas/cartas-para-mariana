@@ -138,3 +138,9 @@
 .music-empty-note p{font:20px 'Playfair Display',serif;color:#55776c;margin:12px 0 5px}
 .music-empty-note span{font-size:12px;color:#92988d;max-width:330px;line-height:1.6}
 @media(max-width:600px){.music-hero-panel{grid-template-columns:1fr .7fr;gap:8px;padding:22px 17px;min-height:220px}.music-hero-copy h2{font-size:27px}.music-hero-copy>p:not(.eyebrow){font-size:12px}.music-record{width:118px}.music-featured{grid-template-columns:82px 1fr;gap:12px;padding:13px}.music-featured-disc{width:80px;border-radius:12px}.music-featured-disc>div{width:55px}.music-featured-info h3{font-size:19px}.music-featured-actions{grid-column:2;justify-content:flex-end}.music-track{grid-template-columns:25px 36px 1fr;gap:8px;padding:10px}.music-track-icon{width:35px;height:35px}.music-track-actions{grid-column:3;justify-content:flex-end}.music-library-heading h3{font-size:21px}}
+
+
+/* Link para ouvir a faixa no Spotify */
+.spotify-link{display:inline-flex;align-items:center;gap:7px;margin:12px 0 8px;padding:10px 15px;border-radius:999px;background:#e2eee5;color:#376b4c;font-size:13px;font-weight:700;text-decoration:none;transition:transform .2s,background .2s}
+.spotify-link:hover{background:#d4e8d9;transform:translateY(-1px)}
+.spotify-link-small{margin:8px 0 0;padding:7px 11px;font-size:11px}
