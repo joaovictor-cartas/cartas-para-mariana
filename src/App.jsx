@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight } from 'lucide-react';
 import TermoGame from './TermoGame';
+import UmaPalavraUmaMusica from './UmaPalavraUmaMusica';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -39,6 +40,7 @@ export default function App() {
   const [trashItems, setTrashItems] = useState([]);
   const [view, setView] = useState('home');
   const [section, setSection] = useState('letters');
+  const [selectedGame, setSelectedGame] = useState(null);
   const [entryDraft, setEntryDraft] = useState(blankEntry);
   const [calendarMonth, setCalendarMonth] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
 
@@ -575,7 +577,16 @@ export default function App() {
   function openSection(nextSection) {
     setSection(nextSection);
     setView('archive');
-    if(nextSection==='trash') loadTrash().catch(err=>alert(`Não foi possível abrir a Lixeira: ${err.message}`));
+
+    if (nextSection === 'games') {
+      setSelectedGame(null);
+    }
+
+    if (nextSection === 'trash') {
+      loadTrash().catch(err =>
+        alert(`Não foi possível abrir a Lixeira: ${err.message}`)
+      );
+    }
   }
 
   const isLetterLocked = letter => Boolean(letter?.unlock_date && letter.unlock_date > today());
@@ -726,11 +737,49 @@ export default function App() {
       <ArchiveNavigation section={section} onNavigate={openSection} onHome={()=>setView('home')}/>
 
       {section === 'games' ? (
-        <TermoGame
-          supabase={supabase}
-          userId={session.user.id}
-          onBack={() => openSection('letters')}
-        />
+        selectedGame === 'termo' ? (
+          <TermoGame
+            supabase={supabase}
+            userId={session.user.id}
+            onBack={() => setSelectedGame(null)}
+          />
+        ) : selectedGame === 'musica' ? (
+          <UmaPalavraUmaMusica
+            supabase={supabase}
+            userId={session.user.id}
+            onBack={() => setSelectedGame(null)}
+          />
+        ) : (
+          <div className="termo-page">
+            <div className="termo-intro">
+              <p className="eyebrow">UM MOMENTO DE DIVERSÃO</p>
+              <h1>Nossos jogos</h1>
+              <p>Pequenas disputas, boas músicas e momentos para guardar.</p>
+            </div>
+
+            <div className="termo-panel">
+              <button
+                className="primary-btn music-game-main-button"
+                onClick={() => setSelectedGame('termo')}
+              >
+                <Trophy size={20} />
+                Termo
+              </button>
+
+              <button
+                className="primary-btn music-game-main-button"
+                onClick={() => setSelectedGame('musica')}
+              >
+                <Music2 size={20} />
+                Uma palavra, uma música
+              </button>
+
+              <div className="music-game-small-note">
+                Em breve: Top 3.
+              </div>
+            </div>
+          </div>
+        )
       ) : section==='trash' ? <>
         <div className="section-heading"><div><p className="eyebrow">REGISTROS REMOVIDOS</p><h2>Sua Lixeira</h2></div></div>
         <p className="scrapbook-intro">Os itens ficam aqui até você restaurá-los ou excluí-los definitivamente. Fotografias são preservadas enquanto estiverem na Lixeira.</p>
