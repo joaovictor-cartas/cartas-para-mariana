@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight } from 'lucide-react';
 import TermoGame from './TermoGame';
 import UmaPalavraUmaMusica from './UmaPalavraUmaMusica';
+import Top3Game from './Top3Game';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -749,6 +750,8 @@ export default function App() {
             userId={session.user.id}
             onBack={() => setSelectedGame(null)}
           />
+        ) : selectedGame === 'top3' ? (
+          <Top3Game onBack={() => setSelectedGame(null)} />
         ) : (
           <div className="termo-page">
             <div className="termo-intro">
@@ -774,8 +777,16 @@ export default function App() {
                 Uma palavra, uma música
               </button>
 
+              <button
+                className="primary-btn music-game-main-button"
+                onClick={() => setSelectedGame('top3')}
+              >
+                <Trophy size={20} />
+                Top 3
+              </button>
+
               <div className="music-game-small-note">
-                Em breve: Top 3.
+                Em breve, outros jogos.
               </div>
             </div>
           </div>
