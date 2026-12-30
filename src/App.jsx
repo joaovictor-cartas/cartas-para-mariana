@@ -1,3 +1,4 @@
+
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -322,7 +323,8 @@ export default function App() {
     }
   }
 
-  async function authenticate(e) {    e.preventDefault();
+  async function authenticate(e) {
+    e.preventDefault();
     setBusy(true);
     setAuthMessage('');
 
@@ -341,7 +343,9 @@ export default function App() {
     } finally {
       setBusy(false);
     }
-                                 }  async function resetPassword() {
+  }
+
+  async function resetPassword() {
     if (!email) {
       setAuthMessage('Informe seu e-mail primeiro.');
       return;
@@ -436,11 +440,10 @@ export default function App() {
     e.preventDefault();
     setBusy(true);
 
-    const uploadedPaths = [];
-
     try {
       let image_path = editingMemory?.image_path || null;
       let video_path = editingMemory?.video_path || null;
+      const uploadedPaths = [];
 
       if (memoryFile) {
         const ext = memoryFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
@@ -490,8 +493,7 @@ export default function App() {
       setView('archive');
       setSection('memories');
     } catch (err) {
-      if (uploadedPaths.length) await supabase.storage.from('memorias').remove(uploadedPaths);
-      alert(`Não foi possível guardar a lembrança: ${err.message}\n\nConfira se executou a atualização de vídeos no Supabase.`);
+      alert(`Não foi possível guardar a lembrança: ${err.message}\n\nConfira se executou o arquivo INSTRUCOES_MEMORIAS.txt no Supabase.`);
     } finally {
       setBusy(false);
     }
@@ -512,7 +514,7 @@ export default function App() {
   }
 
   async function deleteMemory(memory) {
-    if (!window.confirm('Mover esta lembrança para a Lixeira? A fotografia e o vídeo serão preservados.')) return;
+    if (!window.confirm('Mover esta lembrança para a Lixeira? A fotografia será preservada.')) return;
     setBusy(true);
 
     try {
@@ -645,7 +647,8 @@ export default function App() {
         <h1>Cartas para Mariana</h1>
         <p className="muted center">Palavras que o silêncio não levou.</p>
         <div className="auth-divider"></div>
-        <h2>{authMode === 'login' ? 'Bem-vindo de volta' : 'Criar sua conta'}</h2>        <form onSubmit={authenticate}>
+        <h2>{authMode === 'login' ? 'Bem-vindo de volta' : 'Criar sua conta'}</h2>
+        <form onSubmit={authenticate}>
           <label>E-mail</label>
           <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/>
           <label>Senha</label>
@@ -734,7 +737,7 @@ export default function App() {
 
   if (view === 'sticker-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao mural</button><p className="eyebrow">PEQUENAS COISAS</p><h2>{editingSticker?'Editar adesivo':'Adicionar adesivo'}</h2><form className="letter-form" onSubmit={saveSticker}><label>Imagem ou fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{stickerFile?stickerFile.name:'Escolher imagem do celular'}</span><input type="file" accept="image/*" onChange={e=>setStickerFile(e.target.files?.[0]||null)}/></label><label>Título</label><input value={stickerDraft.title} onChange={e=>setStickerDraft({...stickerDraft,title:e.target.value})} required placeholder="Barbie, Hogwarts, rosa..."/><label>Legenda (opcional)</label><textarea rows="3" value={stickerDraft.caption} onChange={e=>setStickerDraft({...stickerDraft,caption:e.target.value})} placeholder="Por que isso lembra ela?"/><label>Categoria</label><select value={stickerDraft.category} onChange={e=>setStickerDraft({...stickerDraft,category:e.target.value})}>{['Barbie e universo rosa','Harry Potter e magia','Gocase e acessórios','Cores, flores e estética','Filmes, séries e personagens','Outras pequenas coisas'].map(x=><option key={x}>{x}</option>)}</select><label>Cor do adesivo</label><select value={stickerDraft.color} onChange={e=>setStickerDraft({...stickerDraft,color:e.target.value})}><option value="pink">Rosa</option><option value="lilac">Lilás</option><option value="mint">Verde-menta</option><option value="yellow">Amarelo</option><option value="peach">Pêssego</option><option value="blue">Azul</option></select><button className="primary full" disabled={busy}>{busy?'Salvando...':editingSticker?'Salvar alterações':'Adicionar ao mural'}</button></form></section></main>;
 
-  if (view === 'entry-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">UM NOVO REGISTRO</p><h2>{entryDraft.kind==='workout'?'Registrar atividade':entryDraft.kind==='diary'?'Escrever no diário':entryDraft.kind==='music'?'Guardar uma música':'Registrar uma conquista'}</h2><form className="letter-form" onSubmit={saveEntry}><label>Data</label><input type="date" value={entryDraft.date} onChange={e=>setEntryDraft({...entryDraft,date:e.target.value})} required/><label>{entryDraft.kind==='music'?'Nome da música':'Título'}</label><input value={entryDraft.kind==='music'?entryDraft.song:entryDraft.title} onChange={e=>setEntryDraft({...entryDraft,[entryDraft.kind==='music'?'song':'title']:e.target.value, ...(entryDraft.kind==='music'?{title:e.target.value}:{})})} placeholder={entryDraft.kind==='music'?'Nome da canção':'Como foi esse dia?'} required/>{entryDraft.kind==='workout' && <><label>Atividade</label><select value={entryDraft.activity} onChange={e=>setEntryDraft({...entryDraft,activity:e.target.value})}><option value="academia">Academia</option><option value="corrida">Corrida</option><option value="natacao">Natação</option></select><label>Duração em minutos (opcional)</label><input type="number" min="0" step="1" value={entryDraft.duration} onChange={e=>setEntryDraft({...entryDraft,duration:e.target.value})} placeholder="Ex.: 45"/>{entryDraft.activity!=='academia' && <><label>Distância em km (opcional)</label><input type="number" min="0" step="0.01" value={entryDraft.distance} onChange={e=>setEntryDraft({...entryDraft,distance:e.target.value})} placeholder="Ex.: 5"/></>}{entryDraft.activity==='academia' && <><label>Carga, exercício ou observação (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Ex.: supino 50 kg"/></>}</>}{entryDraft.kind==='music' && <><label>Artista (opcional)</label><input value={entryDraft.artist} onChange={e=>setEntryDraft({...entryDraft,artist:e.target.value})} placeholder="Quem canta?"/><label>Link da música no Spotify (opcional)</label><input type="url" value={entryDraft.spotify_url} onChange={e=>setEntryDraft({...entryDraft,spotify_url:e.target.value})} placeholder="https://open.spotify.com/track/... - cole o link compartilhado"/><p className="muted">No Spotify, toque em Compartilhar e depois Copiar link.</p><label>O que essa música representa? (opcional)</label></>}{entryDraft.kind==='milestone' && <><label>Categoria (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Corpo, mente, espiritualidade..."/></>}{entryDraft.kind!=='music' && <label>{entryDraft.kind==='diary'?'Seu registro':'Observações (opcional)'}</label>}{entryDraft.kind!=='music' && <textarea rows="7" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder={entryDraft.kind==='diary'?'Escreva sobre seu dia...':'Como foi? O que você quer guardar desse momento?'}/ >}{entryDraft.kind==='music' && <textarea rows="5" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder="Uma lembrança, uma frase ou o motivo de guardar essa canção..."/>}<button className="primary full" disabled={busy}>{busy?'Salvando...':editingEntry?'Salvar alterações':'Guardar registro'}</button></form></section></main>;
+  if (view === 'entry-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">UM NOVO REGISTRO</p><h2>{entryDraft.kind==='workout'?'Registrar atividade':entryDraft.kind==='diary'?'Escrever no diário':entryDraft.kind==='music'?'Guardar uma música':'Registrar uma conquista'}</h2><form className="letter-form" onSubmit={saveEntry}><label>Data</label><input type="date" value={entryDraft.date} onChange={e=>setEntryDraft({...entryDraft,date:e.target.value})} required/><label>{entryDraft.kind==='music'?'Nome da música':'Título'}</label><input value={entryDraft.kind==='music'?entryDraft.song:entryDraft.title} onChange={e=>setEntryDraft({...entryDraft,[entryDraft.kind==='music'?'song':'title']:e.target.value, ...(entryDraft.kind==='music'?{title:e.target.value}:{})})} placeholder={entryDraft.kind==='music'?'Nome da canção':'Como foi esse dia?'} required/>{entryDraft.kind==='workout' && <><label>Atividade</label><select value={entryDraft.activity} onChange={e=>setEntryDraft({...entryDraft,activity:e.target.value})}><option value="academia">Academia</option><option value="corrida">Corrida</option><option value="natacao">Natação</option></select><label>Duração em minutos (opcional)</label><input type="number" min="0" step="1" value={entryDraft.duration} onChange={e=>setEntryDraft({...entryDraft,duration:e.target.value})} placeholder="Ex.: 45"/>{entryDraft.activity!=='academia' && <><label>Distância em km (opcional)</label><input type="number" min="0" step="0.01" value={entryDraft.distance} onChange={e=>setEntryDraft({...entryDraft,distance:e.target.value})} placeholder="Ex.: 5"/></>}{entryDraft.activity==='academia' && <><label>Carga, exercício ou observação (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Ex.: supino 50 kg"/></>}</>}{entryDraft.kind==='music' && <><label>Artista (opcional)</label><input value={entryDraft.artist} onChange={e=>setEntryDraft({...entryDraft,artist:e.target.value})} placeholder="Quem canta?"/><label>Link da música no Spotify (opcional)</label><input type="url" value={entryDraft.spotify_url} onChange={e=>setEntryDraft({...entryDraft,spotify_url:e.target.value})} placeholder="https://open.spotify.com/track/... - cole o link compartilhado"/><p className="muted">No Spotify, toque em Compartilhar e depois Copiar link.</p><label>O que essa música representa? (opcional)</label></>}{entryDraft.kind==='milestone' && <><label>Categoria (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Corpo, mente, espiritualidade..."/></>}{entryDraft.kind!=='music' && <label>{entryDraft.kind==='diary'?'Seu registro':'Observações (opcional)'}</label>}{entryDraft.kind!=='music' && <textarea rows="7" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder={entryDraft.kind==='diary'?'Escreva sobre seu dia...':'Como foi? O que você quer guardar desse momento?'}/>}{entryDraft.kind==='music' && <textarea rows="5" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder="Uma lembrança, uma frase ou o motivo de guardar essa canção..."/>}<button className="primary full" disabled={busy}>{busy?'Salvando...':editingEntry?'Salvar alterações':'Guardar registro'}</button></form></section></main>;
 
   if (view === 'read' && selected && isLetterLocked(selected)) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Arquivo de cartas</button><div className="letter-locked-panel"><Clock3 size={34}/><p className="eyebrow">CARTA RESERVADA</p><h2>Esta carta ainda está guardada.</h2><p>Ela poderá ser aberta em {formatDate(selected.unlock_date)}.</p></div></article></main>;
 
@@ -833,7 +836,7 @@ export default function App() {
         )
       ) : section==='trash' ? <>
         <div className="section-heading"><div><p className="eyebrow">REGISTROS REMOVIDOS</p><h2>Sua Lixeira</h2></div></div>
-        <p className="scrapbook-intro">Os itens ficam aqui até você restaurá-los ou excluí-los definitivamente. Fotografias e vídeos são preservados enquanto estiverem na Lixeira.</p>
+        <p className="scrapbook-intro">Os itens ficam aqui até você restaurá-los ou excluí-los definitivamente. Fotografias são preservadas enquanto estiverem na Lixeira.</p>
         {trashItems.length===0?<div className="empty scrapbook-empty"><Trash2 size={28}/><p>A Lixeira está vazia.</p><span>Quando você mover algo para cá, poderá recuperar por aqui.</span></div>:<div className="trash-list">{trashItems.map(item=><article className="trash-card" key={`${item.trash_table}-${item.id}`}><div className="trash-card-copy"><span className="eyebrow">{item.trash_label} · {formatDate(String(item.trash_date).slice(0,10))}</span><h3>{item.title||item.song||item.caption||item.name||'Registro sem título'}</h3><p>{item.body||item.description||item.caption||item.category||'Item guardado na Lixeira.'}</p></div><div className="trash-card-actions"><button className="secondary" disabled={busy} onClick={()=>restoreTrashItem(item)}>Restaurar</button><button className="danger-button" disabled={busy} onClick={()=>permanentlyDeleteTrashItem(item)}>Excluir definitivamente</button></div></article>)}</div>}
       </> : section==='letters' ? <>
         <div className="section-heading"><div><p className="eyebrow">SEU ARQUIVO PESSOAL</p><h2>Cartas escritas</h2></div><button className="primary" onClick={startNew}><Plus size={17}/> Nova carta</button></div>
@@ -841,8 +844,8 @@ export default function App() {
         {filtered.length===0?<div className="empty"><Feather size={28}/><p>Ainda não há cartas aqui.</p><span>Quando quiser, escreva a primeira.</span><button className="secondary" disabled={busy} onClick={importInitialLetters}>Importar cartas 001 e 002</button></div>:<div className="letter-list">{filtered.slice().sort((a,b)=>b.number-a.number).map(l=>{const locked=isLetterLocked(l);return <button className={`letter-card ${locked?'letter-card-locked':''}`} key={l.id} onClick={()=>{if(!locked){setSelected(l);setView('read')}}} disabled={locked}><div className="letter-number">{locked?<Clock3 size={18}/>:String(l.number).padStart(3,'0')}</div><div className="letter-meta"><span>{locked?`GUARDADA ATÉ ${formatDate(l.unlock_date)}`:formatDate(l.date)}</span><h3>{locked?'Uma carta esperando seu momento':l.title}</h3><p>{locked?'O conteúdo permanece fechado até a data escolhida.':`${l.body.slice(0,145)}${l.body.length>145?'…':''}`}</p></div><span className="arrow">{locked?'⌛':'↗'}</span></button>})}</div>}
       </> : section==='memories' ? <>
         <div className="section-heading"><div><p className="eyebrow">RECORTES DE UMA HISTÓRIA</p><h2>Pequenas grandes memórias</h2></div><button className="primary" onClick={()=>setView('memory-new')}><Plus size={17}/> Nova memória</button></div>
-        <p className="scrapbook-intro">Fotografias, vídeos, lugares, músicas e histórias guardadas como páginas de um álbum.</p>
-        {memories.length===0 ? <div className="empty scrapbook-empty"><Shell size={30}/><p>Este álbum ainda está em branco.</p><span>Quando quiser, escolha uma lembrança para preencher a primeira página.</span><button className="secondary" onClick={()=>setView('memory-new')}><Plus size={16}/> Criar primeira memória</button></div> : <div className="scrapbook-grid">{memories.map((m,i)=><button className={`memory-card paper-${i%3}`} key={m.id} onClick={()=>{setSelectedMemory(m);setView('memory-read')}}>{m.image_url ? <img src={m.image_url} alt={m.title} loading="lazy" decoding="async"/> : m.video_url ? <div className="memory-placeholder">▶ Vídeo</div> : <div className="memory-placeholder"><Shell size={28}/></div>}<span className="memory-date"><CalendarDays size={12}/>{formatDate(m.memory_date)}</span><h3>{m.title}</h3>{m.description && <p>{m.description}</p>}<div className="memory-card-meta">{m.place && <span><MapPin size={12}/>{m.place}</span>}{m.music && <span><Music2 size={12}/>{m.music}</span>}</div><span className="tape"/></button>)}</div>}
+        <p className="scrapbook-intro">Fotografias, lugares, músicas e histórias guardadas como páginas de um álbum.</p>
+        {memories.length===0 ? <div className="empty scrapbook-empty"><Shell size={30}/><p>Este álbum ainda está em branco.</p><span>Quando quiser, escolha uma lembrança para preencher a primeira página.</span><button className="secondary" onClick={()=>setView('memory-new')}><Plus size={16}/> Criar primeira memória</button></div> : <div className="scrapbook-grid">{memories.map((m,i)=><button className={`memory-card paper-${i%3}`} key={m.id} onClick={()=>{setSelectedMemory(m);setView('memory-read')}}>{m.image_url ? <img src={m.image_url} alt={m.title} loading="lazy" decoding="async"/> : m.video_url ? <video className="memory-video-preview" src={m.video_url} muted autoPlay loop playsInline preload="auto" aria-label={`Prévia do vídeo: ${m.title}`}/> : <div className="memory-placeholder"><Shell size={28}/></div>}<span className="memory-date"><CalendarDays size={12}/>{formatDate(m.memory_date)}</span><h3>{m.title}</h3>{m.description && <p>{m.description}</p>}<div className="memory-card-meta">{m.place && <span><MapPin size={12}/>{m.place}</span>}{m.music && <span><Music2 size={12}/>{m.music}</span>}</div><span className="tape"/></button>)}</div>}
       </> : section==='diary' ? <>
         <div className="section-heading"><div><p className="eyebrow">PENSAMENTOS E APRENDIZADOS</p><h2>Meu diário</h2></div><button className="primary" onClick={()=>startEntry('diary')}><Plus size={17}/> Novo texto</button></div>
         <p className="scrapbook-intro">Um lugar para escrever sobre os dias como eles são.</p>
@@ -857,7 +860,31 @@ export default function App() {
       </> : section==='stickers' ? <>
         <div className="section-heading"><div><p className="eyebrow">UM MURAL DE REFERÊNCIAS</p><h2>Pequenas coisas</h2></div><button className="primary" onClick={()=>{setEditingSticker(null);setStickerDraft({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});setView('sticker-new')}}><Plus size={17}/> Novo adesivo</button></div>
         <p className="scrapbook-intro">Imagens, desenhos e detalhes que guardam pequenas histórias.</p>
-        {stickers.length===0?<div className="empty scrapbook-empty"><Heart size={28}/><p>Seu mural ainda está em branco.</p><span>Comece adicionando uma imagem, uma ilustração ou uma pequena referência.</span></div>:<><p className="sticker-hint">Toque e arraste os cartões para organizar o mural do seu jeito. As posições ficam salvas.</p><div className="sticker-wall" ref={stickerBoardRef} style={{height:`${Math.max(760,Math.ceil(stickers.length/3)*280)}px`}}>{stickers.map((s,i)=><article className={`sticker-card sticker-${s.color||'pink'} sticker-tilt-${i%4} ${draggingSticker===s.id?'is-dragging':''}`} key={s.id} style={{left:`${s.position_x??(4+(i%3)*31)}%`,top:`${s.position_y??(5+Math.floor(i/3)*25)}%`}} onPointerDown={e=>startStickerDrag(e,s)} onPointerMove={moveStickerDrag} onPointerUp={finishStickerDrag} onPointerCancel={finishStickerDrag}>{s.image_url?<img src={s.image_url} alt={s.title} loading="lazy" decoding="async"/>:<div className="sticker-emoji">✦</div>}<h3>{s.title}</h3>{s.caption&&<p>{s.caption}</p>}<small>{s.category}</small><div className="sticker-actions"><button onPointerDown={e=>e.stopPropagation()} onClick={()=>editSticker(s)}>Editar</button><button onPointerDown={e=>e.stopPropagation()} onClick={()=>deleteSticker(s)}>Excluir</button></div></article>)}</div></>}
+        {stickers.length===0 ? (
+          <div className="empty scrapbook-empty">
+            <Heart size={28}/>
+            <p>Seu mural ainda está em branco.</p>
+            <span>Comece adicionando uma imagem, uma ilustração ou uma pequena referência.</span>
+          </div>
+        ) : (
+          <>
+            <p className="sticker-hint">Um cantinho para reunir todas as pequenas coisas que fazem parte da nossa história.</p>
+            <div className="sticker-wall">
+              {stickers.map((s,i) => (
+                <article className={`sticker-card sticker-${s.color||'pink'} sticker-tilt-${i%4}`} key={s.id}>
+                  {s.image_url ? <img src={s.image_url} alt={s.title} loading="lazy" decoding="async"/> : <div className="sticker-emoji">✦</div>}
+                  <h3>{s.title}</h3>
+                  {s.caption && <p>{s.caption}</p>}
+                  <small>{s.category}</small>
+                  <div className="sticker-actions">
+                    <button onClick={() => editSticker(s)}>Editar</button>
+                    <button onClick={() => deleteSticker(s)}>Excluir</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </>
+        )}
       </> : section==='music' ? <MusicLibrary entries={entries.filter(x=>x.kind==='music')} onAdd={()=>startEntry('music')} onDelete={deleteEntry} onEdit={editEntry}/> : section==='timeline' ? <>
         <div className="section-heading"><div><p className="eyebrow">CAPÍTULOS DE UMA HISTÓRIA</p><h2>Nossa história</h2></div></div>
         <p className="scrapbook-intro">Uma linha do tempo feita de palavras, fotografias, canções e pequenos passos.</p>
@@ -948,6 +975,7 @@ function CalendarView({month,setMonth,entries,letters,memories}) {
   const marks={};
   eventList.forEach(x=>{(marks[x.date] ||= []).push(x.type)});
 
+  const cells=[...Array(offset).fill(null),...Array.from({length:days},(_,i)=>i+1)];
   const selectedEvents=eventList.filter(x=>x.date===selectedDate);
   const prettyDate=selectedDate?new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${selectedDate}T12:00:00Z`)):'';
 
@@ -973,4 +1001,3 @@ function Header({email,onLogout,onHome}) {
 function SetupScreen() {
   return <main className="auth-shell"><div className="auth-card"><div className="brand-mark"><Shell size={25}/></div><p className="eyebrow">QUASE PRONTO</p><h1>Cartas para Mariana</h1><p className="muted center">O diário já tem sua estrutura visual. Falta conectar o banco de dados privado para ativar o login e salvar os registros.</p><div className="setup-steps"><p><b>1.</b> Criar um projeto no Supabase.</p><p><b>2.</b> Executar o arquivo <code>supabase/schema.sql</code>.</p><p><b>3.</b> Copiar a URL e a chave pública para o arquivo <code>.env</code>.</p><p><b>4.</b> Iniciar o site e cadastrar seu e-mail.</p></div><p className="tiny center">Nenhuma senha foi solicitada ou armazenada neste pacote.</p></div></main>;
 }
-  
