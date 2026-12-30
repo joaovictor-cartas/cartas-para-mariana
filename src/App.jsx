@@ -1,4 +1,3 @@
-
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -59,6 +58,7 @@ export default function App() {
   const [memoryDraft, setMemoryDraft] = useState(blankMemory);
   const [editingMemory,setEditingMemory]=useState(null);
   const [memoryFile, setMemoryFile] = useState(null);
+  const [memoryVideoFile, setMemoryVideoFile] = useState(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -100,9 +100,13 @@ export default function App() {
     }
 
     const rows = await Promise.all((data || []).map(async m => {
-      if (!m.image_path) return { ...m, image_url: null };
-      const { data: signed } = await supabase.storage.from('memorias').createSignedUrl(m.image_path, 604800);
-      return { ...m, image_url: signed?.signedUrl || null };
+      const imageResult = m.image_path
+        ? await supabase.storage.from('memorias').createSignedUrl(m.image_path, 604800)
+        : { data: null };
+      const videoResult = m.video_path
+        ? await supabase.storage.from('memorias').createSignedUrl(m.video_path, 604800)
+        : { data: null };
+      return { ...m, image_url: imageResult.data?.signedUrl || null, video_url: videoResult.data?.signedUrl || null };
     }));
 
     setMemories(rows);
@@ -318,8 +322,7 @@ export default function App() {
     }
   }
 
-  async function authenticate(e) {
-    e.preventDefault();
+  async function authenticate(e) {    e.preventDefault();
     setBusy(true);
     setAuthMessage('');
 
@@ -435,14 +438,28 @@ export default function App() {
     e.preventDefault();
     setBusy(true);
 
+    const uploadedPaths = [];
+
     try {
       let image_path = editingMemory?.image_path || null;
+      let video_path = editingMemory?.video_path || null;
 
       if (memoryFile) {
         const ext = memoryFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'jpg';
         image_path = `${session.user.id}/${crypto.randomUUID()}.${ext}`;
         const { error: uploadError } = await supabase.storage.from('memorias').upload(image_path, memoryFile, { upsert: false, contentType: memoryFile.type });
         if (uploadError) throw uploadError;
+        uploadedPaths.push(image_path);
+      }
+
+      if (memoryVideoFile) {
+        if (!memoryVideoFile.type.startsWith('video/')) throw new Error('Escolha um arquivo de vídeo válido.');
+        if (memoryVideoFile.size > 100 * 1024 * 1024) throw new Error('O vídeo deve ter no máximo 100 MB.');
+        const ext = memoryVideoFile.name.split('.').pop().toLowerCase().replace(/[^a-z0-9]/g,'') || 'mp4';
+        video_path = `${session.user.id}/${crypto.randomUUID()}.${ext}`;
+        const { error: uploadError } = await supabase.storage.from('memorias').upload(video_path, memoryVideoFile, { upsert: false, contentType: memoryVideoFile.type });
+        if (uploadError) throw uploadError;
+        uploadedPaths.push(video_path);
       }
 
       const payload = {
@@ -452,7 +469,8 @@ export default function App() {
         place: memoryDraft.place.trim() || null,
         music: memoryDraft.music.trim() || null,
         description: memoryDraft.description.trim() || null,
-        image_path
+        image_path,
+        video_path
       };
 
       const result = editingMemory
@@ -462,18 +480,20 @@ export default function App() {
       const error = result.error;
 
       if (error) {
-        if (image_path) await supabase.storage.from('memorias').remove([image_path]);
+        if (uploadedPaths.length) await supabase.storage.from('memorias').remove(uploadedPaths);
         throw error;
       }
 
       await loadMemories();
       setMemoryDraft(blankMemory);
       setMemoryFile(null);
+      setMemoryVideoFile(null);
       setEditingMemory(null);
       setView('archive');
       setSection('memories');
     } catch (err) {
-      alert(`Não foi possível guardar a lembrança: ${err.message}\n\nConfira se executou o arquivo INSTRUCOES_MEMORIAS.txt no Supabase.`);
+      if (uploadedPaths.length) await supabase.storage.from('memorias').remove(uploadedPaths);
+      alert(`Não foi possível guardar a lembrança: ${err.message}\n\nConfira se executou a atualização de vídeos no Supabase.`);
     } finally {
       setBusy(false);
     }
@@ -489,11 +509,12 @@ export default function App() {
       description:memory.description||''
     });
     setMemoryFile(null);
+    setMemoryVideoFile(null);
     setView('memory-new');
   }
 
   async function deleteMemory(memory) {
-    if (!window.confirm('Mover esta lembrança para a Lixeira? A fotografia será preservada.')) return;
+    if (!window.confirm('Mover esta lembrança para a Lixeira? A fotografia e o vídeo serão preservados.')) return;
     setBusy(true);
 
     try {
@@ -554,9 +575,12 @@ export default function App() {
     setBusy(true);
 
     try {
-      if(item.trash_table==='memories' && item.image_path) {
-        const {error}=await supabase.storage.from('memorias').remove([item.image_path]);
-        if(error) throw error;
+      if(item.trash_table==='memories') {
+        const paths = [item.image_path, item.video_path].filter(Boolean);
+        if (paths.length) {
+          const {error}=await supabase.storage.from('memorias').remove(paths);
+          if(error) throw error;
+        }
       }
 
       if(item.trash_table==='stickers' && item.image_path) {
@@ -707,9 +731,13 @@ export default function App() {
     </main>;
   }
 
+## Parte 3 de 3
+<text color="secondary" size="xs">Última parte. Depois dela, o arquivo estará completo.</text>
+
+```jsx
   if (view === 'write') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView(selected?'read':'archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">NOVO REGISTRO</p><h2>{editing?'Editar carta':'Uma nova carta'}</h2><form className="letter-form" onSubmit={saveLetter}><label>Data da carta</label><input type="date" value={draft.date} onChange={e=>setDraft({...draft,date:e.target.value})} required/><label>Data para abrir (opcional)</label><input type="date" min={today()} value={draft.unlockDate||''} onChange={e=>setDraft({...draft,unlockDate:e.target.value})}/><p className="muted">Se escolher uma data futura, a carta ficará guardada e só poderá ser aberta a partir desse dia.</p><label>Título</label><input value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})} placeholder="O que marcou este dia?" required/><label>Sua carta</label><textarea value={draft.body} onChange={e=>setDraft({...draft,body:e.target.value})} rows="13" placeholder="Escreva para organizar seus pensamentos..." required/><button className="primary full" disabled={busy}>{busy?'Salvando...':'Salvar carta no diário'}</button></form></section></main>;
 
-  if (view === 'memory-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao scrapbook</button><p className="eyebrow">UMA PÁGINA DO ÁLBUM</p><h2>{editingMemory?'Editar lembrança':'Guardar uma lembrança'}</h2><p className="muted">Um detalhe, uma fotografia, uma música ou um lugar que merece ficar registrado.</p><form className="letter-form" onSubmit={saveMemory}><label>O que vamos guardar?</label><input value={memoryDraft.title} onChange={e=>setMemoryDraft({...memoryDraft,title:e.target.value})} placeholder="Um dia especial..." required/><label>Data</label><input type="date" value={memoryDraft.date} onChange={e=>setMemoryDraft({...memoryDraft,date:e.target.value})} required/><label>Fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{memoryFile ? memoryFile.name : 'Escolher uma foto do celular'}</span><input type="file" accept="image/*" onChange={e=>setMemoryFile(e.target.files?.[0] || null)}/></label>{memoryFile && <button type="button" className="text-button" onClick={()=>setMemoryFile(null)}>Remover foto escolhida</button>}<label>Lugar (opcional)</label><input value={memoryDraft.place} onChange={e=>setMemoryDraft({...memoryDraft,place:e.target.value})} placeholder="Onde foi?"/><label>Música (opcional)</label><input value={memoryDraft.music} onChange={e=>setMemoryDraft({...memoryDraft,music:e.target.value})} placeholder="Qual canção lembra esse momento?"/><label>Legenda ou história (opcional)</label><textarea value={memoryDraft.description} onChange={e=>setMemoryDraft({...memoryDraft,description:e.target.value})} rows="5" placeholder="Conte o que você gostaria de lembrar..."/><button className="primary full" disabled={busy}>{busy?'Salvando...':editingMemory?'Salvar alterações':'Guardar no scrapbook'}</button></form></section></main>;
+  if (view === 'memory-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao scrapbook</button><p className="eyebrow">UMA PÁGINA DO ÁLBUM</p><h2>{editingMemory?'Editar lembrança':'Guardar uma lembrança'}</h2><p className="muted">Um detalhe, uma fotografia, uma música ou um lugar que merece ficar registrado.</p><form className="letter-form" onSubmit={saveMemory}><label>O que vamos guardar?</label><input value={memoryDraft.title} onChange={e=>setMemoryDraft({...memoryDraft,title:e.target.value})} placeholder="Um dia especial..." required/><label>Data</label><input type="date" value={memoryDraft.date} onChange={e=>setMemoryDraft({...memoryDraft,date:e.target.value})} required/><label>Fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{memoryFile ? memoryFile.name : 'Escolher uma foto do celular'}</span><input type="file" accept="image/*" onChange={e=>setMemoryFile(e.target.files?.[0] || null)}/></label>{memoryFile && <button type="button" className="text-button" onClick={()=>setMemoryFile(null)}>Remover foto escolhida</button>}<label>Vídeo (opcional · até 100 MB)</label><label className="upload-field"><span>{memoryVideoFile ? memoryVideoFile.name : 'Escolher um vídeo do celular'}</span><input type="file" accept="video/*" onChange={e=>setMemoryVideoFile(e.target.files?.[0] || null)}/></label>{memoryVideoFile && <button type="button" className="text-button" onClick={()=>setMemoryVideoFile(null)}>Remover vídeo escolhido</button>}{editingMemory?.video_path && !memoryVideoFile && <p className="muted">Esta lembrança já possui um vídeo. Escolher outro adicionará um novo vídeo.</p>}<label>Lugar (opcional)</label><input value={memoryDraft.place} onChange={e=>setMemoryDraft({...memoryDraft,place:e.target.value})} placeholder="Onde foi?"/><label>Música (opcional)</label><input value={memoryDraft.music} onChange={e=>setMemoryDraft({...memoryDraft,music:e.target.value})} placeholder="Qual canção lembra esse momento?"/><label>Legenda ou história (opcional)</label><textarea value={memoryDraft.description} onChange={e=>setMemoryDraft({...memoryDraft,description:e.target.value})} rows="5" placeholder="Conte o que você gostaria de lembrar..."/><button className="primary full" disabled={busy}>{busy?'Salvando...':editingMemory?'Salvar alterações':'Guardar no scrapbook'}</button></form></section></main>;
 
   if (view === 'sticker-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao mural</button><p className="eyebrow">PEQUENAS COISAS</p><h2>{editingSticker?'Editar adesivo':'Adicionar adesivo'}</h2><form className="letter-form" onSubmit={saveSticker}><label>Imagem ou fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{stickerFile?stickerFile.name:'Escolher imagem do celular'}</span><input type="file" accept="image/*" onChange={e=>setStickerFile(e.target.files?.[0]||null)}/></label><label>Título</label><input value={stickerDraft.title} onChange={e=>setStickerDraft({...stickerDraft,title:e.target.value})} required placeholder="Barbie, Hogwarts, rosa..."/><label>Legenda (opcional)</label><textarea rows="3" value={stickerDraft.caption} onChange={e=>setStickerDraft({...stickerDraft,caption:e.target.value})} placeholder="Por que isso lembra ela?"/><label>Categoria</label><select value={stickerDraft.category} onChange={e=>setStickerDraft({...stickerDraft,category:e.target.value})}>{['Barbie e universo rosa','Harry Potter e magia','Gocase e acessórios','Cores, flores e estética','Filmes, séries e personagens','Outras pequenas coisas'].map(x=><option key={x}>{x}</option>)}</select><label>Cor do adesivo</label><select value={stickerDraft.color} onChange={e=>setStickerDraft({...stickerDraft,color:e.target.value})}><option value="pink">Rosa</option><option value="lilac">Lilás</option><option value="mint">Verde-menta</option><option value="yellow">Amarelo</option><option value="peach">Pêssego</option><option value="blue">Azul</option></select><button className="primary full" disabled={busy}>{busy?'Salvando...':editingSticker?'Salvar alterações':'Adicionar ao mural'}</button></form></section></main>;
 
@@ -730,7 +758,7 @@ export default function App() {
     return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow memory-album-page">
       <button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao álbum</button>
       <div className="memory-album-top"><span className="eyebrow">PÁGINA {String(currentIndex+1).padStart(2,'0')} · {String(album.length).padStart(2,'0')}</span><span className="memory-album-caption">Uma lembrança de cada vez</span></div>
-      <div className="memory-album-frame">{selectedMemory.image_url ? <img className="memory-detail-image" src={selectedMemory.image_url} alt={selectedMemory.title} loading="lazy" decoding="async"/> : <div className="memory-detail-empty"><Shell size={42}/><span>Esta lembrança também merece seu espaço.</span></div>}</div>
+      <div className="memory-album-frame">{selectedMemory.image_url ? <img className="memory-detail-image" src={selectedMemory.image_url} alt={selectedMemory.title} loading="lazy" decoding="async"/> : selectedMemory.video_url ? <video className="memory-detail-image" src={selectedMemory.video_url} controls playsInline preload="metadata" aria-label={selectedMemory.title}/> : <div className="memory-detail-empty"><Shell size={42}/><span>Esta lembrança também merece seu espaço.</span></div>}</div>{selectedMemory.video_url && selectedMemory.image_url && <video style={{width:'100%',maxHeight:'70vh',borderRadius:'14px',marginTop:'14px',background:'#000'}} className="memory-video-player" src={selectedMemory.video_url} controls playsInline preload="metadata" aria-label={`Vídeo: ${selectedMemory.title}`}/>}
       <div className="memory-album-heading"><p className="eyebrow">GUARDADO EM {formatDate(selectedMemory.memory_date)}</p><h2 className="serif">{selectedMemory.title}</h2></div>
       {selectedMemory.description && <div className="memory-album-note"><div className="letter-body">{selectedMemory.description}</div></div>}
       <div className="memory-details">{selectedMemory.place && <p><MapPin size={16}/>{selectedMemory.place}</p>}{selectedMemory.music && <p><Music2 size={16}/>{selectedMemory.music}</p>}</div>
@@ -812,7 +840,7 @@ export default function App() {
         )
       ) : section==='trash' ? <>
         <div className="section-heading"><div><p className="eyebrow">REGISTROS REMOVIDOS</p><h2>Sua Lixeira</h2></div></div>
-        <p className="scrapbook-intro">Os itens ficam aqui até você restaurá-los ou excluí-los definitivamente. Fotografias são preservadas enquanto estiverem na Lixeira.</p>
+        <p className="scrapbook-intro">Os itens ficam aqui até você restaurá-los ou excluí-los definitivamente. Fotografias e vídeos são preservados enquanto estiverem na Lixeira.</p>
         {trashItems.length===0?<div className="empty scrapbook-empty"><Trash2 size={28}/><p>A Lixeira está vazia.</p><span>Quando você mover algo para cá, poderá recuperar por aqui.</span></div>:<div className="trash-list">{trashItems.map(item=><article className="trash-card" key={`${item.trash_table}-${item.id}`}><div className="trash-card-copy"><span className="eyebrow">{item.trash_label} · {formatDate(String(item.trash_date).slice(0,10))}</span><h3>{item.title||item.song||item.caption||item.name||'Registro sem título'}</h3><p>{item.body||item.description||item.caption||item.category||'Item guardado na Lixeira.'}</p></div><div className="trash-card-actions"><button className="secondary" disabled={busy} onClick={()=>restoreTrashItem(item)}>Restaurar</button><button className="danger-button" disabled={busy} onClick={()=>permanentlyDeleteTrashItem(item)}>Excluir definitivamente</button></div></article>)}</div>}
       </> : section==='letters' ? <>
         <div className="section-heading"><div><p className="eyebrow">SEU ARQUIVO PESSOAL</p><h2>Cartas escritas</h2></div><button className="primary" onClick={startNew}><Plus size={17}/> Nova carta</button></div>
@@ -820,8 +848,8 @@ export default function App() {
         {filtered.length===0?<div className="empty"><Feather size={28}/><p>Ainda não há cartas aqui.</p><span>Quando quiser, escreva a primeira.</span><button className="secondary" disabled={busy} onClick={importInitialLetters}>Importar cartas 001 e 002</button></div>:<div className="letter-list">{filtered.slice().sort((a,b)=>b.number-a.number).map(l=>{const locked=isLetterLocked(l);return <button className={`letter-card ${locked?'letter-card-locked':''}`} key={l.id} onClick={()=>{if(!locked){setSelected(l);setView('read')}}} disabled={locked}><div className="letter-number">{locked?<Clock3 size={18}/>:String(l.number).padStart(3,'0')}</div><div className="letter-meta"><span>{locked?`GUARDADA ATÉ ${formatDate(l.unlock_date)}`:formatDate(l.date)}</span><h3>{locked?'Uma carta esperando seu momento':l.title}</h3><p>{locked?'O conteúdo permanece fechado até a data escolhida.':`${l.body.slice(0,145)}${l.body.length>145?'…':''}`}</p></div><span className="arrow">{locked?'⌛':'↗'}</span></button>})}</div>}
       </> : section==='memories' ? <>
         <div className="section-heading"><div><p className="eyebrow">RECORTES DE UMA HISTÓRIA</p><h2>Pequenas grandes memórias</h2></div><button className="primary" onClick={()=>setView('memory-new')}><Plus size={17}/> Nova memória</button></div>
-        <p className="scrapbook-intro">Fotografias, lugares, músicas e histórias guardadas como páginas de um álbum.</p>
-        {memories.length===0 ? <div className="empty scrapbook-empty"><Shell size={30}/><p>Este álbum ainda está em branco.</p><span>Quando quiser, escolha uma lembrança para preencher a primeira página.</span><button className="secondary" onClick={()=>setView('memory-new')}><Plus size={16}/> Criar primeira memória</button></div> : <div className="scrapbook-grid">{memories.map((m,i)=><button className={`memory-card paper-${i%3}`} key={m.id} onClick={()=>{setSelectedMemory(m);setView('memory-read')}}>{m.image_url ? <img src={m.image_url} alt={m.title} loading="lazy" decoding="async"/> : <div className="memory-placeholder"><Shell size={28}/></div>}<span className="memory-date"><CalendarDays size={12}/>{formatDate(m.memory_date)}</span><h3>{m.title}</h3>{m.description && <p>{m.description}</p>}<div className="memory-card-meta">{m.place && <span><MapPin size={12}/>{m.place}</span>}{m.music && <span><Music2 size={12}/>{m.music}</span>}</div><span className="tape"/></button>)}</div>}
+        <p className="scrapbook-intro">Fotografias, vídeos, lugares, músicas e histórias guardadas como páginas de um álbum.</p>
+        {memories.length===0 ? <div className="empty scrapbook-empty"><Shell size={30}/><p>Este álbum ainda está em branco.</p><span>Quando quiser, escolha uma lembrança para preencher a primeira página.</span><button className="secondary" onClick={()=>setView('memory-new')}><Plus size={16}/> Criar primeira memória</button></div> : <div className="scrapbook-grid">{memories.map((m,i)=><button className={`memory-card paper-${i%3}`} key={m.id} onClick={()=>{setSelectedMemory(m);setView('memory-read')}}>{m.image_url ? <img src={m.image_url} alt={m.title} loading="lazy" decoding="async"/> : m.video_url ? <div className="memory-placeholder">▶ Vídeo</div> : <div className="memory-placeholder"><Shell size={28}/></div>}<span className="memory-date"><CalendarDays size={12}/>{formatDate(m.memory_date)}</span><h3>{m.title}</h3>{m.description && <p>{m.description}</p>}<div className="memory-card-meta">{m.place && <span><MapPin size={12}/>{m.place}</span>}{m.music && <span><Music2 size={12}/>{m.music}</span>}</div><span className="tape"/></button>)}</div>}
       </> : section==='diary' ? <>
         <div className="section-heading"><div><p className="eyebrow">PENSAMENTOS E APRENDIZADOS</p><h2>Meu diário</h2></div><button className="primary" onClick={()=>startEntry('diary')}><Plus size={17}/> Novo texto</button></div>
         <p className="scrapbook-intro">Um lugar para escrever sobre os dias como eles são.</p>
@@ -856,7 +884,7 @@ function MusicLibrary({entries,onAdd,onDelete,onEdit}) {
   const featured=songs[0];
 
   if(!songs.length) return <section className="music-library">
-    <div className="music-hero-panel"><div className="music-hero-copy"><p className="eyebrow">TRILHA SONORA DA SUA HISTÓRIA</p><h2>Canções que guardam sentimentos.</h2><p>Algumas músicas parecem guardar um lugar, uma época ou uma pessoa inteira.</p><button className="primary" onClick={onAdd}><Plus size={17}/> Guardar primeira música</button></div><div className="music-record-art"><div className="music-record"><span><Music2 size={25}/></span></div></div></div>
+    <div className="music-hero-panel"><div className="music-hero-copy"><pclassName="eyebrow">TRILHA SONORA DA SUA HISTÓRIA</p><h2>Canções que guardam sentimentos.</h2><p>Algumas músicas parecem guardar um lugar, uma época ou uma pessoa inteira.</p><button className="primary" onClick={onAdd}><Plus size={17}/> Guardar primeira música</button></div><div className="music-record-art"><div className="music-record"><span><Music2 size={25}/></span></div></div></div>
     <div className="music-empty-note"><ListMusic size={24}/><p>Seu repertório ainda está em branco.</p><span>Guarde aqui as canções que merecem continuar fazendo parte da história.</span></div>
   </section>;
 
@@ -927,7 +955,6 @@ function CalendarView({month,setMonth,entries,letters,memories}) {
   const marks={};
   eventList.forEach(x=>{(marks[x.date] ||= []).push(x.type)});
 
-  const cells=[...Array(offset).fill(null),...Array.from({length:days},(_,i)=>i+1)];
   const selectedEvents=eventList.filter(x=>x.date===selectedDate);
   const prettyDate=selectedDate?new Intl.DateTimeFormat('pt-BR',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(`${selectedDate}T12:00:00Z`)):'';
 
