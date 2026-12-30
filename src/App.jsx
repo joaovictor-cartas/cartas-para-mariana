@@ -53,6 +53,7 @@ export default function App() {
   const [planets, setPlanets] = useState([]);
   const [planetDraft, setPlanetDraft] = useState({name:'',description:'',color:'violet',symbol:'✦'});
   const [editingPlanet,setEditingPlanet]=useState(null);
+  const [universeEntering,setUniverseEntering]=useState(false);
   const [stickerDraft, setStickerDraft] = useState({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});
   const [stickerFile,setStickerFile]=useState(null);
   const [query, setQuery] = useState('');
@@ -647,6 +648,7 @@ export default function App() {
   const filtered = useMemo(() => letters.filter(l => `${l.title} ${l.body}`.toLowerCase().includes(query.toLowerCase())), [letters, query]);
 
   function openSection(nextSection) {
+    if (nextSection === 'universe') setUniverseEntering(true);
     setSection(nextSection);
     setView('archive');
 
@@ -682,6 +684,12 @@ export default function App() {
     return () => window.clearInterval(interval);
   }, [heroPhotos.length]);
 
+  useEffect(() => {
+    if (!universeEntering) return;
+    const timer = window.setTimeout(() => setUniverseEntering(false), 2350);
+    return () => window.clearTimeout(timer);
+  }, [universeEntering]);
+
   if (!supabase) return <SetupScreen />;
   if (!authReady) return <div className="loading">Abrindo seu diário...</div>;
 
@@ -708,6 +716,32 @@ export default function App() {
         {authMode==='login' && <button className="text-button" type="button" onClick={resetPassword}>Esqueci minha senha</button>}
         <p className="tiny center">Acesse com sua conta para consultar seu arquivo pessoal.</p>
       </div>
+    </main>;
+  }
+
+  if (view === 'archive' && section === 'universe') {
+    return <main className="app-shell universe-immersive-shell">
+      <button className="universe-exit-button" onClick={() => { setUniverseEntering(false); setView('home'); }} aria-label="Sair do universo">
+        <ArrowLeft size={17}/><span>Voltar</span>
+      </button>
+      <UniverseView
+        planets={planets}
+        onCreate={() => { setEditingPlanet(null); setPlanetDraft({name:'',description:'',color:'violet',symbol:'✦'}); setView('planet-new'); }}
+        onEdit={editPlanet}
+        onDelete={deletePlanet}
+      />
+      {universeEntering && <div className="blackhole-entry" role="status" aria-label="Entrando no Nosso Universo Particular">
+        <div className="blackhole-starfield"/>
+        <div className="blackhole-vortex">
+          <div className="blackhole-halo"/>
+          <div className="blackhole-disk blackhole-disk-back"/>
+          <div className="blackhole-shadow"/>
+          <div className="blackhole-disk blackhole-disk-front"/>
+          <div className="blackhole-lensing"/>
+          <span className="blackhole-core-star">✦</span>
+        </div>
+        <p className="blackhole-caption">ATRAVESSANDO NOSSO UNIVERSO</p>
+      </div>}
     </main>;
   }
 
