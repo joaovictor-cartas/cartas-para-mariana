@@ -341,9 +341,7 @@ export default function App() {
     } finally {
       setBusy(false);
     }
-  }
-
-  async function resetPassword() {
+                                 }  async function resetPassword() {
     if (!email) {
       setAuthMessage('Informe seu e-mail primeiro.');
       return;
@@ -647,8 +645,7 @@ export default function App() {
         <h1>Cartas para Mariana</h1>
         <p className="muted center">Palavras que o silêncio não levou.</p>
         <div className="auth-divider"></div>
-        <h2>{authMode === 'login' ? 'Bem-vindo de volta' : 'Criar sua conta'}</h2>
-        <form onSubmit={authenticate}>
+        <h2>{authMode === 'login' ? 'Bem-vindo de volta' : 'Criar sua conta'}</h2>        <form onSubmit={authenticate}>
           <label>E-mail</label>
           <input type="email" value={email} onChange={e=>setEmail(e.target.value)} required/>
           <label>Senha</label>
@@ -976,3 +973,4 @@ function Header({email,onLogout,onHome}) {
 function SetupScreen() {
   return <main className="auth-shell"><div className="auth-card"><div className="brand-mark"><Shell size={25}/></div><p className="eyebrow">QUASE PRONTO</p><h1>Cartas para Mariana</h1><p className="muted center">O diário já tem sua estrutura visual. Falta conectar o banco de dados privado para ativar o login e salvar os registros.</p><div className="setup-steps"><p><b>1.</b> Criar um projeto no Supabase.</p><p><b>2.</b> Executar o arquivo <code>supabase/schema.sql</code>.</p><p><b>3.</b> Copiar a URL e a chave pública para o arquivo <code>.env</code>.</p><p><b>4.</b> Iniciar o site e cadastrar seu e-mail.</p></div><p className="tiny center">Nenhuma senha foi solicitada ou armazenada neste pacote.</p></div></main>;
 }
+  
