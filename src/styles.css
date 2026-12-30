@@ -2351,3 +2351,57 @@ body:has(.universe-immersive-shell) {
     animation-duration: .01ms !important;
   }
 }
+
+/* NOSSO UNIVERSO — INTERIOR DOS PLANETAS E FRAGMENTOS */
+.planet-detail-shell { background:#050716 !important; }
+.planet-detail-page {
+  min-height:100svh;
+  padding:clamp(82px,10vh,118px) clamp(18px,5vw,70px) 64px;
+  color:#f4efff;
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(127,79,190,.27),transparent 35%),
+    radial-gradient(ellipse at 85% 55%,rgba(40,91,158,.2),transparent 42%),
+    linear-gradient(145deg,#07091b,#0c1029 60%,#070b1d);
+}
+.planet-detail-hero { max-width:760px; margin:0 auto 62px; text-align:center; }
+.planet-detail-orb {
+  position:relative; display:grid; place-items:center; width:clamp(145px,24vw,210px);
+  aspect-ratio:1; margin:0 auto 28px; border-radius:50%;
+  background:radial-gradient(circle at 28% 22%,#fff 0 2%,#e4d2ff 6%,transparent 20%),
+    radial-gradient(circle at 35% 32%,#c6a0f0,#7255a7 45%,#171b40 78%,#060918);
+  box-shadow:inset -28px -22px 42px #030615,0 0 38px rgba(170,126,239,.4),0 0 100px rgba(112,82,190,.2);
+}
+.planet-detail-orb:after { content:"";position:absolute;width:145%;height:34%;border:2px solid rgba(222,203,255,.7);border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 18px rgba(184,145,255,.5); }
+.planet-detail-orb span { z-index:1;color:white;font-size:34px;text-shadow:0 0 22px white; }
+.planet-detail-hero h1 { margin:10px 0 12px;font:400 clamp(2.6rem,7vw,4.8rem)/1.05 Georgia,serif;color:#f5efff; }
+.planet-detail-hero>p:not(.universe-eyebrow) { max-width:620px;margin:0 auto 24px;color:#c8bddf;line-height:1.7; }
+.planet-memory-heading { display:flex;justify-content:space-between;align-items:end;gap:15px;max-width:1120px;margin:0 auto 22px;padding-bottom:15px;border-bottom:1px solid rgba(213,194,255,.16); }
+.planet-memory-heading h2 { margin:7px 0 0;font:400 clamp(1.7rem,4vw,2.5rem) Georgia,serif;color:#f3edff; }
+.planet-memory-heading>span { color:#a99abf;font-size:.67rem;letter-spacing:.12em; }
+.planet-memory-empty { max-width:650px;margin:70px auto;text-align:center;color:#c9bddf; }
+.planet-memory-empty h3 { font:400 1.8rem Georgia,serif;color:#f2ecff; }
+.planet-memory-empty p { line-height:1.7; }
+.planet-memory-grid { max-width:1120px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:20px; }
+.planet-memory-card { overflow:hidden;border:1px solid rgba(211,194,255,.18);border-radius:18px;background:linear-gradient(145deg,rgba(31,27,59,.9),rgba(12,16,39,.95));box-shadow:0 16px 42px rgba(0,0,0,.2); }
+.planet-memory-card>img,.planet-memory-card>video { display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#050716; }
+.planet-memory-fragment { display:grid;place-items:center;aspect-ratio:4/3;background:radial-gradient(circle at 50% 35%,rgba(158,116,222,.35),transparent 45%),linear-gradient(145deg,#181b3e,#0b1028); }
+.planet-memory-fragment span { font-size:3.5rem;color:#d9c5ff;text-shadow:0 0 28px #a77ce7; }
+.planet-memory-card-body { padding:17px; }
+.planet-memory-card-body time { color:#a99bbd;font-size:.75rem; }
+.planet-memory-card-body h3 { margin:8px 0;font:400 1.45rem/1.2 Georgia,serif;color:#f5efff; }
+.planet-memory-card-body p { color:#c7bddb;line-height:1.6;white-space:pre-wrap; }
+.planet-memory-extra-video { width:100%;max-height:240px;margin-top:10px;border-radius:10px;background:#000; }
+.planet-memory-card-actions { display:flex;gap:9px;margin-top:15px; }
+.planet-memory-card-actions button,.universe-modal-edit { display:inline-flex;align-items:center;gap:6px;padding:9px 12px;border:1px solid rgba(212,194,255,.2);border-radius:999px;color:#e5dcf6;background:rgba(255,255,255,.04); }
+.planet-memory-form-wrap { padding-top:95px !important; }
+.planet-memory-kind-options { display:flex;flex-wrap:wrap;gap:9px; }
+.planet-memory-kind-options button { padding:11px 15px;border:1px solid rgba(203,184,255,.24);border-radius:999px;color:#d7cce9;background:rgba(255,255,255,.04); }
+.planet-memory-kind-options button.selected { border-color:#d7baff;background:rgba(142,102,203,.28);color:white;box-shadow:0 0 0 2px rgba(190,156,244,.13); }
+.planet-memory-form-wrap .upload-field { min-height:54px; }
+@media(max-width:640px) {
+  .planet-detail-page { padding:78px 15px 42px; }
+  .planet-detail-hero { margin-bottom:45px; }
+  .planet-memory-heading { align-items:start;flex-direction:column; }
+  .planet-memory-grid { grid-template-columns:1fr;gap:15px; }
+  .planet-memory-card>img,.planet-memory-card>video { aspect-ratio:16/11; }
+}
