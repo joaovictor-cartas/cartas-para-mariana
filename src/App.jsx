@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight } from 'lucide-react';
+import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight, Orbit, Sparkles, Pencil, X, Star } from 'lucide-react';
 import TermoGame from './TermoGame';
 import UmaPalavraUmaMusica from './UmaPalavraUmaMusica';
 import Top3Game from './Top3Game';
@@ -50,6 +50,9 @@ export default function App() {
   const [selectedMemory, setSelectedMemory] = useState(null);
   const [editingEntry, setEditingEntry] = useState(null);
   const [stickers, setStickers] = useState([]);
+  const [planets, setPlanets] = useState([]);
+  const [planetDraft, setPlanetDraft] = useState({name:'',description:'',color:'violet',symbol:'✦'});
+  const [editingPlanet,setEditingPlanet]=useState(null);
   const [stickerDraft, setStickerDraft] = useState({title:'',caption:'',category:'Outras pequenas coisas',color:'pink'});
   const [stickerFile,setStickerFile]=useState(null);
   const [query, setQuery] = useState('');
@@ -83,6 +86,7 @@ export default function App() {
       loadMemories();
       loadEntries();
       loadStickers();
+      loadPlanets();
     }
   }, [session]);
 
@@ -198,6 +202,48 @@ export default function App() {
   const stickerBoardRef=useRef(null);
   const stickerDragRef=useRef(null);
   const [draggingSticker,setDraggingSticker]=useState(null);
+
+  async function loadPlanets() {
+    const {data,error}=await supabase.from('universe_planets').select('*').is('deleted_at',null).order('created_at',{ascending:true});
+    if(error){
+      if(!error.message.toLowerCase().includes('universe_planets')) setAuthMessage(error.message);
+      return;
+    }
+    setPlanets(data||[]);
+  }
+
+  async function savePlanet(e){
+    e.preventDefault();
+    if(!planetDraft.name.trim())return;
+    setBusy(true);
+    try{
+      const payload={user_id:session.user.id,name:planetDraft.name.trim(),description:planetDraft.description.trim()||null,color:planetDraft.color,symbol:planetDraft.symbol};
+      const result=editingPlanet
+        ? await supabase.from('universe_planets').update(payload).eq('id',editingPlanet.id)
+        : await supabase.from('universe_planets').insert(payload);
+      if(result.error)throw result.error;
+      await loadPlanets();
+      setEditingPlanet(null);
+      setPlanetDraft({name:'',description:'',color:'violet',symbol:'✦'});
+      setView('archive');
+      setSection('universe');
+    }catch(err){
+      alert(`Não foi possível salvar o planeta: ${err.message}`);
+    }finally{setBusy(false);}
+  }
+
+  function editPlanet(planet){
+    setEditingPlanet(planet);
+    setPlanetDraft({name:planet.name||'',description:planet.description||'',color:planet.color||'violet',symbol:planet.symbol||'✦'});
+    setView('planet-new');
+  }
+
+  async function deletePlanet(planet){
+    if(!window.confirm(`Mover o planeta “${planet.name}” para a Lixeira?`))return;
+    const {error}=await supabase.from('universe_planets').update({deleted_at:new Date().toISOString()}).eq('id',planet.id);
+    if(error)alert(`Não foi possível excluir: ${error.message}`);
+    else await loadPlanets();
+  }
 
   async function loadStickers() {
     const {data,error}=await supabase.from('stickers').select('*').is('deleted_at', null).order('created_at',{ascending:false});
@@ -714,6 +760,7 @@ export default function App() {
             {[
               ['letters','Cartas',BookOpen],
               ['memories','Scrapbook',Heart],
+              ['universe','Nosso Universo Particular',Orbit],
               ['diary','Diário',NotebookPen],
               ['journey','Jornada',Sprout],
               ['music','Músicas',ListMusic],
@@ -736,6 +783,8 @@ export default function App() {
   if (view === 'memory-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao scrapbook</button><p className="eyebrow">UMA PÁGINA DO ÁLBUM</p><h2>{editingMemory?'Editar lembrança':'Guardar uma lembrança'}</h2><p className="muted">Um detalhe, uma fotografia, uma música ou um lugar que merece ficar registrado.</p><form className="letter-form" onSubmit={saveMemory}><label>O que vamos guardar?</label><input value={memoryDraft.title} onChange={e=>setMemoryDraft({...memoryDraft,title:e.target.value})} placeholder="Um dia especial..." required/><label>Data</label><input type="date" value={memoryDraft.date} onChange={e=>setMemoryDraft({...memoryDraft,date:e.target.value})} required/><label>Fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{memoryFile ? memoryFile.name : 'Escolher uma foto do celular'}</span><input type="file" accept="image/*" onChange={e=>setMemoryFile(e.target.files?.[0] || null)}/></label>{memoryFile && <button type="button" className="text-button" onClick={()=>setMemoryFile(null)}>Remover foto escolhida</button>}<label>Vídeo (opcional · até 100 MB)</label><label className="upload-field"><span>{memoryVideoFile ? memoryVideoFile.name : 'Escolher um vídeo do celular'}</span><input type="file" accept="video/*" onChange={e=>setMemoryVideoFile(e.target.files?.[0] || null)}/></label>{memoryVideoFile && <button type="button" className="text-button" onClick={()=>setMemoryVideoFile(null)}>Remover vídeo escolhido</button>}{editingMemory?.video_path && !memoryVideoFile && <p className="muted">Esta lembrança já possui um vídeo. Escolher outro adicionará um novo vídeo.</p>}<label>Lugar (opcional)</label><input value={memoryDraft.place} onChange={e=>setMemoryDraft({...memoryDraft,place:e.target.value})} placeholder="Onde foi?"/><label>Música (opcional)</label><input value={memoryDraft.music} onChange={e=>setMemoryDraft({...memoryDraft,music:e.target.value})} placeholder="Qual canção lembra esse momento?"/><label>Legenda ou história (opcional)</label><textarea value={memoryDraft.description} onChange={e=>setMemoryDraft({...memoryDraft,description:e.target.value})} rows="5" placeholder="Conte o que você gostaria de lembrar..."/><button className="primary full" disabled={busy}>{busy?'Salvando...':editingMemory?'Salvar alterações':'Guardar no scrapbook'}</button></form></section></main>;
 
   if (view === 'sticker-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar ao mural</button><p className="eyebrow">PEQUENAS COISAS</p><h2>{editingSticker?'Editar adesivo':'Adicionar adesivo'}</h2><form className="letter-form" onSubmit={saveSticker}><label>Imagem ou fotografia (opcional)</label><label className="upload-field"><ImagePlus size={20}/><span>{stickerFile?stickerFile.name:'Escolher imagem do celular'}</span><input type="file" accept="image/*" onChange={e=>setStickerFile(e.target.files?.[0]||null)}/></label><label>Título</label><input value={stickerDraft.title} onChange={e=>setStickerDraft({...stickerDraft,title:e.target.value})} required placeholder="Barbie, Hogwarts, rosa..."/><label>Legenda (opcional)</label><textarea rows="3" value={stickerDraft.caption} onChange={e=>setStickerDraft({...stickerDraft,caption:e.target.value})} placeholder="Por que isso lembra ela?"/><label>Categoria</label><select value={stickerDraft.category} onChange={e=>setStickerDraft({...stickerDraft,category:e.target.value})}>{['Barbie e universo rosa','Harry Potter e magia','Gocase e acessórios','Cores, flores e estética','Filmes, séries e personagens','Outras pequenas coisas'].map(x=><option key={x}>{x}</option>)}</select><label>Cor do adesivo</label><select value={stickerDraft.color} onChange={e=>setStickerDraft({...stickerDraft,color:e.target.value})}><option value="pink">Rosa</option><option value="lilac">Lilás</option><option value="mint">Verde-menta</option><option value="yellow">Amarelo</option><option value="peach">Pêssego</option><option value="blue">Azul</option></select><button className="primary full" disabled={busy}>{busy?'Salvando...':editingSticker?'Salvar alterações':'Adicionar ao mural'}</button></form></section></main>;
+
+  if (view === 'planet-new') return <main className="app-shell universe-app"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow universe-form-wrap"><button className="universe-back" onClick={()=>{setView('archive');setSection('universe')}}><ArrowLeft size={16}/> Voltar ao universo</button><p className="universe-eyebrow">UM NOVO MUNDO ESTÁ NASCENDO</p><h2 className="universe-form-title">{editingPlanet?'Editar planeta':'Criar planeta'}</h2><p className="universe-form-copy">Todo planeta pode guardar um significado só dele. Não existe ordem certa para os mundos.</p><form className="letter-form universe-form" onSubmit={savePlanet}><label>Nome do planeta</label><input value={planetDraft.name} onChange={e=>setPlanetDraft({...planetDraft,name:e.target.value})} placeholder="Ex.: Nosso refúgio" maxLength={60} required/><label>O que esse mundo representa?</label><textarea rows="4" value={planetDraft.description} onChange={e=>setPlanetDraft({...planetDraft,description:e.target.value})} placeholder="Conte um pouco sobre esse planeta..."/><label>Atmosfera</label><div className="planet-color-options">{[['violet','Violeta'],['blue','Azul'],['rose','Rosa'],['gold','Dourado'],['teal','Turquesa']].map(([value,label])=><button type="button" key={value} className={`planet-color-choice planet-tone-${value} ${planetDraft.color===value?'selected':''}`} onClick={()=>setPlanetDraft({...planetDraft,color:value})}>{label}</button>)}</div><label>Símbolo</label><div className="planet-symbol-options">{['✦','☾','♡','✧','♆','☼'].map(symbol=><button type="button" key={symbol} className={planetDraft.symbol===symbol?'selected':''} onClick={()=>setPlanetDraft({...planetDraft,symbol})}>{symbol}</button>)}</div><button className="universe-submit" disabled={busy}>{busy?'Criando...':editingPlanet?'Salvar planeta':'Fazer nascer este planeta'}</button></form></section></main>;
 
   if (view === 'entry-new') return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><section className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Voltar</button><p className="eyebrow">UM NOVO REGISTRO</p><h2>{entryDraft.kind==='workout'?'Registrar atividade':entryDraft.kind==='diary'?'Escrever no diário':entryDraft.kind==='music'?'Guardar uma música':'Registrar uma conquista'}</h2><form className="letter-form" onSubmit={saveEntry}><label>Data</label><input type="date" value={entryDraft.date} onChange={e=>setEntryDraft({...entryDraft,date:e.target.value})} required/><label>{entryDraft.kind==='music'?'Nome da música':'Título'}</label><input value={entryDraft.kind==='music'?entryDraft.song:entryDraft.title} onChange={e=>setEntryDraft({...entryDraft,[entryDraft.kind==='music'?'song':'title']:e.target.value, ...(entryDraft.kind==='music'?{title:e.target.value}:{})})} placeholder={entryDraft.kind==='music'?'Nome da canção':'Como foi esse dia?'} required/>{entryDraft.kind==='workout' && <><label>Atividade</label><select value={entryDraft.activity} onChange={e=>setEntryDraft({...entryDraft,activity:e.target.value})}><option value="academia">Academia</option><option value="corrida">Corrida</option><option value="natacao">Natação</option></select><label>Duração em minutos (opcional)</label><input type="number" min="0" step="1" value={entryDraft.duration} onChange={e=>setEntryDraft({...entryDraft,duration:e.target.value})} placeholder="Ex.: 45"/>{entryDraft.activity!=='academia' && <><label>Distância em km (opcional)</label><input type="number" min="0" step="0.01" value={entryDraft.distance} onChange={e=>setEntryDraft({...entryDraft,distance:e.target.value})} placeholder="Ex.: 5"/></>}{entryDraft.activity==='academia' && <><label>Carga, exercício ou observação (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Ex.: supino 50 kg"/></>}</>}{entryDraft.kind==='music' && <><label>Artista (opcional)</label><input value={entryDraft.artist} onChange={e=>setEntryDraft({...entryDraft,artist:e.target.value})} placeholder="Quem canta?"/><label>Link da música no Spotify (opcional)</label><input type="url" value={entryDraft.spotify_url} onChange={e=>setEntryDraft({...entryDraft,spotify_url:e.target.value})} placeholder="https://open.spotify.com/track/... - cole o link compartilhado"/><p className="muted">No Spotify, toque em Compartilhar e depois Copiar link.</p><label>O que essa música representa? (opcional)</label></>}{entryDraft.kind==='milestone' && <><label>Categoria (opcional)</label><input value={entryDraft.metric} onChange={e=>setEntryDraft({...entryDraft,metric:e.target.value})} placeholder="Corpo, mente, espiritualidade..."/></>}{entryDraft.kind!=='music' && <label>{entryDraft.kind==='diary'?'Seu registro':'Observações (opcional)'}</label>}{entryDraft.kind!=='music' && <textarea rows="7" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder={entryDraft.kind==='diary'?'Escreva sobre seu dia...':'Como foi? O que você quer guardar desse momento?'}/>}{entryDraft.kind==='music' && <textarea rows="5" value={entryDraft.body} onChange={e=>setEntryDraft({...entryDraft,body:e.target.value})} placeholder="Uma lembrança, uma frase ou o motivo de guardar essa canção..."/>}<button className="primary full" disabled={busy}>{busy?'Salvando...':editingEntry?'Salvar alterações':'Guardar registro'}</button></form></section></main>;
 
@@ -834,7 +883,7 @@ export default function App() {
             </div>
           </div>
         )
-      ) : section==='trash' ? <>
+      ) : section==='universe' ? <UniverseView planets={planets} onCreate={()=>{setEditingPlanet(null);setPlanetDraft({name:'',description:'',color:'violet',symbol:'✦'});setView('planet-new')}} onEdit={editPlanet} onDelete={deletePlanet}/> : section==='trash' ? <>
         <div className="section-heading"><div><p className="eyebrow">REGISTROS REMOVIDOS</p><h2>Sua Lixeira</h2></div></div>
         <p className="scrapbook-intro">Os itens ficam aqui até você restaurá-los ou excluí-los definitivamente. Fotografias são preservadas enquanto estiverem na Lixeira.</p>
         {trashItems.length===0?<div className="empty scrapbook-empty"><Trash2 size={28}/><p>A Lixeira está vazia.</p><span>Quando você mover algo para cá, poderá recuperar por aqui.</span></div>:<div className="trash-list">{trashItems.map(item=><article className="trash-card" key={`${item.trash_table}-${item.id}`}><div className="trash-card-copy"><span className="eyebrow">{item.trash_label} · {formatDate(String(item.trash_date).slice(0,10))}</span><h3>{item.title||item.song||item.caption||item.name||'Registro sem título'}</h3><p>{item.body||item.description||item.caption||item.category||'Item guardado na Lixeira.'}</p></div><div className="trash-card-actions"><button className="secondary" disabled={busy} onClick={()=>restoreTrashItem(item)}>Restaurar</button><button className="danger-button" disabled={busy} onClick={()=>permanentlyDeleteTrashItem(item)}>Excluir definitivamente</button></div></article>)}</div>}
@@ -899,6 +948,19 @@ export default function App() {
   </main>;
 }
 
+function UniverseView({planets,onCreate,onEdit,onDelete}) {
+  const [activePlanet,setActivePlanet]=useState(null);
+  const tones=['violet','blue','rose','gold','teal'];
+  return <section className="universe-page">
+    <div className="universe-nebula universe-nebula-one"/><div className="universe-nebula universe-nebula-two"/>
+    <div className="universe-topline"><span><Orbit size={15}/> ARQUIVO CELESTIAL</span><span>{planets.length} {planets.length===1?'PLANETA':'PLANETAS'}</span></div>
+    <header className="universe-heading"><p className="universe-eyebrow"><Sparkles size={14}/> UM LUGAR QUE SÓ EXISTE AQUI</p><h1>Nosso Universo <em>Particular</em></h1><p>Existem mundos que só fazem sentido para quem já esteve neles.</p><div className="universe-heading-line"><span/></div></header>
+    <div className="universe-actions"><div className="universe-note"><Star size={15}/> Cada planeta guarda um significado próprio.</div><button className="universe-create" onClick={onCreate}><Plus size={17}/> Criar planeta</button></div>
+    {planets.length===0 ? <div className="universe-empty"><div className="universe-empty-orb"><span>✦</span></div><h2>O espaço está esperando seus mundos.</h2><p>Crie o primeiro planeta. Escolha um nome, uma atmosfera e o significado que ele terá.</p><button className="universe-create" onClick={onCreate}><Plus size={17}/> Criar o primeiro planeta</button></div> : <div className="universe-map">{planets.map((planet,index)=><article key={planet.id} className={`universe-planet-card planet-tone-${tones.includes(planet.color)?planet.color:'violet'} planet-position-${index%8}`}><button className="universe-planet-open" onClick={()=>setActivePlanet(planet)} aria-label={`Explorar ${planet.name}`}><span className="universe-orb"><span className="universe-orb-symbol">{planet.symbol||'✦'}</span></span><strong>{planet.name}</strong><small>{planet.description||'Um mundo à espera de histórias.'}</small></button><div className="universe-planet-tools"><button onClick={()=>onEdit(planet)} aria-label={`Editar ${planet.name}`}><Pencil size={13}/></button><button onClick={()=>onDelete(planet)} aria-label={`Excluir ${planet.name}`}><X size={14}/></button></div></article>)}</div>}
+    {activePlanet&&<div className="universe-modal-backdrop" role="presentation" onClick={()=>setActivePlanet(null)}><section className={`universe-modal planet-tone-${activePlanet.color||'violet'}`} role="dialog" aria-modal="true" aria-label={activePlanet.name} onClick={e=>e.stopPropagation()}><button className="universe-modal-close" onClick={()=>setActivePlanet(null)} aria-label="Fechar"><X size={18}/></button><div className="universe-modal-orb"><span>{activePlanet.symbol||'✦'}</span></div><p className="universe-eyebrow">UM MUNDO PARTICULAR</p><h2>{activePlanet.name}</h2><p>{activePlanet.description||'Este planeta ainda está esperando suas primeiras lembranças.'}</p><button className="universe-create" onClick={()=>{onEdit(activePlanet);setActivePlanet(null)}}><Pencil size={15}/> Editar planeta</button><small>Na próxima etapa, vamos trazer fotos, vídeos, cartas e músicas para dentro deste mundo.</small></section></div>}
+  </section>;
+}
+
 function MusicLibrary({entries,onAdd,onDelete,onEdit}) {
   const songs=entries.slice().sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date)));
   const featured=songs[0];
@@ -932,6 +994,7 @@ function ArchiveNavigation({section,onNavigate,onHome}) {
   const items=[
     ['letters','Cartas',BookOpen],
     ['memories','Scrapbook',Heart],
+    ['universe','Nosso Universo Particular',Orbit],
     ['diary','Diário',NotebookPen],
     ['journey','Jornada',Sprout],
     ['music','Músicas',ListMusic],
