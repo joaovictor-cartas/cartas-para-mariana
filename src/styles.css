@@ -1506,3 +1506,212 @@ select:focus-visible {
 .universe-modal>small { display:block;margin-top:18px;color:#8f88a6;line-height:1.5; }
 @media(max-width:760px){.universe-page{padding:20px 13px;min-height:650px;border-radius:18px}.universe-heading{margin:34px auto 20px}.universe-actions{align-items:flex-start;flex-direction:column}.universe-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 8px;margin-top:30px;padding:22px 2px 35px}.universe-map:before{inset:8% 0}.universe-orb{width:clamp(88px,27vw,128px)}.universe-planet-open strong{font-size:1rem}.universe-planet-open small{font-size:.75rem}.universe-topline{font-size:.58rem}.universe-create{font-size:.82rem;padding:10px 14px}}
 @media(prefers-reduced-motion:reduce){.universe-orb{transition:none}}
+
+/* =========================================================
+   NOSSO UNIVERSO PARTICULAR — POLIMENTO VISUAL 02
+   Cole este bloco no FINAL do styles.css.
+   ========================================================= */
+
+.universe-page {
+  scroll-margin-top: 18px;
+  min-height: 720px;
+  padding: clamp(22px, 4vw, 52px);
+  border-radius: 26px;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(104, 61, 164, .34), transparent 34%),
+    radial-gradient(ellipse at 88% 78%, rgba(38, 91, 158, .32), transparent 38%),
+    radial-gradient(ellipse at 52% 48%, rgba(35, 25, 75, .5), transparent 58%),
+    linear-gradient(145deg, #050817 0%, #0b1027 48%, #080b1d 100%);
+  box-shadow: 0 22px 70px rgba(5, 7, 24, .22);
+}
+
+.universe-page:before {
+  opacity: .72;
+  background-image:
+    radial-gradient(1px 1px at 7% 13%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 18% 72%, #d9ceff 98%, transparent),
+    radial-gradient(2px 2px at 33% 42%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 51% 12%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 74% 24%, #d8caff 98%, transparent),
+    radial-gradient(2px 2px at 88% 66%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 61% 82%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 93% 9%, #c9b6ff 98%, transparent),
+    radial-gradient(1px 1px at 43% 91%, #fff 98%, transparent);
+  background-size: 280px 230px, 340px 290px, 410px 360px;
+  animation: universe-star-drift 85s linear infinite;
+}
+
+.universe-page:after {
+  opacity: .85;
+  background:
+    radial-gradient(ellipse at 22% 32%, rgba(126, 70, 190, .16), transparent 30%),
+    radial-gradient(ellipse at 82% 60%, rgba(53, 111, 188, .13), transparent 34%),
+    linear-gradient(180deg, transparent 70%, rgba(5, 7, 19, .46));
+}
+
+.universe-nebula {
+  width: min(62vw, 720px);
+  height: 330px;
+  filter: blur(66px);
+  opacity: .28;
+  animation: universe-nebula-float 18s ease-in-out infinite alternate;
+}
+.universe-nebula-one { top: 105px; left: -15%; background: #8c55d5; }
+.universe-nebula-two { right: -16%; bottom: 65px; background: #315fbd; animation-delay: -8s; }
+
+.universe-heading { position: relative; z-index: 1; }
+.universe-heading h1 { text-shadow: 0 0 34px rgba(186, 157, 245, .13); }
+.universe-heading > p:last-of-type { max-width: 620px; margin-left: auto; margin-right: auto; line-height: 1.65; }
+
+.universe-empty {
+  position: relative;
+  z-index: 1;
+  max-width: 570px;
+  margin: 58px auto 26px;
+  padding: 12px 12px 34px;
+}
+.universe-empty-orb {
+  width: clamp(148px, 22vw, 205px);
+  margin-bottom: 10px;
+  background:
+    radial-gradient(ellipse at 28% 22%, rgba(255,255,255,.95) 0 2%, rgba(226,210,255,.86) 7%, transparent 24%),
+    radial-gradient(ellipse at 35% 32%, #c9a8f4 0%, #8d68c7 20%, #4a3b83 47%, #20244c 70%, #090f29 100%);
+  box-shadow:
+    inset -26px -22px 42px rgba(2, 5, 22, .78),
+    inset 10px 8px 24px rgba(255,255,255,.2),
+    0 0 30px rgba(155, 112, 221, .45),
+    0 0 90px rgba(105, 74, 178, .22);
+  animation: universe-empty-float 7s ease-in-out infinite;
+}
+.universe-empty-orb:before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 28% 40%, rgba(255,255,255,.18), transparent 14%),
+    radial-gradient(ellipse at 65% 63%, rgba(11,14,43,.45), transparent 24%),
+    repeating-linear-gradient(22deg, transparent 0 13px, rgba(255,255,255,.035) 14px 16px, transparent 17px 27px);
+  mix-blend-mode: screen;
+}
+.universe-empty-orb:after {
+  content: "";
+  position: absolute;
+  width: 145%;
+  height: 34%;
+  left: -22%;
+  top: 35%;
+  border: 2px solid rgba(218, 198, 255, .68);
+  border-left-color: rgba(218, 198, 255, .12);
+  border-right-color: rgba(218, 198, 255, .92);
+  border-radius: 50%;
+  transform: rotate(-22deg);
+  box-shadow: 0 0 16px rgba(181, 145, 241, .42);
+  pointer-events: none;
+}
+.universe-empty-orb span { position: relative; z-index: 2; text-shadow: 0 0 18px #fff, 0 0 34px #c9a8ff; }
+.universe-empty h2 { max-width: 520px; font-size: clamp(1.75rem, 4vw, 2.35rem); line-height: 1.18; }
+.universe-empty p { max-width: 490px; font-size: .98rem; }
+
+.universe-map {
+  position: relative;
+  z-index: 1;
+  min-height: 390px;
+  align-items: center;
+  isolation: isolate;
+}
+.universe-map:before {
+  inset: 9% 8%;
+  border: 1px dashed rgba(190, 166, 239, .28);
+  box-shadow: 0 0 45px rgba(132, 96, 196, .07);
+  animation: universe-orbit-turn 90s linear infinite;
+}
+.universe-map:after {
+  content: "";
+  position: absolute;
+  width: 42%;
+  height: 1px;
+  top: 50%;
+  left: 29%;
+  background: linear-gradient(90deg, transparent, rgba(205, 184, 255, .34), transparent);
+  transform: rotate(-18deg);
+  pointer-events: none;
+}
+.universe-planet-card { animation: universe-card-float 8s ease-in-out infinite; }
+.universe-planet-card:nth-child(2n) { animation-delay: -3s; }
+.universe-planet-card:nth-child(3n) { animation-delay: -5s; }
+.universe-orb {
+  background:
+    radial-gradient(ellipse at 27% 22%, rgba(255,255,255,.95) 0 2%, rgba(255,255,255,.48) 5%, transparent 17%),
+    radial-gradient(ellipse at 35% 31%, color-mix(in srgb, var(--planet-main), white 48%) 0%, var(--planet-main) 38%, color-mix(in srgb, var(--planet-main), #071027 55%) 73%, #070b1c 100%);
+  box-shadow:
+    inset -22px -18px 34px rgba(2,5,20,.78),
+    inset 8px 6px 18px rgba(255,255,255,.16),
+    0 0 32px var(--planet-glow),
+    0 0 70px color-mix(in srgb, var(--planet-glow), transparent 72%);
+}
+.universe-orb:after {
+  background:
+    radial-gradient(ellipse at 32% 35%, rgba(255,255,255,.13), transparent 22%),
+    radial-gradient(ellipse at 68% 66%, rgba(0,0,0,.28), transparent 27%),
+    repeating-linear-gradient(145deg, transparent 0 11px, rgba(255,255,255,.055) 12px 14px, transparent 15px 25px);
+  mix-blend-mode: screen;
+}
+.universe-planet-open strong { text-shadow: 0 2px 12px rgba(0,0,0,.4); }
+.universe-planet-tools { opacity: 1; }
+.universe-planet-tools button { background: rgba(15,17,43,.78); backdrop-filter: blur(8px); }
+
+.universe-create { transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.universe-create:hover { transform: translateY(-2px); filter: brightness(1.12); box-shadow: 0 12px 30px rgba(120,83,190,.34); }
+.universe-create:focus-visible,.universe-planet-open:focus-visible,.universe-planet-tools button:focus-visible {
+  outline: 2px solid #e3d4ff;
+  outline-offset: 4px;
+}
+
+/* Mais respiro no celular e evita que o conteúdo fique visualmente comprimido. */
+@media (max-width: 760px) {
+  .universe-page {
+    min-height: 620px;
+    padding: 22px 15px 30px;
+    border-radius: 19px;
+  }
+  .universe-topline { letter-spacing: .11em; }
+  .universe-heading { margin: 32px auto 22px; }
+  .universe-heading h1 { font-size: clamp(2.25rem, 10vw, 3.35rem); }
+  .universe-actions { align-items: flex-start; gap: 13px; }
+  .universe-empty { margin: 42px auto 16px; padding-bottom: 24px; }
+  .universe-empty-orb { width: 158px; }
+  .universe-map { min-height: 0; gap: 34px 8px; padding: 26px 2px 38px; }
+  .universe-map:before { inset: 5% -2%; }
+  .universe-map:after { display: none; }
+  .universe-orb { width: clamp(92px, 27vw, 132px); }
+  .universe-planet-card { animation-duration: 9s; }
+}
+
+/* Movimento discreto, com respeito à preferência de acessibilidade. */
+@keyframes universe-star-drift {
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 280px 230px, -340px 290px, 410px -360px; }
+}
+@keyframes universe-nebula-float {
+  from { transform: translate3d(-2%, -2%, 0) rotate(-18deg) scale(.96); }
+  to { transform: translate3d(3%, 4%, 0) rotate(12deg) scale(1.08); }
+}
+@keyframes universe-empty-float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-9px) rotate(2deg); }
+}
+@keyframes universe-card-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes universe-orbit-turn {
+  from { transform: rotate(-12deg); }
+  to { transform: rotate(348deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .universe-page:before,.universe-nebula,.universe-empty-orb,.universe-planet-card,.universe-map:before {
+    animation: none !important;
+  }
+  .universe-create { transition: none; }
+}
