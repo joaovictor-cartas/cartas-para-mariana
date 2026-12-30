@@ -1438,3 +1438,71 @@ select:focus-visible {
     height: 145px;
   }
 }
+/* NOSSO UNIVERSO PARTICULAR — identidade cósmica */
+.universe-app { background:#080b1b; }
+.universe-app .topbar { background:rgba(7,10,26,.94); border-color:rgba(196,176,244,.14); color:#eee8fb; }
+.universe-app .brand,.universe-app .account { color:#eee8fb; }
+.universe-form-wrap { color:#eee8fb; }
+.universe-back { display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(201,187,239,.25);border-radius:999px;padding:10px 15px;background:rgba(20,21,48,.8);color:#eee8fb;margin-bottom:28px; }
+.universe-eyebrow { display:flex;align-items:center;gap:8px;color:#bba8ed;letter-spacing:.16em;font-size:.7rem;font-weight:700; }
+.universe-form-title { color:#f3edff;font-family:Georgia,serif;font-size:clamp(2rem,7vw,3.4rem); }
+.universe-form-copy { color:#b9b3cc;line-height:1.7; }
+.universe-form label { color:#e8e0fa; }
+.universe-form input,.universe-form textarea { background:#11152b;border:1px solid rgba(194,177,235,.24);color:#f8f4ff; }
+.planet-color-options,.planet-symbol-options { display:flex;flex-wrap:wrap;gap:9px; }
+.planet-color-choice,.planet-symbol-options button { border:1px solid rgba(207,192,244,.25);border-radius:999px;background:#171a35;color:#e9e2fb;padding:9px 14px; }
+.planet-color-choice.selected,.planet-symbol-options button.selected { outline:2px solid #bca7ed;outline-offset:2px;background:#30264d; }
+.planet-symbol-options button { width:46px;height:46px;font-size:1.3rem;padding:0; }
+.universe-submit,.universe-create { display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid rgba(218,198,255,.4);border-radius:999px;padding:12px 19px;background:linear-gradient(135deg,#8063b8,#42336e);color:#fff;font-weight:650;box-shadow:0 8px 24px #5c3e9a38; }
+.universe-submit { width:100%;margin-top:12px; }
+.universe-page { position:relative;isolation:isolate;overflow:hidden;min-height:780px;padding:clamp(20px,4vw,48px);border:1px solid rgba(185,164,231,.17);border-radius:24px;background:radial-gradient(ellipse at 18% 20%,#29204f 0,transparent 35%),radial-gradient(ellipse at 85% 72%,#1e3159 0,transparent 36%),linear-gradient(145deg,#070a19,#10132c 54%,#090b1b);color:#eee9fb; }
+.universe-page:before,.universe-page:after { content:"";position:absolute;inset:0;z-index:-1;pointer-events:none; }
+.universe-page:before { opacity:.5;background-image:radial-gradient(1px 1px at 8% 18%,#fff 98%,transparent),radial-gradient(1px 1px at 18% 76%,#c9b6ff 98%,transparent),radial-gradient(2px 2px at 33% 42%,#fff 98%,transparent),radial-gradient(1px 1px at 51% 12%,#fff 98%,transparent),radial-gradient(1px 1px at 74% 24%,#d8caff 98%,transparent),radial-gradient(2px 2px at 88% 66%,#fff 98%,transparent),radial-gradient(1px 1px at 61% 82%,#fff 98%,transparent);background-size:310px 260px; }
+.universe-page:after { background:linear-gradient(180deg,transparent 70%,rgba(5,7,19,.38)); }
+.universe-nebula { position:absolute;z-index:-1;width:48vw;height:260px;filter:blur(55px);opacity:.22;border-radius:50%;pointer-events:none; }
+.universe-nebula-one { top:120px;left:-10%;background:#8b55d5;transform:rotate(-24deg); }
+.universe-nebula-two { right:-12%;bottom:70px;background:#315fbd;transform:rotate(24deg); }
+.universe-topline,.universe-actions { display:flex;align-items:center;justify-content:space-between;gap:14px; }
+.universe-topline { color:#a99bc9;font-size:.68rem;letter-spacing:.16em; }
+.universe-topline span { display:flex;align-items:center;gap:8px; }
+.universe-heading { text-align:center;max-width:760px;margin:42px auto 24px; }
+.universe-heading .universe-eyebrow { justify-content:center; }
+.universe-heading h1 { margin:12px 0;font:clamp(2.25rem,6vw,4.8rem)/1.05 Georgia,serif;letter-spacing:-.04em;color:#f4edff; }
+.universe-heading h1 em { color:#c9b7f0;font-style:italic; }
+.universe-heading>p:last-of-type { color:#bcb4d1;font-size:clamp(.9rem,2vw,1.08rem); }
+.universe-heading-line { width:210px;height:1px;background:linear-gradient(90deg,transparent,#9d83ce,transparent);margin:22px auto;position:relative; }
+.universe-heading-line span { position:absolute;width:7px;height:7px;left:calc(50% - 3px);top:-3px;transform:rotate(45deg);background:#e4d5ff;box-shadow:0 0 14px #d5baff; }
+.universe-note { display:flex;align-items:center;gap:8px;color:#aaa1c5;font-size:.8rem; }
+.universe-map { position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px;max-width:1050px;margin:44px auto 24px;padding:34px 12px 54px; }
+.universe-map:before { content:"";position:absolute;inset:12% 6%;border:1px dashed rgba(188,166,235,.2);border-radius:50%;transform:rotate(-12deg);pointer-events:none; }
+.universe-planet-card { position:relative;z-index:1;min-width:0;text-align:center; }
+.universe-planet-open { width:100%;display:flex;align-items:center;flex-direction:column;gap:10px;border:0;background:transparent;color:#f0eafa;padding:0 5px;cursor:pointer; }
+.universe-orb,.universe-modal-orb,.universe-empty-orb { width:clamp(88px,11vw,142px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:inset -16px -12px 25px #050817a8,0 0 32px var(--planet-glow);background:radial-gradient(circle at 30% 25%,#d9d4ef 0,#8e7db9 12%,var(--planet-main) 38%,#10152f 78%);overflow:visible;transition:transform .35s ease,filter .35s ease; }
+.universe-orb:before { content:"";position:absolute;inset:-9%;border:1px solid color-mix(in srgb,var(--planet-main),white 40%);border-radius:50%;transform:rotate(-25deg) scaleY(.28);box-shadow:0 0 12px var(--planet-glow); }
+.universe-orb:after { content:"";position:absolute;inset:9%;border-radius:50%;background:repeating-linear-gradient(145deg,transparent 0 9px,#ffffff12 10px 12px,transparent 13px 20px);mix-blend-mode:screen; }
+.universe-orb-symbol { position:relative;z-index:2;font-size:1.35rem;color:#fff5e9;text-shadow:0 0 12px white; }
+.universe-planet-open:hover .universe-orb { transform:translateY(-5px) scale(1.06);filter:brightness(1.12); }
+.universe-planet-open strong { font:1.1rem Georgia,serif;color:#f0eafa; }
+.universe-planet-open small { color:#a9a1bd;line-height:1.45;max-width:190px; }
+.planet-tone-violet { --planet-main:#8261bb;--planet-glow:#9a72d9; }
+.planet-tone-blue { --planet-main:#3478aa;--planet-glow:#5a9bd1; }
+.planet-tone-rose { --planet-main:#a75c86;--planet-glow:#db83ae; }
+.planet-tone-gold { --planet-main:#b58b4e;--planet-glow:#d7ad68; }
+.planet-tone-teal { --planet-main:#328c8c;--planet-glow:#65c6c2; }
+.universe-planet-tools { display:flex;justify-content:center;gap:6px;margin-top:9px;opacity:.7; }
+.universe-planet-tools button { display:grid;place-items:center;width:30px;height:30px;border:1px solid #b8a5d52e;border-radius:50%;background:#17162d;color:#cfc3e9; }
+.universe-empty { max-width:440px;margin:48px auto 20px;text-align:center;display:flex;align-items:center;flex-direction:column;gap:14px; }
+.universe-empty-orb { width:130px;background:radial-gradient(circle at 35% 28%,#f6edff,#9876ce 22%,#2a2450 58%,#0c1027 78%);--planet-glow:#9a72d9;box-shadow:0 0 55px #8d6bc766,inset -16px -12px 25px #050817a8; }
+.universe-empty-orb span { font-size:2rem;color:#fff; }
+.universe-empty h2 { font:1.7rem Georgia,serif;color:#f1eafa;margin:0; }
+.universe-empty p { color:#aaa3bd;line-height:1.65;margin:0 0 8px; }
+.universe-modal-backdrop { position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:#030513c9;backdrop-filter:blur(12px); }
+.universe-modal { width:min(100%,480px);padding:35px 26px;border:1px solid #b9a3e55c;border-radius:25px;background:radial-gradient(ellipse at top,#282044,#101329 65%);color:#f1ebff;text-align:center;box-shadow:0 24px 90px #0009; }
+.universe-modal-close { display:block;margin-left:auto;border:1px solid #c5b3e544;border-radius:50%;width:38px;height:38px;background:#ffffff0b;color:#eee; }
+.universe-modal-orb { width:112px;margin:12px auto 22px; }
+.universe-modal-orb span { font-size:2rem;text-shadow:0 0 15px white; }
+.universe-modal h2 { font:2rem Georgia,serif;margin:8px 0;color:#f6efff; }
+.universe-modal>p:not(.universe-eyebrow) { color:#c0b8d1;line-height:1.65; }
+.universe-modal>small { display:block;margin-top:18px;color:#8f88a6;line-height:1.5; }
+@media(max-width:760px){.universe-page{padding:20px 13px;min-height:650px;border-radius:18px}.universe-heading{margin:34px auto 20px}.universe-actions{align-items:flex-start;flex-direction:column}.universe-map{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 8px;margin-top:30px;padding:22px 2px 35px}.universe-map:before{inset:8% 0}.universe-orb{width:clamp(88px,27vw,128px)}.universe-planet-open strong{font-size:1rem}.universe-planet-open small{font-size:.75rem}.universe-topline{font-size:.58rem}.universe-create{font-size:.82rem;padding:10px 14px}}
+@media(prefers-reduced-motion:reduce){.universe-orb{transition:none}}
