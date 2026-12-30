@@ -880,7 +880,7 @@ function MusicLibrary({entries,onAdd,onDelete,onEdit}) {
   const featured=songs[0];
 
   if(!songs.length) return <section className="music-library">
-    <div className="music-hero-panel"><div className="music-hero-copy"><pclassName="eyebrow">TRILHA SONORA DA SUA HISTÓRIA</p><h2>Canções que guardam sentimentos.</h2><p>Algumas músicas parecem guardar um lugar, uma época ou uma pessoa inteira.</p><button className="primary" onClick={onAdd}><Plus size={17}/> Guardar primeira música</button></div><div className="music-record-art"><div className="music-record"><span><Music2 size={25}/></span></div></div></div>
+    <div className="music-hero-panel"><div className="music-hero-copy"><p className="eyebrow">TRILHA SONORA DA SUA HISTÓRIA</p><h2>Canções que guardam sentimentos.</h2><p>Algumas músicas parecem guardar um lugar, uma época ou uma pessoa inteira.</p><button className="primary" onClick={onAdd}><Plus size={17}/> Guardar primeira música</button></div><div className="music-record-art"><div className="music-record"><span><Music2 size={25}/></span></div></div></div>
     <div className="music-empty-note"><ListMusic size={24}/><p>Seu repertório ainda está em branco.</p><span>Guarde aqui as canções que merecem continuar fazendo parte da história.</span></div>
   </section>;
 
