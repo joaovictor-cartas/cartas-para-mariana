@@ -2111,3 +2111,243 @@ body:has(.universe-page) .universe-nav-compact::-webkit-scrollbar-thumb {
   .universe-planet-card { animation: none !important; }
   .universe-create,.universe-planet-open { transition: none; }
 }
+
+/* ==========================================================
+   ENTRADA IMERSIVA — PORTAL / BURACO NEGRO
+   Cole no FINAL de src/styles.css.
+   ========================================================== */
+
+html:has(.universe-immersive-shell),
+body:has(.universe-immersive-shell) {
+  background: #050716 !important;
+  overscroll-behavior: none;
+}
+
+body:has(.universe-immersive-shell) {
+  overflow-x: hidden;
+}
+
+.universe-immersive-shell {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden;
+  color: #f3edff;
+  background: #050716 !important;
+}
+
+.universe-immersive-shell .universe-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  padding:
+    max(76px, calc(env(safe-area-inset-top) + 70px))
+    clamp(18px, 4vw, 58px)
+    max(42px, calc(env(safe-area-inset-bottom) + 28px));
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.universe-exit-button {
+  position: fixed;
+  z-index: 30;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 15px;
+  border: 1px solid rgba(225, 211, 255, .2);
+  border-radius: 999px;
+  color: rgba(245, 239, 255, .9);
+  background: rgba(8, 11, 30, .62);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-size: .82rem;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease, border-color .2s ease;
+}
+.universe-exit-button:hover {
+  transform: translateY(-1px);
+  background: rgba(43, 31, 77, .82);
+  border-color: rgba(225, 211, 255, .42);
+}
+.universe-exit-button:focus-visible {
+  outline: 2px solid #e4d6ff;
+  outline-offset: 4px;
+}
+
+/* Camada de transição: cobre a interface inteira, inclusive a barra de navegação. */
+.blackhole-entry {
+  position: fixed;
+  z-index: 10000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 50% 52%, #21143e 0%, #090b20 43%, #02030b 100%);
+  animation: blackhole-veil 2.35s cubic-bezier(.72,0,.18,1) forwards;
+  pointer-events: all;
+}
+.blackhole-starfield {
+  position: absolute;
+  inset: -30%;
+  opacity: .9;
+  background-image:
+    radial-gradient(1px 1px at 8% 17%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 19% 71%, #d8c8ff 98%, transparent),
+    radial-gradient(2px 2px at 31% 28%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 47% 82%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 58% 12%, #d8c8ff 98%, transparent),
+    radial-gradient(2px 2px at 74% 39%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 88% 68%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 93% 18%, #fff 98%, transparent);
+  background-size: 280px 250px, 360px 320px, 440px 390px;
+  animation: blackhole-stars-pull 2.35s cubic-bezier(.45,0,.2,1) forwards;
+}
+.blackhole-vortex {
+  position: relative;
+  width: min(58vw, 360px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  transform: scale(.18) rotate(-18deg);
+  animation: blackhole-approach 2.35s cubic-bezier(.7,0,.16,1) forwards;
+  filter: drop-shadow(0 0 30px rgba(139,93,225,.3));
+}
+.blackhole-halo {
+  position: absolute;
+  inset: -17%;
+  border-radius: 50%;
+  background:
+    conic-gradient(from 10deg, transparent 0 10%, rgba(102,151,255,.18) 18%, rgba(223,190,255,.9) 27%, rgba(119,89,203,.18) 38%, transparent 48% 60%, rgba(74,139,230,.35) 72%, rgba(212,176,255,.72) 82%, transparent 93%);
+  filter: blur(8px);
+  animation: blackhole-spin 1.4s linear infinite;
+}
+.blackhole-disk {
+  position: absolute;
+  width: 145%;
+  height: 42%;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at center, transparent 34%, rgba(13,10,31,.96) 35% 44%, transparent 45%),
+    conic-gradient(from 20deg, transparent 0 8%, #6f7bda 14%, #d6b5ff 20%, #fff0ff 23%, #9b6cdd 31%, transparent 42% 60%, #3c77c6 70%, #c4a0ff 78%, transparent 88%);
+  filter: blur(1px) drop-shadow(0 0 13px rgba(179,133,255,.8));
+}
+.blackhole-disk-back {
+  transform: rotate(-24deg) scaleY(.74);
+  opacity: .82;
+}
+.blackhole-disk-front {
+  transform: rotate(-24deg) scaleY(.74);
+  clip-path: inset(52% 0 0 0);
+  filter: blur(.4px) drop-shadow(0 0 16px rgba(179,133,255,.9));
+}
+.blackhole-shadow {
+  position: relative;
+  z-index: 2;
+  width: 48%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 40% 35%, #080713 0%, #02030a 63%, #000 100%);
+  box-shadow:
+    0 0 0 8px rgba(10,7,25,.6),
+    0 0 28px 9px rgba(8,5,20,.96),
+    0 0 65px 18px rgba(141,89,222,.42),
+    inset -10px -8px 18px rgba(0,0,0,.9);
+}
+.blackhole-lensing {
+  position: absolute;
+  z-index: 3;
+  width: 57%;
+  height: 57%;
+  border-radius: 50%;
+  border: 2px solid rgba(239,220,255,.55);
+  box-shadow: 0 0 18px rgba(193,154,255,.48), inset 0 0 18px rgba(193,154,255,.18);
+  transform: rotateX(68deg) rotateZ(-18deg);
+}
+.blackhole-core-star {
+  position: absolute;
+  z-index: 4;
+  color: #fff;
+  font-size: clamp(18px, 4vw, 30px);
+  text-shadow: 0 0 16px #fff, 0 0 36px #c7a0ff;
+  animation: blackhole-core-flash .9s ease-in-out infinite alternate;
+}
+.blackhole-caption {
+  position: absolute;
+  bottom: max(12%, calc(env(safe-area-inset-bottom) + 34px));
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: rgba(236,225,255,.8);
+  font-size: .65rem;
+  letter-spacing: .24em;
+  text-align: center;
+  animation: blackhole-caption 2.35s ease forwards;
+}
+
+/* Movimento da entrada */
+@keyframes blackhole-veil {
+  0% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes blackhole-approach {
+  0% { transform: scale(.18) rotate(-18deg); opacity: .2; }
+  24% { transform: scale(.7) rotate(8deg); opacity: 1; }
+  56% { transform: scale(1.35) rotate(190deg); opacity: 1; }
+  100% { transform: scale(9.5) rotate(540deg); opacity: 0; }
+}
+@keyframes blackhole-stars-pull {
+  0% { transform: scale(1) rotate(0); opacity: .85; }
+  65% { transform: scale(1.7) rotate(22deg); opacity: 1; }
+  100% { transform: scale(3.8) rotate(55deg); opacity: 0; }
+}
+@keyframes blackhole-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes blackhole-core-flash {
+  from { opacity: .72; transform: scale(.86); }
+  to { opacity: 1; transform: scale(1.18); }
+}
+@keyframes blackhole-caption {
+  0%, 58% { opacity: 0; transform: translateY(8px); }
+  72% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-8px); }
+}
+
+@media (max-width: 640px) {
+  .universe-immersive-shell .universe-page {
+    padding-top: max(74px, calc(env(safe-area-inset-top) + 66px));
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .universe-exit-button {
+    top: max(9px, env(safe-area-inset-top));
+    left: 10px;
+    min-height: 38px;
+    padding: 0 12px;
+  }
+  .blackhole-vortex { width: min(76vw, 310px); }
+  .blackhole-caption { font-size: .58rem; letter-spacing: .17em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blackhole-entry,
+  .blackhole-starfield,
+  .blackhole-vortex,
+  .blackhole-halo,
+  .blackhole-core-star,
+  .blackhole-caption {
+    animation-duration: .01ms !important;
+  }
+}
