@@ -1146,47 +1146,65 @@ function DailyPearl({items,onOpen}) {
   const [opened,setOpened]=useState(false);
   const [selection,setSelection]=useState(null);
   const [ready,setReady]=useState(false);
-  const validItems=useMemo(()=>items.filter(item=>item?.id&&item.title),[items]);
+  const validItems=items.filter(item=>item?.id&&item.title);
+  const itemSignature=validItems.map(item=>`${item.id}:${item.type}`).sort().join("|");
   const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 
   useEffect(()=>{
     if(!validItems.length){setReady(true);return;}
-    const storageKey=`daily-pearl-v1:${sessionStorage.getItem('daily-pearl-user')||'private'}`;
+    const storageKey="daily-pearl-v2";
     const todayKey=dayKey();
     const byId=new Map(validItems.map(item=>[item.id,item]));
     let saved=null;
-    try { saved=JSON.parse(localStorage.getItem(storageKey)||'null'); } catch { saved=null; }
+    try { saved=JSON.parse(localStorage.getItem(storageKey)||"null"); } catch { saved=null; }
     if(saved?.date===todayKey&&byId.has(saved.selectedId)){
       setSelection(byId.get(saved.selectedId));setReady(true);return;
     }
-    const used=Array.isArray(saved?.used)?saved.used.filter(id=>byId.has(id)):[];
-    let remaining=Array.isArray(saved?.remaining)?saved.remaining.filter(id=>byId.has(id)&&!used.includes(id)):[];
-    const queued=new Set([...remaining,...used]);
-    remaining=[...remaining,...validItems.map(item=>item.id).filter(id=>!queued.has(id))];
-    let nextUsed=used;
-    if(!remaining.length){remaining=validItems.map(item=>item.id);nextUsed=[];}
-    const pickIndex=Math.floor(Math.random()*remaining.length);
-    const selectedId=remaining[pickIndex];
-    const nextRemaining=remaining.filter((_,index)=>index!==pickIndex);
-    const nextHistory={date:todayKey,selectedId,used:[...nextUsed,selectedId],remaining:nextRemaining};
-    try { localStorage.setItem(storageKey,JSON.stringify(nextHistory)); } catch { /* seleção continua válida nesta sessão */ }
-    setSelection(byId.get(selectedId));setReady(true);
-  },[validItems]);
+
+    let used=Array.isArray(saved?.used)?saved.used.filter(id=>byId.has(id)):[];
+    let available=validItems.filter(item=>!used.includes(item.id));
+    if(!available.length){used=[];available=[...validItems];}
+
+    const groups=available.reduce((acc,item)=>{(acc[item.type] ||= []).push(item);return acc;},{});
+    const categories=Object.keys(groups);
+    const previousCategory=saved?.lastCategory;
+    const alternate=categories.filter(category=>category!==previousCategory);
+    const categoryPool=alternate.length?alternate:categories;
+    const category=categoryPool[Math.floor(Math.random()*categoryPool.length)];
+    const pool=groups[category];
+    const chosen=pool[Math.floor(Math.random()*pool.length)];
+    const nextHistory={date:todayKey,selectedId:chosen.id,lastCategory:category,used:[...used,chosen.id]};
+    try { localStorage.setItem(storageKey,JSON.stringify(nextHistory)); } catch { /* mantém a escolha na sessão atual */ }
+    setSelection(chosen);setOpened(false);setReady(true);
+  },[itemSignature]);
 
   if(!ready)return <section className="daily-pearl-loading" aria-label="Preparando a pérola do dia"><span/></section>;
   if(!selection)return <section className="daily-pearl-empty"><Shell size={24}/><p>As pérolas de hoje ainda estão por nascer.</p><span>Quando uma nova lembrança for guardada, ela poderá aparecer aqui.</span></section>;
 
   return <section className={`daily-pearl ${opened?'is-open':''}`} aria-label="Pérola do Dia">
-    <div className="daily-pearl-copy"><p className="eyebrow">UM PRESENTE DO SEU UNIVERSO</p><h2>Pérola do Dia</h2><p>O universo guardou algo para você hoje...</p></div>
+    <div className="daily-pearl-copy"><p className="eyebrow">UM PRESENTE DO SEU MAR DE MEMÓRIAS</p><h2>Pérola do Dia</h2><p>O mar guardou uma lembrança para você...</p></div>
     <button type="button" className="daily-pearl-shell-button" onClick={()=>setOpened(value=>!value)} aria-expanded={opened} aria-label={opened?'Fechar a concha':'Abrir a concha e revelar a pérola'}>
-      <span className="daily-pearl-glow"/><span className="daily-pearl-shell daily-pearl-shell-top"><i/></span><span className="daily-pearl-shell daily-pearl-shell-bottom"><i/></span><span className="daily-pearl-orb"/><span className="daily-pearl-sparkle sparkle-a">✦</span><span className="daily-pearl-sparkle sparkle-b">✧</span>
+      <span className="daily-pearl-glow"/>
+      <svg className="daily-pearl-shell daily-pearl-shell-bottom" viewBox="0 0 220 160" aria-hidden="true">
+        <defs><linearGradient id="pearl-shell-bottom" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff3dc"/><stop offset=".38" stopColor="#d7c0c9"/><stop offset="1" stopColor="#718b91"/></linearGradient></defs>
+        <path d="M110 148 C76 145 34 126 19 93 C3 58 22 24 56 13 C83 4 137 4 164 13 C198 24 217 58 201 93 C186 126 144 145 110 148Z" fill="url(#pearl-shell-bottom)" stroke="#fff5e8" strokeOpacity=".9" strokeWidth="2"/>
+        <g fill="none" stroke="#fffaf0" strokeOpacity=".55" strokeWidth="1.5"><path d="M110 145L21 80"/><path d="M110 145L31 47"/><path d="M110 145L56 17"/><path d="M110 145L83 9"/><path d="M110 145L110 7"/><path d="M110 145L137 9"/><path d="M110 145L164 17"/><path d="M110 145L189 47"/><path d="M110 145L199 80"/></g>
+      </svg>
+      <svg className="daily-pearl-shell daily-pearl-shell-top" viewBox="0 0 220 160" aria-hidden="true">
+        <defs><linearGradient id="pearl-shell-top" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff8e9"/><stop offset=".4" stopColor="#e8cbd7"/><stop offset="1" stopColor="#8c9fa2"/></linearGradient></defs>
+        <path d="M110 148 C76 145 34 126 19 93 C3 58 22 24 56 13 C83 4 137 4 164 13 C198 24 217 58 201 93 C186 126 144 145 110 148Z" fill="url(#pearl-shell-top)" stroke="#fff8ed" strokeWidth="2"/>
+        <g fill="none" stroke="#fffdf5" strokeOpacity=".68" strokeWidth="1.5"><path d="M110 145L21 80"/><path d="M110 145L31 47"/><path d="M110 145L56 17"/><path d="M110 145L83 9"/><path d="M110 145L110 7"/><path d="M110 145L137 9"/><path d="M110 145L164 17"/><path d="M110 145L189 47"/><path d="M110 145L199 80"/></g>
+        <path d="M26 65C42 22 78 8 110 8" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="5" strokeLinecap="round"/>
+      </svg>
+      <span className="daily-pearl-orb"/>
+      <span className="daily-pearl-sparkle sparkle-a">✧</span><span className="daily-pearl-sparkle sparkle-b">✦</span>
     </button>
     <div className="daily-pearl-reveal" aria-live="polite">
       <span className="daily-pearl-label">UMA LEMBRANÇA REENCONTRADA</span>
       <h3>{selection.title}</h3><p>{selection.subtitle}</p>
       <button type="button" className="daily-pearl-link" onClick={()=>onOpen(selection)}>Reencontrar lembrança <span>↗</span></button>
     </div>
-    <p className="daily-pearl-footnote">Nem todas as preciosidades estão perdidas. Algumas apenas esperam o momento de serem reencontradas.</p>
+    <p className="daily-pearl-footnote">Algumas lembranças repousam como conchas na areia. Hoje, o mar trouxe uma delas de volta.</p>
   </section>;
 }
 
