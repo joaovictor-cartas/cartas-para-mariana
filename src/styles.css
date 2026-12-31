@@ -2483,3 +2483,43 @@ body:has(.universe-immersive-shell) {
   .daily-pearl-footnote { margin-top:18px;font-size:.78rem;line-height:1.55; }
 }
 @media(prefers-reduced-motion:reduce) { .daily-pearl.is-open .daily-pearl-orb { animation:none!important; } }
+
+
+/* Concha bivalve: silhueta de leque, dobradiça e nervuras */
+.daily-pearl-shell {
+  width:82%;
+  height:48%;
+  left:9%;
+  border-radius:0;
+  clip-path:polygon(50% 100%,37% 93%,24% 83%,14% 69%,7% 53%,5% 36%,10% 20%,20% 9%,34% 3%,50% 0,66% 3%,80% 9%,90% 20%,95% 36%,93% 53%,86% 69%,76% 83%,63% 93%);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.62),transparent 25%),
+    repeating-conic-gradient(from 180deg at 50% 100%,rgba(255,255,255,.22) 0deg 1deg,rgba(76,54,115,.08) 2deg 7deg,transparent 8deg 11deg),
+    linear-gradient(155deg,#f8e8f4 0%,#c5a3d9 20%,#8b70b0 48%,#574a7e 78%,#292d50 100%);
+  border:0;
+  filter:drop-shadow(0 10px 13px rgba(0,0,0,.3));
+  box-shadow:none;
+}
+.daily-pearl-shell:after {
+  content:"";
+  position:absolute;
+  left:7%;right:7%;top:7%;bottom:7%;
+  clip-path:inherit;
+  border:1px solid rgba(255,244,255,.55);
+  background:linear-gradient(145deg,rgba(255,255,255,.12),transparent 55%);
+}
+.daily-pearl-shell i {
+  inset:0;
+  border:0;
+  border-radius:0;
+  background:radial-gradient(ellipse at 50% 4%,rgba(255,255,255,.25),transparent 52%);
+}
+.daily-pearl-shell-top { top:12%;transform-origin:50% 100%; }
+.daily-pearl-shell-bottom { bottom:12%;transform-origin:50% 0%;transform:rotate(180deg); }
+.daily-pearl.is-open .daily-pearl-shell-top { transform:translateY(-43%) rotate(-13deg); }
+.daily-pearl.is-open .daily-pearl-shell-bottom { transform:translateY(43%) rotate(167deg); }
+.daily-pearl-orb { z-index:2; }
+@media(max-width:760px) {
+  .daily-pearl-shell-button { width:min(69vw,235px); }
+  .daily-pearl-shell { height:48%; }
+}
