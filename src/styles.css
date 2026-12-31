@@ -2921,3 +2921,42 @@ body:has(.universe-immersive-shell) {
   .hero-image {height:clamp(260px,72vw,420px);border-radius:18px;}
   .hero-image .hero-slideshow-image {object-fit:contain;}
 }
+
+
+/* Hero: altura acompanha a proporção original de cada fotografia */
+.hero-image {
+  height:auto;
+  min-height:0;
+  aspect-ratio:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  background:linear-gradient(145deg,#e4eee8,#f1e8e8);
+  border-radius:20px;
+}
+.hero-image .hero-slideshow-image {
+  position:relative;
+  display:block;
+  width:100%;
+  height:auto;
+  max-height:min(78vh,760px);
+  object-fit:contain;
+  object-position:center;
+  padding:0;
+  border-radius:inherit;
+}
+@media(max-width:600px) {
+  .hero-image {
+    height:auto;
+    min-height:0;
+    max-height:none;
+    border-radius:20px;
+  }
+  .hero-image .hero-slideshow-image {
+    width:100%;
+    height:auto;
+    max-height:72vh;
+    object-fit:contain;
+  }
+}
