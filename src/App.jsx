@@ -1152,7 +1152,7 @@ function DailyPearl({items,onOpen}) {
 
   useEffect(()=>{
     if(!validItems.length){setReady(true);return;}
-    const storageKey="daily-pearl-v2";
+    const storageKey="daily-pearl-v3";
     const todayKey=dayKey();
     const byId=new Map(validItems.map(item=>[item.id,item]));
     let saved=null;
@@ -1160,11 +1160,9 @@ function DailyPearl({items,onOpen}) {
     if(saved?.date===todayKey&&byId.has(saved.selectedId)){
       setSelection(byId.get(saved.selectedId));setReady(true);return;
     }
-
     let used=Array.isArray(saved?.used)?saved.used.filter(id=>byId.has(id)):[];
     let available=validItems.filter(item=>!used.includes(item.id));
     if(!available.length){used=[];available=[...validItems];}
-
     const groups=available.reduce((acc,item)=>{(acc[item.type] ||= []).push(item);return acc;},{});
     const categories=Object.keys(groups);
     const previousCategory=saved?.lastCategory;
@@ -1173,8 +1171,7 @@ function DailyPearl({items,onOpen}) {
     const category=categoryPool[Math.floor(Math.random()*categoryPool.length)];
     const pool=groups[category];
     const chosen=pool[Math.floor(Math.random()*pool.length)];
-    const nextHistory={date:todayKey,selectedId:chosen.id,lastCategory:category,used:[...used,chosen.id]};
-    try { localStorage.setItem(storageKey,JSON.stringify(nextHistory)); } catch { /* mantém a escolha na sessão atual */ }
+    try { localStorage.setItem(storageKey,JSON.stringify({date:todayKey,selectedId:chosen.id,lastCategory:category,used:[...used,chosen.id]})); } catch {}
     setSelection(chosen);setOpened(false);setReady(true);
   },[itemSignature]);
 
@@ -1185,25 +1182,21 @@ function DailyPearl({items,onOpen}) {
     <div className="daily-pearl-copy"><p className="eyebrow">UM PRESENTE DO SEU MAR DE MEMÓRIAS</p><h2>Pérola do Dia</h2><p>O mar guardou uma lembrança para você...</p></div>
     <button type="button" className="daily-pearl-shell-button" onClick={()=>setOpened(value=>!value)} aria-expanded={opened} aria-label={opened?'Fechar a concha':'Abrir a concha e revelar a pérola'}>
       <span className="daily-pearl-glow"/>
-      <svg className="daily-pearl-shell daily-pearl-shell-bottom" viewBox="0 0 220 160" aria-hidden="true">
-        <defs><linearGradient id="pearl-shell-bottom" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff3dc"/><stop offset=".38" stopColor="#d7c0c9"/><stop offset="1" stopColor="#718b91"/></linearGradient></defs>
-        <path d="M110 148 C76 145 34 126 19 93 C3 58 22 24 56 13 C83 4 137 4 164 13 C198 24 217 58 201 93 C186 126 144 145 110 148Z" fill="url(#pearl-shell-bottom)" stroke="#fff5e8" strokeOpacity=".9" strokeWidth="2"/>
-        <g fill="none" stroke="#fffaf0" strokeOpacity=".55" strokeWidth="1.5"><path d="M110 145L21 80"/><path d="M110 145L31 47"/><path d="M110 145L56 17"/><path d="M110 145L83 9"/><path d="M110 145L110 7"/><path d="M110 145L137 9"/><path d="M110 145L164 17"/><path d="M110 145L189 47"/><path d="M110 145L199 80"/></g>
+      <svg className="daily-pearl-shell daily-pearl-shell-bottom" viewBox="0 0 320 230" aria-hidden="true">
+        <defs><linearGradient id="clamLower" x1="0" y1="0" x2=".2" y2="1"><stop stopColor="#fff8ed"/><stop offset=".38" stopColor="#e7cbd2"/><stop offset=".76" stopColor="#c99aa6"/><stop offset="1" stopColor="#98717a"/></linearGradient><radialGradient id="clamLowerGlow"><stop stopColor="#fff" stopOpacity=".8"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient></defs>
+        <path d="M160 216 C119 213 72 199 40 169 C10 141 7 105 22 77 C37 48 67 31 94 25 C111 21 126 22 139 28 C153 34 167 34 181 28 C194 22 209 21 226 25 C253 31 283 48 298 77 C313 105 310 141 280 169 C248 199 201 213 160 216Z" fill="url(#clamLower)" stroke="#fff4e5" strokeWidth="5"/>
+        <g fill="none" stroke="#fffaf0" strokeOpacity=".58" strokeWidth="2.5" strokeLinecap="round"><path d="M160 211L22 112"/><path d="M160 211L34 78"/><path d="M160 211L68 43"/><path d="M160 211L106 27"/><path d="M160 211L160 25"/><path d="M160 211L214 27"/><path d="M160 211L252 43"/><path d="M160 211L286 78"/><path d="M160 211L298 112"/></g>
+        <ellipse cx="160" cy="103" rx="120" ry="88" fill="url(#clamLowerGlow)" opacity=".25"/>
       </svg>
-      <svg className="daily-pearl-shell daily-pearl-shell-top" viewBox="0 0 220 160" aria-hidden="true">
-        <defs><linearGradient id="pearl-shell-top" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff8e9"/><stop offset=".4" stopColor="#e8cbd7"/><stop offset="1" stopColor="#8c9fa2"/></linearGradient></defs>
-        <path d="M110 148 C76 145 34 126 19 93 C3 58 22 24 56 13 C83 4 137 4 164 13 C198 24 217 58 201 93 C186 126 144 145 110 148Z" fill="url(#pearl-shell-top)" stroke="#fff8ed" strokeWidth="2"/>
-        <g fill="none" stroke="#fffdf5" strokeOpacity=".68" strokeWidth="1.5"><path d="M110 145L21 80"/><path d="M110 145L31 47"/><path d="M110 145L56 17"/><path d="M110 145L83 9"/><path d="M110 145L110 7"/><path d="M110 145L137 9"/><path d="M110 145L164 17"/><path d="M110 145L189 47"/><path d="M110 145L199 80"/></g>
-        <path d="M26 65C42 22 78 8 110 8" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="5" strokeLinecap="round"/>
+      <svg className="daily-pearl-shell daily-pearl-shell-top" viewBox="0 0 320 230" aria-hidden="true">
+        <defs><linearGradient id="clamUpper" x1="0" y1="0" x2=".2" y2="1"><stop stopColor="#fffaf1"/><stop offset=".36" stopColor="#f0d7df"/><stop offset=".72" stopColor="#d7aebd"/><stop offset="1" stopColor="#a77d8d"/></linearGradient></defs>
+        <path d="M160 216 C119 213 72 199 40 169 C10 141 7 105 22 77 C37 48 67 31 94 25 C111 21 126 22 139 28 C153 34 167 34 181 28 C194 22 209 21 226 25 C253 31 283 48 298 77 C313 105 310 141 280 169 C248 199 201 213 160 216Z" fill="url(#clamUpper)" stroke="#fff8ed" strokeWidth="5"/>
+        <g fill="none" stroke="#fffdf6" strokeOpacity=".72" strokeWidth="2.5" strokeLinecap="round"><path d="M160 211L22 112"/><path d="M160 211L34 78"/><path d="M160 211L68 43"/><path d="M160 211L106 27"/><path d="M160 211L160 25"/><path d="M160 211L214 27"/><path d="M160 211L252 43"/><path d="M160 211L286 78"/><path d="M160 211L298 112"/></g>
+        <path d="M31 104C45 57 91 28 139 27" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="6" strokeLinecap="round"/>
       </svg>
       <span className="daily-pearl-orb"/>
-      <span className="daily-pearl-sparkle sparkle-a">✧</span><span className="daily-pearl-sparkle sparkle-b">✦</span>
     </button>
-    <div className="daily-pearl-reveal" aria-live="polite">
-      <span className="daily-pearl-label">UMA LEMBRANÇA REENCONTRADA</span>
-      <h3>{selection.title}</h3><p>{selection.subtitle}</p>
-      <button type="button" className="daily-pearl-link" onClick={()=>onOpen(selection)}>Reencontrar lembrança <span>↗</span></button>
-    </div>
+    <div className="daily-pearl-reveal" aria-live="polite"><span className="daily-pearl-label">UMA LEMBRANÇA REENCONTRADA</span><h3>{selection.title}</h3><p>{selection.subtitle}</p><button type="button" className="daily-pearl-link" onClick={()=>onOpen(selection)}>Reencontrar lembrança <span>↗</span></button></div>
     <p className="daily-pearl-footnote">Algumas lembranças repousam como conchas na areia. Hoje, o mar trouxe uma delas de volta.</p>
   </section>;
 }
