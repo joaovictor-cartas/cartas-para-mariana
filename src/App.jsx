@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, Download, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight, Orbit, Sparkles, Pencil, X, Star } from 'lucide-react';
+import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight, Orbit, Sparkles, Pencil, X, Star } from 'lucide-react';
 import TermoGame from './TermoGame';
 import UmaPalavraUmaMusica from './UmaPalavraUmaMusica';
 import Top3Game from './Top3Game';
@@ -576,16 +576,6 @@ export default function App() {
     setView('write');
   }
 
-  function exportLetters() {
-    const content = letters.filter(l=>!l.unlock_date || l.unlock_date<=today()).slice().sort((a,b) => a.number-b.number).map(l => `CARTA ${String(l.number).padStart(3,'0')} — ${formatDate(l.date)}\n${l.title}\n\n${l.body}`).join('\n\n----------------------------------------\n\n');
-    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'cartas-para-mariana.txt';
-    a.click();
-    URL.revokeObjectURL(url);
-  }
 
   async function saveMemory(e) {
     e.preventDefault();
@@ -1087,7 +1077,7 @@ export default function App() {
         {trashItems.length===0?<div className="empty scrapbook-empty"><Trash2 size={28}/><p>A Lixeira está vazia.</p><span>Quando você mover algo para cá, poderá recuperar por aqui.</span></div>:<div className="trash-list">{trashItems.map(item=><article className="trash-card" key={`${item.trash_table}-${item.id}`}><div className="trash-card-copy"><span className="eyebrow">{item.trash_label} · {formatDate(String(item.trash_date).slice(0,10))}</span><h3>{item.title||item.song||item.caption||item.name||'Registro sem título'}</h3><p>{item.body||item.description||item.caption||item.category||'Item guardado na Lixeira.'}</p></div><div className="trash-card-actions"><button className="secondary" disabled={busy} onClick={()=>restoreTrashItem(item)}>Restaurar</button><button className="danger-button" disabled={busy} onClick={()=>permanentlyDeleteTrashItem(item)}>Excluir definitivamente</button></div></article>)}</div>}
       </> : section==='letters' ? <>
         <div className="section-heading"><div><p className="eyebrow">SEU ARQUIVO PESSOAL</p><h2>Cartas escritas</h2></div><button className="primary" onClick={startNew}><Plus size={17}/> Nova carta</button></div>
-        <div className="toolbar"><div className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar nas cartas..."/></div><button className="icon-button" title="Exportar cartas" onClick={exportLetters}><Download size={17}/></button></div>
+        <div className="toolbar"><div className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar nas cartas..."/></div></div>
         {filtered.length===0?<div className="empty"><Feather size={28}/><p>Ainda não há cartas aqui.</p><span>Quando quiser, escreva a primeira.</span><button className="secondary" disabled={busy} onClick={importInitialLetters}>Importar cartas 001 e 002</button></div>:<div className="letter-list">{filtered.slice().sort((a,b)=>b.number-a.number).map(l=>{const locked=isLetterLocked(l);return <button className={`letter-card ${locked?'letter-card-locked':''}`} key={l.id} onClick={()=>{if(!locked){setSelected(l);setView('read')}}} disabled={locked}><div className="letter-number">{locked?<Clock3 size={18}/>:String(l.number).padStart(3,'0')}</div><div className="letter-meta"><span>{locked?`GUARDADA ATÉ ${formatDate(l.unlock_date)}`:formatDate(l.date)}</span><h3>{locked?'Uma carta esperando seu momento':l.title}</h3><p>{locked?'O conteúdo permanece fechado até a data escolhida.':`${l.body.slice(0,145)}${l.body.length>145?'…':''}`}</p></div><span className="arrow">{locked?'⌛':'↗'}</span></button>})}</div>}
       </> : section==='memories' ? <>
         <div className="section-heading"><div><p className="eyebrow">RECORTES DE UMA HISTÓRIA</p><h2>Pequenas grandes memórias</h2></div><button className="primary" onClick={()=>setView('memory-new')}><Plus size={17}/> Nova memória</button></div>
