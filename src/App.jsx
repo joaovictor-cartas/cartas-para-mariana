@@ -1179,7 +1179,7 @@ function DailyPearl({items,onOpen}) {
   if(!selection)return <section className="daily-pearl-empty"><Shell size={24}/><p>As pérolas de hoje ainda estão por nascer.</p><span>Quando uma nova lembrança for guardada, ela poderá aparecer aqui.</span></section>;
 
   return <section className={`daily-pearl ${opened?'is-open':''}`} aria-label="Pérola do Dia">
-    <div className="daily-pearl-copy"><p className="eyebrow">UM PRESENTE DO SEU MAR DE MEMÓRIAS</p><h2>Pérola do Dia</h2><p>O mar guardou uma lembrança para você...</p></div>
+    <div className="daily-pearl-copy"><p className="eyebrow">UM PRESENTE DO SEU MAR DE MEMÓRIAS</p><h2>Pérola do Dia</h2><p>O mar guardou uma lembrança para você...</p><span className="daily-pearl-hint">Toque na concha para descobrir sua pérola</span></div>
     <button type="button" className="daily-pearl-shell-button" onClick={()=>setOpened(value=>!value)} aria-expanded={opened} aria-label={opened?'Fechar a concha':'Abrir a concha e revelar a pérola'}>
       <span className="daily-pearl-glow"/>
       <svg className="daily-pearl-shell daily-pearl-shell-bottom" viewBox="0 0 320 230" aria-hidden="true">
