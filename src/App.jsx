@@ -771,8 +771,12 @@ export default function App() {
   const latestLetter = [...letters].filter(letter=>!isLetterLocked(letter)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   const latestMemory = memories[0];
   const latestEntry = [...entries].sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date)))[0];
-  const collageMemories = memories.filter(m=>m.image_url).slice(0,3);
   const heroPhotos = memories.filter(m => m.image_url);
+  const localDayNumber = Math.floor(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime()/86400000);
+  const collageStart = heroPhotos.length ? localDayNumber % heroPhotos.length : 0;
+  const collageMemories = heroPhotos.length
+    ? Array.from({length:Math.min(3,heroPhotos.length)},(_,i)=>heroPhotos[(collageStart+i)%heroPhotos.length])
+    : [];
   const heroPhoto = heroPhotos.length ? heroPhotos[heroPhotoIndex % heroPhotos.length] : null;
 
   useEffect(() => {
