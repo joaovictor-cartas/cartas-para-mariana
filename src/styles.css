@@ -2883,3 +2883,41 @@ body:has(.universe-immersive-shell) {
 @media(prefers-reduced-motion:reduce) {
   .daily-pearl-hint,.daily-pearl-shell-top,.daily-pearl-shell-bottom,.daily-pearl-orb,.daily-pearl-reveal {transition:none!important;}
 }
+
+
+/* Hero slideshow: mostrar a fotografia inteira, em qualquer proporção */
+.hero-image {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center;
+  background:#dce8e2;
+  overflow:hidden;
+}
+.hero-image .hero-slideshow-backdrop {
+  position:absolute;
+  inset:-18px;
+  width:calc(100% + 36px);
+  height:calc(100% + 36px);
+  object-fit:cover;
+  object-position:center;
+  filter:blur(22px) brightness(.72) saturate(.82);
+  opacity:.48;
+  transform:scale(1.08);
+}
+.hero-image .hero-slideshow-image {
+  position:relative;
+  z-index:1;
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  padding:0;
+  filter:drop-shadow(0 4px 12px rgba(28,48,43,.12));
+  animation:heroPhotoFade 900ms ease;
+}
+@media(max-width:600px) {
+  .hero-image {height:clamp(260px,72vw,420px);border-radius:18px;}
+  .hero-image .hero-slideshow-image {object-fit:contain;}
+}
