@@ -2604,3 +2604,53 @@ body:has(.universe-immersive-shell) {
     radial-gradient(ellipse at 8% 4%,rgba(151,211,203,.25),transparent 38%),
     linear-gradient(160deg,#174c59 0%,#103d4c 42%,#0b2e3c 100%); }
 }
+
+
+/* Acabamento final costeiro: valvas reais em SVG, sem silhueta geométrica */
+.daily-pearl {
+  background:
+    radial-gradient(ellipse at 50% 96%,rgba(226,207,166,.22),transparent 36%),
+    radial-gradient(ellipse at 0% 10%,rgba(123,190,176,.24),transparent 42%),
+    radial-gradient(ellipse at 100% 45%,rgba(65,139,139,.24),transparent 44%),
+    linear-gradient(155deg,#1b5960 0%,#124653 52%,#0c3542 100%);
+}
+.daily-pearl:before {
+  opacity:.24;
+  background-image:
+    radial-gradient(ellipse at 20% 20%,rgba(255,255,255,.12) 0 1px,transparent 2px),
+    radial-gradient(ellipse at 78% 72%,rgba(255,255,255,.10) 0 1px,transparent 2px);
+  background-size:73px 91px,111px 127px;
+}
+.daily-pearl-shell {
+  clip-path:none!important;
+  width:86%;
+  height:60%;
+  left:7%;
+  border:0!important;
+  border-radius:0!important;
+  background:none!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 8px 10px rgba(4,32,38,.25));
+  overflow:visible;
+}
+.daily-pearl-shell-top { top:8%;transform:rotate(0deg);z-index:3; }
+.daily-pearl-shell-bottom { bottom:8%;transform:rotate(180deg);z-index:1; }
+.daily-pearl-shell-top path,.daily-pearl-shell-bottom path { vector-effect:non-scaling-stroke; }
+.daily-pearl-shell-top g,.daily-pearl-shell-bottom g { filter:drop-shadow(0 0 2px rgba(255,255,255,.25)); }
+.daily-pearl.is-open .daily-pearl-shell-top { transform:translateY(-36%) rotate(-15deg); }
+.daily-pearl.is-open .daily-pearl-shell-bottom { transform:translateY(36%) rotate(195deg); }
+.daily-pearl-orb {
+  width:27%;
+  transform:translateY(7px) scale(.62);
+  background:radial-gradient(circle at 28% 22%,#fffef8 0 4%,#fff5e7 13%,#e9d9d0 35%,#c3c9c1 62%,#7b9291 100%);
+  box-shadow:inset -9px -8px 16px rgba(59,77,76,.28),0 0 20px rgba(255,244,218,.62),0 0 45px rgba(194,224,209,.32);
+}
+.daily-pearl.is-open .daily-pearl-orb { transform:translateY(-2px) scale(1); }
+.daily-pearl-sparkle { opacity:.28;color:#f7e8c8;text-shadow:0 0 10px rgba(255,243,213,.45); }
+.daily-pearl-copy>p:last-child { color:#d7e8e0; }
+.daily-pearl-footnote { color:rgba(241,235,218,.82); }
+@media(max-width:760px) {
+  .daily-pearl-shell { width:88%;height:60%;left:6%; }
+  .daily-pearl-shell-top { top:8%; }
+  .daily-pearl-shell-bottom { bottom:8%; }
+}
