@@ -2722,3 +2722,70 @@ body:has(.universe-immersive-shell) {
  .daily-pearl-footnote {margin-top:21px;font-size:.8rem;}
 }
 @media(prefers-reduced-motion:reduce) {.daily-pearl * {transition:none!important;animation:none!important;}}
+
+
+/* Pérola do Dia — concha em duas valvas articuladas */
+.daily-pearl-shell {
+  position:absolute;
+  left:7%;
+  top:7%;
+  bottom:auto;
+  width:86%;
+  height:78%;
+  overflow:visible;
+  transform:none;
+  transform-origin:50% 94%;
+  transition:transform 1.05s cubic-bezier(.2,.78,.18,1),filter 1.05s ease;
+}
+.daily-pearl-shell-bottom {
+  z-index:1;
+  top:7%;
+  bottom:auto;
+  transform:none!important;
+  filter:brightness(.9) drop-shadow(0 13px 12px rgba(5,35,39,.25));
+}
+.daily-pearl-shell-top {
+  z-index:3;
+  top:7%;
+  bottom:auto;
+  transform:none;
+  filter:drop-shadow(0 5px 7px rgba(5,35,39,.17));
+}
+.daily-pearl-shell-bottom path {
+  fill:#d9b8c1;
+}
+.daily-pearl-shell-bottom g {
+  opacity:.42;
+}
+.daily-pearl-shell-top path {
+  fill:#f1d9df;
+}
+.daily-pearl-shell-top g {
+  opacity:.7;
+}
+.daily-pearl-orb {
+  z-index:2;
+  width:25%;
+  transform:translateY(30%) scale(.56);
+  opacity:0;
+  transition:transform .9s .2s cubic-bezier(.2,.78,.18,1),opacity .6s .2s;
+}
+.daily-pearl.is-open .daily-pearl-shell-top {
+  transform:translateY(-37%) rotate(-7deg) scale(.97);
+  filter:drop-shadow(0 12px 10px rgba(5,35,39,.2)) brightness(1.06);
+}
+.daily-pearl.is-open .daily-pearl-shell-bottom {
+  transform:none!important;
+  filter:brightness(1.02) drop-shadow(0 13px 12px rgba(5,35,39,.25));
+}
+.daily-pearl.is-open .daily-pearl-orb {
+  transform:translateY(5%) scale(1);
+  opacity:1;
+}
+@media(max-width:760px) {
+  .daily-pearl-shell-button {width:min(74vw,270px);aspect-ratio:1.08;margin:19px auto 13px;}
+  .daily-pearl-shell {left:5%;width:90%;height:82%;top:5%;}
+  .daily-pearl-shell-top,.daily-pearl-shell-bottom {top:5%;}
+  .daily-pearl.is-open .daily-pearl-shell-top {transform:translateY(-35%) rotate(-6deg) scale(.97);}
+  .daily-pearl-orb {width:26%;}
+}
