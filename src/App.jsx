@@ -55,6 +55,7 @@ export default function App() {
   const [editingPlanet,setEditingPlanet]=useState(null);
   const [selectedPlanet,setSelectedPlanet]=useState(null);
   const [planetMemories,setPlanetMemories]=useState([]);
+  const [allPlanetMemories,setAllPlanetMemories]=useState([]);
   const [planetMemoryDraft,setPlanetMemoryDraft]=useState({title:'',date:today(),description:'',kind:'fragment'});
   const [planetMemoryImage,setPlanetMemoryImage]=useState(null);
   const [planetMemoryVideo,setPlanetMemoryVideo]=useState(null);
@@ -94,6 +95,7 @@ export default function App() {
       loadEntries();
       loadStickers();
       loadPlanets();
+      loadAllPlanetMemories();
     }
   }, [session]);
 
@@ -219,6 +221,17 @@ export default function App() {
     setPlanets(data||[]);
   }
 
+
+  async function loadAllPlanetMemories() {
+    const {data,error}=await supabase.from('universe_memories').select('*').is('deleted_at',null).order('memory_date',{ascending:false});
+    if(error) return;
+    const rows=await Promise.all((data||[]).map(async item=>{
+      const imageResult=item.image_path?await supabase.storage.from('universe-memories').createSignedUrl(item.image_path,604800):{data:null};
+      const videoResult=item.video_path?await supabase.storage.from('universe-memories').createSignedUrl(item.video_path,604800):{data:null};
+      return {...item,image_url:imageResult.data?.signedUrl||null,video_url:videoResult.data?.signedUrl||null};
+    }));
+    setAllPlanetMemories(rows);
+  }
 
   async function loadPlanetMemories(planetId) {
     const {data,error}=await supabase.from('universe_memories').select('*').eq('planet_id',planetId).is('deleted_at',null).order('memory_date',{ascending:false});
@@ -859,6 +872,23 @@ export default function App() {
           <span className="home-flower flower-two">✧</span>
         </div>
 
+        <DailyPearl
+          items={[
+            ...letters.filter(item=>!isLetterLocked(item)).map(item=>({id:`letter-${item.id||item.number}`,type:'letter',title:item.title,date:item.date,subtitle:'Uma carta do arquivo',item})),
+            ...memories.map(item=>({id:`memory-${item.id}`,type:'memory',title:item.title,date:item.memory_date,subtitle:'Uma página do scrapbook',item})),
+            ...entries.map(item=>({id:`entry-${item.id}`,type:item.kind==='music'?'music':'entry',title:item.kind==='music'?(item.song||item.title):item.title,date:item.entry_date,subtitle:item.kind==='music'?'Uma canção guardada':item.kind==='diary'?'Um pensamento do diário':'Um passo da sua jornada',item})),
+            ...stickers.map(item=>({id:`sticker-${item.id}`,type:'sticker',title:item.title,date:item.created_at?.slice(0,10),subtitle:'Uma pequena coisa especial',item})),
+            ...allPlanetMemories.map(item=>({id:`planet-${item.id}`,type:'planet',title:item.title,date:item.memory_date,subtitle:`Um fragmento de ${planets.find(p=>p.id===item.planet_id)?.name||'um planeta'}`,item,planet:planets.find(p=>p.id===item.planet_id)}))
+          ]}
+          onOpen={pearl=>{
+            if(pearl.type==='letter'){setSelected(pearl.item);setView('read');}
+            else if(pearl.type==='memory'){setSelectedMemory(pearl.item);setView('memory-read');}
+            else if(pearl.type==='planet'&&pearl.planet){openPlanet(pearl.planet);}
+            else if(pearl.type==='sticker'){openSection('stickers');}
+            else {openSection(pearl.item.kind==='music'?'music':pearl.item.kind==='diary'?'diary':'journey');}
+          }}
+        />
+
         <div className="home-stats">
           <button onClick={()=>openSection('letters')}><Feather/><strong>{letters.length}</strong><span>cartas</span></button>
           <button onClick={()=>openSection('memories')}><ImagePlus/><strong>{memories.length}</strong><span>memórias</span></button>
@@ -1109,6 +1139,54 @@ export default function App() {
       <p className="footer-note"><Shell size={16}/> Um álbum de lembranças, no seu próprio tempo.</p>
     </section>
   </main>;
+}
+
+function DailyPearl({items,onOpen}) {
+  const [opened,setOpened]=useState(false);
+  const [selection,setSelection]=useState(null);
+  const [ready,setReady]=useState(false);
+  const validItems=useMemo(()=>items.filter(item=>item?.id&&item.title),[items]);
+  const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+
+  useEffect(()=>{
+    if(!validItems.length){setReady(true);return;}
+    const storageKey=`daily-pearl-v1:${sessionStorage.getItem('daily-pearl-user')||'private'}`;
+    const todayKey=dayKey();
+    const byId=new Map(validItems.map(item=>[item.id,item]));
+    let saved=null;
+    try { saved=JSON.parse(localStorage.getItem(storageKey)||'null'); } catch { saved=null; }
+    if(saved?.date===todayKey&&byId.has(saved.selectedId)){
+      setSelection(byId.get(saved.selectedId));setReady(true);return;
+    }
+    const used=Array.isArray(saved?.used)?saved.used.filter(id=>byId.has(id)):[];
+    let remaining=Array.isArray(saved?.remaining)?saved.remaining.filter(id=>byId.has(id)&&!used.includes(id)):[];
+    const queued=new Set([...remaining,...used]);
+    remaining=[...remaining,...validItems.map(item=>item.id).filter(id=>!queued.has(id))];
+    let nextUsed=used;
+    if(!remaining.length){remaining=validItems.map(item=>item.id);nextUsed=[];}
+    const pickIndex=Math.floor(Math.random()*remaining.length);
+    const selectedId=remaining[pickIndex];
+    const nextRemaining=remaining.filter((_,index)=>index!==pickIndex);
+    const nextHistory={date:todayKey,selectedId,used:[...nextUsed,selectedId],remaining:nextRemaining};
+    try { localStorage.setItem(storageKey,JSON.stringify(nextHistory)); } catch { /* seleção continua válida nesta sessão */ }
+    setSelection(byId.get(selectedId));setReady(true);
+  },[validItems]);
+
+  if(!ready)return <section className="daily-pearl-loading" aria-label="Preparando a pérola do dia"><span/></section>;
+  if(!selection)return <section className="daily-pearl-empty"><Shell size={24}/><p>As pérolas de hoje ainda estão por nascer.</p><span>Quando uma nova lembrança for guardada, ela poderá aparecer aqui.</span></section>;
+
+  return <section className={`daily-pearl ${opened?'is-open':''}`} aria-label="Pérola do Dia">
+    <div className="daily-pearl-copy"><p className="eyebrow">UM PRESENTE DO SEU UNIVERSO</p><h2>Pérola do Dia</h2><p>O universo guardou algo para você hoje...</p></div>
+    <button type="button" className="daily-pearl-shell-button" onClick={()=>setOpened(value=>!value)} aria-expanded={opened} aria-label={opened?'Fechar a concha':'Abrir a concha e revelar a pérola'}>
+      <span className="daily-pearl-glow"/><span className="daily-pearl-shell daily-pearl-shell-top"><i/></span><span className="daily-pearl-shell daily-pearl-shell-bottom"><i/></span><span className="daily-pearl-orb"/><span className="daily-pearl-sparkle sparkle-a">✦</span><span className="daily-pearl-sparkle sparkle-b">✧</span>
+    </button>
+    <div className="daily-pearl-reveal" aria-live="polite">
+      <span className="daily-pearl-label">UMA LEMBRANÇA REENCONTRADA</span>
+      <h3>{selection.title}</h3><p>{selection.subtitle}</p>
+      <button type="button" className="daily-pearl-link" onClick={()=>onOpen(selection)}>Reencontrar lembrança <span>↗</span></button>
+    </div>
+    <p className="daily-pearl-footnote">Nem todas as preciosidades estão perdidas. Algumas apenas esperam o momento de serem reencontradas.</p>
+  </section>;
 }
 
 function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
