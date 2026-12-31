@@ -2523,3 +2523,84 @@ body:has(.universe-immersive-shell) {
   .daily-pearl-shell-button { width:min(69vw,235px); }
   .daily-pearl-shell { height:48%; }
 }
+
+
+/* PÉROLA DO DIA — direção costeira: mar, espuma e areia */
+.daily-pearl {
+  color:#f8f5ee;
+  border:1px solid rgba(225,235,226,.55);
+  background:
+    radial-gradient(ellipse at 50% 78%,rgba(224,202,160,.18),transparent 35%),
+    radial-gradient(ellipse at 8% 4%,rgba(151,211,203,.28),transparent 38%),
+    radial-gradient(ellipse at 93% 20%,rgba(91,164,165,.22),transparent 34%),
+    linear-gradient(160deg,#174c59 0%,#103d4c 42%,#0b2e3c 100%);
+  box-shadow:0 20px 55px rgba(20,53,58,.2),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.daily-pearl:before {
+  opacity:.55;
+  background-image:
+    radial-gradient(ellipse at 18% 26%,rgba(255,255,255,.10) 0 1px,transparent 2px),
+    radial-gradient(ellipse at 75% 65%,rgba(255,255,255,.09) 0 1px,transparent 2px),
+    radial-gradient(ellipse at 44% 88%,rgba(238,224,192,.12) 0 1px,transparent 2px);
+  background-size:38px 44px,57px 61px,71px 53px;
+}
+.daily-pearl:after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:-8%;right:-8%;bottom:-9%;
+  height:26%;
+  opacity:.42;
+  background:
+    radial-gradient(ellipse at 20% 0%,rgba(229,242,226,.42),transparent 48%),
+    radial-gradient(ellipse at 78% 0%,rgba(170,216,205,.3),transparent 52%),
+    linear-gradient(180deg,transparent,rgba(9,35,43,.45));
+  border-radius:50% 50% 0 0;
+  filter:blur(8px);
+  pointer-events:none;
+}
+.daily-pearl-copy .eyebrow { color:#c7ded3; }
+.daily-pearl-copy h2 { color:#fffaf0; }
+.daily-pearl-copy>p:last-child { color:#d5e4df; }
+.daily-pearl-label { color:#d0e6db; }
+.daily-pearl-reveal h3 { color:#fffaf0; }
+.daily-pearl-reveal p { color:#d3e1dd; }
+.daily-pearl-footnote { color:rgba(239,235,218,.76); }
+.daily-pearl-link {
+  color:#fffdf6;
+  border-color:rgba(231,224,202,.42);
+  background:linear-gradient(135deg,rgba(211,192,157,.2),rgba(106,166,158,.22));
+}
+.daily-pearl-link:hover { background:rgba(205,197,166,.28); }
+.daily-pearl-glow {
+  background:radial-gradient(circle,rgba(255,231,194,.27),rgba(157,205,190,.16) 42%,transparent 72%);
+}
+.daily-pearl-shell {
+  background:
+    radial-gradient(ellipse at 50% 4%,rgba(255,255,255,.72),transparent 24%),
+    repeating-conic-gradient(from 180deg at 50% 100%,rgba(255,255,255,.3) 0deg 1deg,rgba(111,91,116,.08) 2deg 7deg,transparent 8deg 11deg),
+    linear-gradient(155deg,#fff2dc 0%,#e4c9cf 20%,#b99cb7 48%,#8a819c 78%,#596b78 100%);
+  filter:drop-shadow(0 10px 13px rgba(1,24,30,.35));
+}
+.daily-pearl-shell:after {
+  border-color:rgba(255,249,235,.7);
+  background:linear-gradient(145deg,rgba(255,255,255,.18),transparent 55%);
+}
+.daily-pearl-orb {
+  background:radial-gradient(circle at 29% 23%,#fffef5 0 3%,#fff8e8 9%,#f2e3d2 25%,#d6c4d0 52%,#91839f 80%,#586878 100%);
+  box-shadow:inset -10px -9px 16px rgba(54,57,68,.35),0 0 18px rgba(255,238,205,.7),0 0 52px rgba(194,222,205,.4);
+}
+.daily-pearl-sparkle { color:#f5ead0;text-shadow:0 0 14px rgba(255,236,201,.8); }
+.daily-pearl-empty,.daily-pearl-loading {
+  color:#e5eee8;
+  border-color:rgba(218,232,220,.28);
+  background:linear-gradient(160deg,#174c59,#0b2e3c);
+}
+.daily-pearl-empty p { color:#fffaf0; }
+.daily-pearl-empty span { color:#c6d8d1; }
+@media(max-width:760px) {
+  .daily-pearl { background:
+    radial-gradient(ellipse at 50% 80%,rgba(224,202,160,.18),transparent 35%),
+    radial-gradient(ellipse at 8% 4%,rgba(151,211,203,.25),transparent 38%),
+    linear-gradient(160deg,#174c59 0%,#103d4c 42%,#0b2e3c 100%); }
+}
