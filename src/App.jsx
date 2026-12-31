@@ -299,6 +299,7 @@ export default function App() {
         : await supabase.from('universe_memories').insert(payload);
       if(result.error) throw result.error;
       await loadPlanetMemories(selectedPlanet.id);
+      await loadAllPlanetMemories();
       setView('planet-detail');
       setEditingPlanetMemory(null);
       setPlanetMemoryImage(null);
@@ -313,7 +314,7 @@ export default function App() {
     if(!window.confirm(`Mover “${item.title}” para a Lixeira?`)) return;
     const {error}=await supabase.from('universe_memories').update({deleted_at:new Date().toISOString()}).eq('id',item.id);
     if(error) alert(`Não foi possível excluir: ${error.message}`);
-    else await loadPlanetMemories(selectedPlanet.id);
+    else { await loadPlanetMemories(selectedPlanet.id); await loadAllPlanetMemories(); }
   }
 
   async function savePlanet(e){
