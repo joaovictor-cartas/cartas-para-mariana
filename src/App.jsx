@@ -55,6 +55,7 @@ export default function App() {
   const [editingPlanet,setEditingPlanet]=useState(null);
   const [selectedPlanet,setSelectedPlanet]=useState(null);
   const [planetMemories,setPlanetMemories]=useState([]);
+  const [allPlanetMemories,setAllPlanetMemories]=useState([]);
   const [planetMemoryDraft,setPlanetMemoryDraft]=useState({title:'',date:today(),description:'',kind:'fragment'});
   const [planetMemoryImage,setPlanetMemoryImage]=useState(null);
   const [planetMemoryVideo,setPlanetMemoryVideo]=useState(null);
@@ -94,6 +95,7 @@ export default function App() {
       loadEntries();
       loadStickers();
       loadPlanets();
+      loadAllPlanetMemories();
     }
   }, [session]);
 
@@ -220,6 +222,17 @@ export default function App() {
   }
 
 
+  async function loadAllPlanetMemories() {
+    const {data,error}=await supabase.from('universe_memories').select('*').is('deleted_at',null).order('memory_date',{ascending:false});
+    if(error) return;
+    const rows=await Promise.all((data||[]).map(async item=>{
+      const imageResult=item.image_path?await supabase.storage.from('universe-memories').createSignedUrl(item.image_path,604800):{data:null};
+      const videoResult=item.video_path?await supabase.storage.from('universe-memories').createSignedUrl(item.video_path,604800):{data:null};
+      return {...item,image_url:imageResult.data?.signedUrl||null,video_url:videoResult.data?.signedUrl||null};
+    }));
+    setAllPlanetMemories(rows);
+  }
+
   async function loadPlanetMemories(planetId) {
     const {data,error}=await supabase.from('universe_memories').select('*').eq('planet_id',planetId).is('deleted_at',null).order('memory_date',{ascending:false});
     if(error) throw error;
@@ -286,6 +299,7 @@ export default function App() {
         : await supabase.from('universe_memories').insert(payload);
       if(result.error) throw result.error;
       await loadPlanetMemories(selectedPlanet.id);
+      await loadAllPlanetMemories();
       setView('planet-detail');
       setEditingPlanetMemory(null);
       setPlanetMemoryImage(null);
@@ -300,7 +314,7 @@ export default function App() {
     if(!window.confirm(`Mover “${item.title}” para a Lixeira?`)) return;
     const {error}=await supabase.from('universe_memories').update({deleted_at:new Date().toISOString()}).eq('id',item.id);
     if(error) alert(`Não foi possível excluir: ${error.message}`);
-    else await loadPlanetMemories(selectedPlanet.id);
+    else { await loadPlanetMemories(selectedPlanet.id); await loadAllPlanetMemories(); }
   }
 
   async function savePlanet(e){
@@ -757,8 +771,12 @@ export default function App() {
   const latestLetter = [...letters].filter(letter=>!isLetterLocked(letter)).sort((a,b)=>String(b.date).localeCompare(String(a.date)))[0];
   const latestMemory = memories[0];
   const latestEntry = [...entries].sort((a,b)=>String(b.entry_date).localeCompare(String(a.entry_date)))[0];
-  const collageMemories = memories.filter(m=>m.image_url).slice(0,3);
   const heroPhotos = memories.filter(m => m.image_url);
+  const localDayNumber = Math.floor(new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()).getTime()/86400000);
+  const collageStart = heroPhotos.length ? localDayNumber % heroPhotos.length : 0;
+  const collageMemories = heroPhotos.length
+    ? Array.from({length:Math.min(3,heroPhotos.length)},(_,i)=>heroPhotos[(collageStart+i)%heroPhotos.length])
+    : [];
   const heroPhoto = heroPhotos.length ? heroPhotos[heroPhotoIndex % heroPhotos.length] : null;
 
   useEffect(() => {
@@ -859,6 +877,23 @@ export default function App() {
           <span className="home-flower flower-two">✧</span>
         </div>
 
+        <DailyPearl
+          items={[
+            ...letters.filter(item=>!isLetterLocked(item)).map(item=>({id:`letter-${item.id||item.number}`,type:'letter',title:item.title,date:item.date,subtitle:'Uma carta do arquivo',item})),
+            ...memories.map(item=>({id:`memory-${item.id}`,type:'memory',title:item.title,date:item.memory_date,subtitle:'Uma página do scrapbook',item})),
+            ...entries.map(item=>({id:`entry-${item.id}`,type:item.kind==='music'?'music':'entry',title:item.kind==='music'?(item.song||item.title):item.title,date:item.entry_date,subtitle:item.kind==='music'?'Uma canção guardada':item.kind==='diary'?'Um pensamento do diário':'Um passo da sua jornada',item})),
+            ...stickers.map(item=>({id:`sticker-${item.id}`,type:'sticker',title:item.title,date:item.created_at?.slice(0,10),subtitle:'Uma pequena coisa especial',item})),
+            ...allPlanetMemories.map(item=>({id:`planet-${item.id}`,type:'planet',title:item.title,date:item.memory_date,subtitle:`Um fragmento de ${planets.find(p=>p.id===item.planet_id)?.name||'um planeta'}`,item,planet:planets.find(p=>p.id===item.planet_id)}))
+          ]}
+          onOpen={pearl=>{
+            if(pearl.type==='letter'){setSelected(pearl.item);setView('read');}
+            else if(pearl.type==='memory'){setSelectedMemory(pearl.item);setView('memory-read');}
+            else if(pearl.type==='planet'&&pearl.planet){openPlanet(pearl.planet);}
+            else if(pearl.type==='sticker'){openSection('stickers');}
+            else {openSection(pearl.item.kind==='music'?'music':pearl.item.kind==='diary'?'diary':'journey');}
+          }}
+        />
+
         <div className="home-stats">
           <button onClick={()=>openSection('letters')}><Feather/><strong>{letters.length}</strong><span>cartas</span></button>
           <button onClick={()=>openSection('memories')}><ImagePlus/><strong>{memories.length}</strong><span>memórias</span></button>
@@ -953,7 +988,7 @@ export default function App() {
 
   if (view === 'read' && selected && isLetterLocked(selected)) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Arquivo de cartas</button><div className="letter-locked-panel"><Clock3 size={34}/><p className="eyebrow">CARTA RESERVADA</p><h2>Esta carta ainda está guardada.</h2><p>Ela poderá ser aberta em {formatDate(selected.unlock_date)}.</p></div></article></main>;
 
-  if (view === 'read' && selected) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow"><button className="back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Arquivo de cartas</button><p className="eyebrow">CARTA {String(selected.number).padStart(3,'0')} · {formatDate(selected.date)}</p><h2 className="serif">{selected.title}</h2><div className="letter-paper"><div className="letter-body">{selected.body}</div></div><button className="secondary full" onClick={()=>editLetter(selected)}>Editar esta carta</button><button className="danger-button full" disabled={busy} onClick={()=>deleteLetter(selected)}><Trash2 size={16}/> Mover para a Lixeira</button></article></main>;
+  if (view === 'read' && selected) return <main className="app-shell"><Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/><article className="content narrow letter-reading-page"><button className="back letter-reading-back" onClick={()=>setView('archive')}><ArrowLeft size={16}/> Todas as cartas</button><header className="letter-reading-heading"><span className="letter-reading-symbol" aria-hidden="true">✧</span><p className="eyebrow">UM REGISTRO GUARDADO COM CARINHO</p><p className="letter-reading-number">CARTA {String(selected.number).padStart(3,'0')}</p><h2 className="serif">{selected.title}</h2><time>{formatDate(selected.date)}</time></header><div className="letter-reading-paper"><div className="letter-reading-paper-top"><span>Cartas para Mariana</span><span aria-hidden="true">❧</span></div><div className="letter-paper"><div className="letter-body">{selected.body}</div></div><div className="letter-reading-signoff" aria-hidden="true">com carinho,</div></div><div className="letter-reading-actions"><button className="secondary full" onClick={()=>editLetter(selected)}>Editar esta carta</button><button className="danger-button full" disabled={busy} onClick={()=>deleteLetter(selected)}><Trash2 size={16}/> Mover para a Lixeira</button></div></article></main>;
 
   if (view === 'memory-read' && selectedMemory) {
     const album = memories.slice().sort((a,b)=>new Date(a.memory_date)-new Date(b.memory_date));
@@ -1109,6 +1144,65 @@ export default function App() {
       <p className="footer-note"><Shell size={16}/> Um álbum de lembranças, no seu próprio tempo.</p>
     </section>
   </main>;
+}
+
+function DailyPearl({items,onOpen}) {
+  const [opened,setOpened]=useState(false);
+  const [selection,setSelection]=useState(null);
+  const [ready,setReady]=useState(false);
+  const validItems=items.filter(item=>item?.id&&item.title);
+  const itemSignature=validItems.map(item=>`${item.id}:${item.type}`).sort().join("|");
+  const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+
+  useEffect(()=>{
+    if(!validItems.length){setReady(true);return;}
+    const storageKey="daily-pearl-v3";
+    const todayKey=dayKey();
+    const byId=new Map(validItems.map(item=>[item.id,item]));
+    let saved=null;
+    try { saved=JSON.parse(localStorage.getItem(storageKey)||"null"); } catch { saved=null; }
+    if(saved?.date===todayKey&&byId.has(saved.selectedId)){
+      setSelection(byId.get(saved.selectedId));setReady(true);return;
+    }
+    let used=Array.isArray(saved?.used)?saved.used.filter(id=>byId.has(id)):[];
+    let available=validItems.filter(item=>!used.includes(item.id));
+    if(!available.length){used=[];available=[...validItems];}
+    const groups=available.reduce((acc,item)=>{(acc[item.type] ||= []).push(item);return acc;},{});
+    const categories=Object.keys(groups);
+    const previousCategory=saved?.lastCategory;
+    const alternate=categories.filter(category=>category!==previousCategory);
+    const categoryPool=alternate.length?alternate:categories;
+    const category=categoryPool[Math.floor(Math.random()*categoryPool.length)];
+    const pool=groups[category];
+    const chosen=pool[Math.floor(Math.random()*pool.length)];
+    try { localStorage.setItem(storageKey,JSON.stringify({date:todayKey,selectedId:chosen.id,lastCategory:category,used:[...used,chosen.id]})); } catch {}
+    setSelection(chosen);setOpened(false);setReady(true);
+  },[itemSignature]);
+
+  if(!ready)return <section className="daily-pearl-loading" aria-label="Preparando a pérola do dia"><span/></section>;
+  if(!selection)return <section className="daily-pearl-empty"><Shell size={24}/><p>As pérolas de hoje ainda estão por nascer.</p><span>Quando uma nova lembrança for guardada, ela poderá aparecer aqui.</span></section>;
+
+  return <section className={`daily-pearl ${opened?'is-open':''}`} aria-label="Pérola do Dia">
+    <div className="daily-pearl-copy"><p className="eyebrow">UM PRESENTE DO SEU MAR DE MEMÓRIAS</p><h2>Pérola do Dia</h2><p>O mar guardou uma lembrança para você...</p><span className="daily-pearl-hint">Toque na concha para descobrir sua pérola</span></div>
+    <button type="button" className="daily-pearl-shell-button" onClick={()=>setOpened(value=>!value)} aria-expanded={opened} aria-label={opened?'Fechar a concha':'Abrir a concha e revelar a pérola'}>
+      <span className="daily-pearl-glow"/>
+      <svg className="daily-pearl-shell daily-pearl-shell-bottom" viewBox="0 0 320 230" aria-hidden="true">
+        <defs><linearGradient id="clamLower" x1="0" y1="0" x2=".2" y2="1"><stop stopColor="#fff8ed"/><stop offset=".38" stopColor="#e7cbd2"/><stop offset=".76" stopColor="#c99aa6"/><stop offset="1" stopColor="#98717a"/></linearGradient><radialGradient id="clamLowerGlow"><stop stopColor="#fff" stopOpacity=".8"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></radialGradient></defs>
+        <path d="M160 216 C119 213 72 199 40 169 C10 141 7 105 22 77 C37 48 67 31 94 25 C111 21 126 22 139 28 C153 34 167 34 181 28 C194 22 209 21 226 25 C253 31 283 48 298 77 C313 105 310 141 280 169 C248 199 201 213 160 216Z" fill="url(#clamLower)" stroke="#fff4e5" strokeWidth="5"/>
+        <g fill="none" stroke="#fffaf0" strokeOpacity=".58" strokeWidth="2.5" strokeLinecap="round"><path d="M160 211L22 112"/><path d="M160 211L34 78"/><path d="M160 211L68 43"/><path d="M160 211L106 27"/><path d="M160 211L160 25"/><path d="M160 211L214 27"/><path d="M160 211L252 43"/><path d="M160 211L286 78"/><path d="M160 211L298 112"/></g>
+        <ellipse cx="160" cy="103" rx="120" ry="88" fill="url(#clamLowerGlow)" opacity=".25"/>
+      </svg>
+      <svg className="daily-pearl-shell daily-pearl-shell-top" viewBox="0 0 320 230" aria-hidden="true">
+        <defs><linearGradient id="clamUpper" x1="0" y1="0" x2=".2" y2="1"><stop stopColor="#fffaf1"/><stop offset=".36" stopColor="#f0d7df"/><stop offset=".72" stopColor="#d7aebd"/><stop offset="1" stopColor="#a77d8d"/></linearGradient></defs>
+        <path d="M160 216 C119 213 72 199 40 169 C10 141 7 105 22 77 C37 48 67 31 94 25 C111 21 126 22 139 28 C153 34 167 34 181 28 C194 22 209 21 226 25 C253 31 283 48 298 77 C313 105 310 141 280 169 C248 199 201 213 160 216Z" fill="url(#clamUpper)" stroke="#fff8ed" strokeWidth="5"/>
+        <g fill="none" stroke="#fffdf6" strokeOpacity=".72" strokeWidth="2.5" strokeLinecap="round"><path d="M160 211L22 112"/><path d="M160 211L34 78"/><path d="M160 211L68 43"/><path d="M160 211L106 27"/><path d="M160 211L160 25"/><path d="M160 211L214 27"/><path d="M160 211L252 43"/><path d="M160 211L286 78"/><path d="M160 211L298 112"/></g>
+        <path d="M31 104C45 57 91 28 139 27" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth="6" strokeLinecap="round"/>
+      </svg>
+      <span className="daily-pearl-orb"/>
+    </button>
+    <div className="daily-pearl-reveal" aria-live="polite"><span className="daily-pearl-label">UMA LEMBRANÇA REENCONTRADA</span><h3>{selection.title}</h3><p>{selection.subtitle}</p><button type="button" className="daily-pearl-link" onClick={()=>onOpen(selection)}>Reencontrar lembrança <span>↗</span></button></div>
+    <p className="daily-pearl-footnote">Algumas lembranças repousam como conchas na areia. Hoje, o mar trouxe uma delas de volta.</p>
+  </section>;
 }
 
 function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
