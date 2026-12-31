@@ -3520,7 +3520,7 @@ input:focus,textarea:focus,select:focus {
   border-radius:50%;
   background:
     radial-gradient(circle at 28% 22%,rgba(255,255,255,.95),transparent 13%),
-    radial-gradient(circle at 34% 30%,#e3d9ed 0,#var(--planet-main) 25%,#26304b 72%,#090e20 100%);
+    radial-gradient(circle at 34% 30%,#e3d9ed 0,var(--planet-main) 25%,#26304b 72%,#090e20 100%);
   box-shadow:inset -22px -18px 34px rgba(0,0,0,.55),0 0 28px var(--planet-glow),0 0 82px var(--planet-haze);
 }
 .planet-detail-orb span {font-size:2rem;color:#fff;text-shadow:0 0 18px white;}
