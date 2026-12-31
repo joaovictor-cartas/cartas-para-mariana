@@ -3984,3 +3984,46 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     transition-duration:.01ms!important;
   }
 }
+
+
+/* Fluidez: reduzir trabalho de pintura e animação em listas longas */
+.memory-card,.home-polaroid,.universe-planet-card,.planet-memory-card {
+  will-change:auto;
+}
+.letter-card,.memory-card,.entry-card,.home-recent-card,.planet-memory-card,
+.sticker-card,.memory-album-frame,.letter-reading-paper {
+  animation:none;
+}
+.letter-card,.memory-card,.entry-card,.home-recent-card,.planet-memory-card,
+.sticker-card {
+  contain:layout style;
+}
+.letter-card,.memory-card,.entry-card,.home-recent-card,.planet-memory-card {
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease;
+}
+.letter-card:hover,.memory-card:hover,.entry-card:hover,
+.home-recent-card:hover,.planet-memory-card:hover {
+  transition-duration:.18s;
+}
+.home-polaroid,.universe-planet-card,.memory-album-frame {
+  transition-duration:.22s;
+}
+.daily-pearl-orb,.universe-orb,.planet-detail-orb {
+  animation-play-state:running;
+}
+@media(hover:none) {
+  .letter-card:hover,.memory-card:hover,.entry-card:hover,
+  .home-recent-card:hover,.planet-memory-card:hover,
+  .memory-album-frame:hover,.home-polaroid:hover {
+    transform:none;
+    box-shadow:initial;
+  }
+}
+@media(max-width:760px) {
+  .daily-pearl-orb,.universe-orb,.planet-detail-orb {
+    animation:none;
+  }
+  .universe-immersive-shell,.planet-detail-page {
+    background-attachment:scroll;
+  }
+}
