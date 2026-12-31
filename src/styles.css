@@ -2405,3 +2405,41 @@ body:has(.universe-immersive-shell) {
   .planet-memory-grid { grid-template-columns:1fr;gap:15px; }
   .planet-memory-card>img,.planet-memory-card>video { aspect-ratio:16/11; }
 }
+
+
+/* PÉROLA DO DIA — concha interativa */
+.daily-pearl { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(190px,.8fr) minmax(0,1fr); align-items:center; gap:clamp(18px,4vw,48px); margin:38px 0 42px; padding:clamp(24px,4vw,42px); overflow:hidden; border:1px solid rgba(205,184,239,.2); border-radius:26px; color:#f7f0ff; background:radial-gradient(ellipse at 50% 55%,rgba(92,65,145,.32),transparent 45%),radial-gradient(ellipse at 12% 0%,rgba(71,102,151,.18),transparent 38%),linear-gradient(145deg,#10152e,#080d20 72%,#10132b); box-shadow:0 22px 60px rgba(3,6,20,.25),inset 0 1px 0 rgba(255,255,255,.05); isolation:isolate; }
+.daily-pearl:before { content:"";position:absolute;inset:0;z-index:-1;opacity:.45;background-image:radial-gradient(1px 1px at 12% 22%,#fff 98%,transparent),radial-gradient(1px 1px at 78% 18%,#d9c4ff 98%,transparent),radial-gradient(1.5px 1.5px at 66% 76%,#fff 98%,transparent),radial-gradient(1px 1px at 28% 82%,#b9cfff 98%,transparent);background-size:190px 160px,230px 210px,270px 230px,310px 280px;pointer-events:none; }
+.daily-pearl-copy { position:relative;z-index:2; }
+.daily-pearl-copy .eyebrow { color:#cbb6ed;letter-spacing:.16em; }
+.daily-pearl-copy h2 { margin:10px 0;font:400 clamp(2rem,4vw,3rem)/1.08 Georgia,serif;color:#fff4ff; }
+.daily-pearl-copy>p:last-child { color:#c8c0dc;line-height:1.65; }
+.daily-pearl-shell-button { position:relative;display:grid;place-items:center;width:100%;max-width:270px;aspect-ratio:1;margin:auto;border:0;background:transparent;cursor:pointer;isolation:isolate; }
+.daily-pearl-shell-button:focus-visible { outline:2px solid #ead8ff;outline-offset:8px;border-radius:50%; }
+.daily-pearl-glow { position:absolute;inset:13%;border-radius:50%;background:radial-gradient(circle,rgba(210,177,255,.28),rgba(132,103,202,.12) 42%,transparent 70%);filter:blur(12px);transition:transform 1s ease,opacity 1s ease; }
+.daily-pearl-shell { position:absolute;left:12%;width:76%;height:43%;border-radius:58% 58% 48% 48%;background:linear-gradient(145deg,#f2d9e7 0%,#a889bd 24%,#584a80 52%,#252b50 78%,#121a34 100%);border:1px solid rgba(255,225,255,.45);box-shadow:inset 8px 8px 18px rgba(255,255,255,.24),inset -12px -12px 24px rgba(3,7,25,.72),0 12px 30px rgba(0,0,0,.32);transition:transform 1.25s cubic-bezier(.2,.75,.2,1),filter 1s ease; }
+.daily-pearl-shell i { position:absolute;inset:10%;border:1px solid rgba(255,225,255,.18);border-radius:inherit; }
+.daily-pearl-shell-top { top:17%;transform-origin:50% 100%;z-index:3; }
+.daily-pearl-shell-bottom { bottom:17%;transform-origin:50% 0%;z-index:1;filter:brightness(.82); }
+.daily-pearl-orb { position:absolute;z-index:2;width:30%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 29% 23%,#fff 0 3%,#fff1fb 9%,#e9c9f4 25%,#b58bdb 52%,#604a8d 80%,#30284e 100%);box-shadow:inset -10px -9px 16px rgba(42,23,69,.55),0 0 18px rgba(229,190,255,.7),0 0 52px rgba(192,151,255,.5);transform:translateY(10px) scale(.68);opacity:.4;transition:transform 1s .18s cubic-bezier(.2,.75,.2,1),opacity .8s .18s; }
+.daily-pearl-sparkle { position:absolute;z-index:4;color:#f6d9ff;text-shadow:0 0 14px #d6aaff;opacity:.55;transition:opacity .6s; }
+.sparkle-a { top:16%;right:15%;font-size:20px; }.sparkle-b { bottom:15%;left:12%;font-size:15px; }
+.daily-pearl.is-open .daily-pearl-shell-top { transform:translateY(-43%) rotate(-17deg);filter:brightness(1.18); }
+.daily-pearl.is-open .daily-pearl-shell-bottom { transform:translateY(43%) rotate(17deg);filter:brightness(1.05); }
+.daily-pearl.is-open .daily-pearl-orb { transform:translateY(-2px) scale(1);opacity:1; }
+.daily-pearl.is-open .daily-pearl-glow { transform:scale(1.35);opacity:1; }
+.daily-pearl.is-open .daily-pearl-sparkle { opacity:1; }
+.daily-pearl-reveal { opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .65s .35s,transform .65s .35s; }
+.daily-pearl.is-open .daily-pearl-reveal { opacity:1;transform:translateY(0);pointer-events:auto; }
+.daily-pearl-label { color:#cbb6ed;font-size:.62rem;letter-spacing:.15em; }
+.daily-pearl-reveal h3 { margin:10px 0 7px;font:400 1.55rem/1.2 Georgia,serif;color:#fff; }
+.daily-pearl-reveal p { margin:0 0 18px;color:#bdb5d2;font-size:.88rem; }
+.daily-pearl-link { display:inline-flex;align-items:center;gap:12px;padding:11px 16px;border:1px solid rgba(226,204,255,.35);border-radius:999px;color:#fff;background:rgba(151,111,201,.2);cursor:pointer; }
+.daily-pearl-link:hover { background:rgba(151,111,201,.34); }
+.daily-pearl-footnote { grid-column:1/-1;margin:0;text-align:center;color:rgba(218,208,238,.64);font:italic .9rem/1.6 Georgia,serif; }
+.daily-pearl-empty,.daily-pearl-loading { margin:38px 0;padding:30px;text-align:center;border:1px solid rgba(205,184,239,.18);border-radius:22px;color:#ded3f0;background:linear-gradient(145deg,#10152e,#080d20); }
+.daily-pearl-empty p { margin:10px 0 5px;color:#fff;font:1.25rem Georgia,serif; }.daily-pearl-empty span { color:#aaa0c2;font-size:.86rem; }
+.daily-pearl-loading span { display:inline-block;width:20px;height:20px;border:2px solid rgba(220,200,255,.25);border-top-color:#d8baff;border-radius:50%;animation:pearl-spin .8s linear infinite; }
+@keyframes pearl-spin { to { transform:rotate(360deg); } }
+@media(max-width:760px) { .daily-pearl { grid-template-columns:1fr;gap:12px;text-align:center;padding:25px 19px 22px;margin:28px 0 34px; }.daily-pearl-copy h2 { font-size:2.25rem; }.daily-pearl-shell-button { width:min(66vw,235px); }.daily-pearl-reveal { max-width:360px;margin:0 auto; }.daily-pearl-footnote { margin-top:12px;font-size:.82rem; } }
+@media(prefers-reduced-motion:reduce) { .daily-pearl *, .daily-pearl-loading span { animation:none!important;transition:none!important; } }
