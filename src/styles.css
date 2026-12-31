@@ -3259,3 +3259,142 @@ input:focus,textarea:focus,select:focus {
   .letter-reading-paper {padding:18px 17px 22px;}
   .letter-reading-paper .letter-paper {padding:26px 2px;}
 }
+
+
+/* Scrapbook — experiência de álbum artesanal */
+.memory-album-page {
+  max-width:820px;
+  padding-top:clamp(20px,4vw,42px);
+  padding-bottom:clamp(42px,7vw,72px);
+}
+.memory-album-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:22px 0 14px;
+}
+.memory-album-top .eyebrow {
+  color:#789184;
+  font-size:10px;
+  letter-spacing:.17em;
+}
+.memory-album-caption {
+  color:#a18b83;
+  font-family:Georgia,serif;
+  font-size:13px;
+  font-style:italic;
+}
+.memory-album-frame {
+  position:relative;
+  display:grid;
+  place-items:center;
+  min-height:190px;
+  padding:clamp(10px,2.5vw,20px);
+  overflow:hidden;
+  border:1px solid rgba(160,143,115,.23);
+  border-radius:5px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.9),transparent 58%),
+    linear-gradient(145deg,#f8f4eb,#eee8dc);
+  box-shadow:0 17px 38px rgba(59,75,62,.1),inset 0 0 0 5px rgba(255,255,255,.45);
+}
+.memory-album-frame:before {
+  content:"";
+  position:absolute;
+  inset:7px;
+  border:1px solid rgba(174,151,126,.16);
+  pointer-events:none;
+  z-index:2;
+}
+.memory-album-frame .memory-detail-image {
+  display:block;
+  width:auto;
+  max-width:100%;
+  height:auto;
+  max-height:72vh;
+  object-fit:contain;
+  border-radius:2px;
+  box-shadow:0 5px 16px rgba(37,49,42,.12);
+}
+.memory-album-heading {
+  margin:26px auto 18px;
+  text-align:center;
+}
+.memory-album-heading .eyebrow {
+  color:#a18b83;
+  font-size:10px;
+  letter-spacing:.17em;
+}
+.memory-album-heading h2 {
+  margin:8px 0 0;
+  color:#42685d;
+  font:500 clamp(27px,5vw,39px)/1.16 Georgia,serif;
+}
+.memory-album-note {
+  max-width:680px;
+  margin:20px auto;
+  padding:clamp(18px,3vw,28px);
+  border:1px solid rgba(151,132,107,.17);
+  border-radius:4px 4px 15px 4px;
+  background:
+    repeating-linear-gradient(transparent 0 31px,rgba(139,163,145,.10) 32px),
+    linear-gradient(145deg,#fffdf8,#f7f2e8);
+  box-shadow:0 8px 22px rgba(59,75,62,.045);
+}
+.memory-album-note .letter-body {
+  color:#59675d;
+  font:400 16px/2 Georgia,serif;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.memory-details {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:9px 20px;
+  margin:20px 0;
+}
+.memory-details p {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:0;
+  padding:8px 13px;
+  border:1px solid rgba(93,126,108,.14);
+  border-radius:999px;
+  background:rgba(232,240,233,.58);
+  color:#60796b;
+  font-size:13px;
+}
+.memory-album-navigation {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:27px 0 18px;
+  padding:13px 0;
+  border-top:1px solid rgba(93,126,108,.16);
+  border-bottom:1px solid rgba(93,126,108,.16);
+}
+.memory-album-navigation>span {
+  color:#87948a;
+  font-size:12px;
+  white-space:nowrap;
+}
+.memory-album-navigation button {
+  min-height:42px;
+  border-radius:999px;
+}
+.memory-album-page>.secondary.full {
+  margin-top:10px;
+}
+@media(max-width:560px) {
+  .memory-album-page {padding-left:17px;padding-right:17px;}
+  .memory-album-top {align-items:flex-start;flex-direction:column;gap:5px;}
+  .memory-album-frame {padding:10px;min-height:150px;}
+  .memory-album-frame .memory-detail-image {max-height:65vh;}
+  .memory-album-navigation {gap:6px;}
+  .memory-album-navigation button {padding:9px 11px;font-size:12px;}
+  .memory-album-navigation>span {font-size:11px;}
+}
