@@ -1014,7 +1014,7 @@ export default function App() {
     <Header email={session.user.email} onLogout={()=>supabase.auth.signOut()} onHome={()=>setView('home')}/>
     <section className="hero">
       <div className="hero-image">
-        {heroPhoto && <><img key={`bg-${heroPhoto.id}`} className="hero-slideshow-backdrop" loading="eager" decoding="async" src={heroPhoto.image_url} alt="" aria-hidden="true"/><img key={heroPhoto.id} className="hero-slideshow-image" loading="eager" decoding="async" src={heroPhoto.image_url} alt={heroPhoto.title || 'Fotografia guardada no scrapbook'} /></>}
+        {heroPhoto && <img key={heroPhoto.id} className="hero-slideshow-image" loading="eager" decoding="async" src={heroPhoto.image_url} alt={heroPhoto.title || 'Fotografia guardada no scrapbook'} />}
         <style>{`@keyframes heroPhotoFade { from { opacity: .35; } to { opacity: 1; } } .hero-slideshow-image { animation: heroPhotoFade 900ms ease; }`}</style>
       </div>
       <p className="eyebrow">UM ARQUIVO DE LEMBRANÇAS</p>
