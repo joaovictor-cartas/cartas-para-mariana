@@ -1249,21 +1249,22 @@ function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
         {mysteryStage===3&&<div className="universe-cancer-reveal">
           <svg viewBox="0 0 320 230" role="img" aria-label="Mapa estilizado da constelação de Câncer: asterismo em Y invertido, quadrilátero de estrelas em torno do aglomerado M44 e silhueta artística discreta de caranguejo">
             <g className="cancer-crab-silhouette" aria-hidden="true">
-              <!-- Big claws -->
-              <path d="M126 104 C108 92 91 82 79 67 C69 54 55 49 42 55 C31 60 29 72 36 82 C42 91 54 94 65 89 C76 84 82 75 82 65 C96 82 108 100 121 119 Z"/>
-              <path d="M194 104 C212 92 229 82 241 67 C251 54 265 49 278 55 C289 60 291 72 284 82 C278 91 266 94 255 89 C244 84 238 75 238 65 C224 82 212 100 199 119 Z"/>
-              <!-- Main shell -->
-              <path d="M160 84 C139 84 121 96 115 113 C108 132 119 151 138 159 C151 165 169 165 182 159 C201 151 212 132 205 113 C199 96 181 84 160 84 Z"/>
-              <!-- Walking legs -->
-              <path d="M119 119 C99 112 87 111 72 117 L48 132 L54 141 L78 129 C91 125 103 130 116 139 Z"/>
-              <path d="M119 139 C99 139 86 145 73 158 L59 176 L68 182 L84 164 C96 155 108 155 124 158 Z"/>
-              <path d="M201 119 C221 112 233 111 248 117 L272 132 L266 141 L242 129 C229 125 217 130 204 139 Z"/>
-              <path d="M201 139 C221 139 234 145 247 158 L261 176 L252 182 L236 164 C224 155 212 155 196 158 Z"/>
-              <!-- Rear legs -->
-              <path d="M143 155 L128 184 L137 189 L153 161 Z"/>
-              <path d="M177 155 L192 184 L183 189 L167 161 Z"/>
-              <circle cx="151" cy="103" r="2.2"/>
-              <circle cx="169" cy="103" r="2.2"/>
+              <!-- Raised claws, inspired by the user's crab silhouette reference -->
+              <path d="M126 112 C105 102 82 91 62 76 C43 62 33 43 43 28 C54 12 79 13 96 24 C108 32 113 45 109 57 C105 69 94 77 81 75 C91 91 111 99 132 105 Z"/>
+              <path d="M194 112 C215 102 238 91 258 76 C277 62 287 43 277 28 C266 12 241 13 224 24 C212 32 207 45 211 57 C215 69 226 77 239 75 C229 91 209 99 188 105 Z"/>
+              <!-- Broad rounded shell -->
+              <path d="M160 82 C125 82 101 101 101 128 C101 157 126 178 160 181 C194 178 219 157 219 128 C219 101 195 82 160 82 Z"/>
+              <!-- Eyes -->
+              <circle cx="139" cy="87" r="5.2"/>
+              <circle cx="181" cy="87" r="5.2"/>
+              <!-- Four walking legs -->
+              <path d="M112 117 C88 108 67 111 48 124 L29 143 C48 140 66 132 83 132 C94 132 103 137 112 145 Z"/>
+              <path d="M108 139 C85 136 66 145 51 163 L39 184 C58 177 74 164 91 160 C99 158 106 160 115 165 Z"/>
+              <path d="M208 117 C232 108 253 111 272 124 L291 143 C272 140 254 132 237 132 C226 132 217 137 208 145 Z"/>
+              <path d="M212 139 C235 136 254 145 269 163 L281 184 C262 177 246 164 229 160 C221 158 214 160 205 165 Z"/>
+              <!-- Lower swimmer legs -->
+              <path d="M137 169 C129 184 124 199 130 213 C141 201 148 188 151 176 Z"/>
+              <path d="M183 169 C191 184 196 199 190 213 C179 201 172 188 169 176 Z"/>
             </g>
             <g className="cancer-constellation-lines">
               <path d="M160 22 L160 75 L160 125 M160 75 L111 94 L160 125 L211 94 L160 75 M160 125 L104 181 M160 125 L246 181"/>
