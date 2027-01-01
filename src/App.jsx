@@ -34,6 +34,9 @@ export default function App() {
   const [email, setEmail] = useState('ss.joaovic@gmail.com');
   const [password, setPassword] = useState('');
   const [authMessage, setAuthMessage] = useState('');
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const [letters, setLetters] = useState([]);
   const [memories, setMemories] = useState([]);
@@ -84,7 +87,13 @@ export default function App() {
       setAuthReady(true);
     });
 
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    const { data: listener } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true);
+        setAuthMessage('');
+      }
+    });
     return () => listener.subscription.unsubscribe();
   }, []);
 
@@ -502,8 +511,37 @@ export default function App() {
       return;
     }
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email);
-    setAuthMessage(error ? error.message : 'Se o endereço estiver cadastrado, você receberá um link para redefinir a senha.');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin
+    });
+    setAuthMessage(error ? error.message : 'Se o endereço estiver cadastrado, você receberá um link para redefinir a senha. Abra o link neste mesmo navegador.');
+  }
+
+  async function saveNewPassword(e) {
+    e.preventDefault();
+    setAuthMessage('');
+    if (newPassword.length < 8) {
+      setAuthMessage('Escolha uma senha com pelo menos 8 caracteres.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setAuthMessage('As senhas não coincidem. Confira os dois campos.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw error;
+      setPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setRecoveryMode(false);
+      setAuthMessage('Senha alterada com sucesso. Sua conta está protegida com a nova senha.');
+    } catch (err) {
+      setAuthMessage(err.message || 'Não foi possível atualizar a senha.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function importInitialLetters() {
@@ -790,6 +828,26 @@ export default function App() {
 
   if (!supabase) return <SetupScreen />;
   if (!authReady) return <div className="loading">Abrindo seu diário...</div>;
+
+  if (recoveryMode) {
+    return <main className="auth-shell">
+      <div className="auth-card">
+        <div className="brand-mark"><Shell size={25}/></div>
+        <p className="eyebrow">ACESSO SEGURO</p>
+        <h1>Nova senha</h1>
+        <p className="muted center">Escolha uma nova senha para proteger seu diário.</p>
+        <div className="auth-divider"></div>
+        <form onSubmit={saveNewPassword}>
+          <label>Nova senha</label>
+          <input type="password" value={newPassword} onChange={e=>setNewPassword(e.target.value)} minLength="8" autoComplete="new-password" required placeholder="Mínimo de 8 caracteres"/>
+          <label>Confirmar nova senha</label>
+          <input type="password" value={confirmPassword} onChange={e=>setConfirmPassword(e.target.value)} minLength="8" autoComplete="new-password" required placeholder="Digite novamente"/>
+          <button className="primary full" disabled={busy}>{busy ? 'Salvando...' : 'Salvar nova senha'}</button>
+        </form>
+        {authMessage && <p className="notice">{authMessage}</p>}
+      </div>
+    </main>;
+  }
 
   if (!session) {
     return <main className="auth-shell">
