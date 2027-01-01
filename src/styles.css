@@ -4430,3 +4430,13 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   font-size:.78rem;
   line-height:1.65;
 }
+
+
+.universe-cancer-signoff {
+  display:block;
+  margin:20px auto 4px;
+  color:#e9d9ff;
+  font:italic 1.08rem/1.4 Georgia,serif;
+  letter-spacing:.035em;
+  text-shadow:0 0 14px rgba(194,164,245,.24);
+}
