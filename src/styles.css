@@ -4440,3 +4440,55 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   letter-spacing:.035em;
   text-shadow:0 0 14px rgba(194,164,245,.24);
 }
+
+
+/* Mobile performance and reliable vertical scrolling for the mystery reveal */
+.universe-mystery-backdrop {
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+}
+.universe-mystery-dialog {
+  flex:0 0 auto;
+  margin: auto 0;
+  width:min(100%,440px);
+  max-height:none;
+  overflow:visible;
+  touch-action:pan-y;
+}
+@media (max-width:600px) {
+  .universe-mystery-backdrop {
+    backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px);
+  }
+  .universe-mystery-dialog {
+    padding:38px 20px 26px;
+    box-shadow:0 14px 42px rgba(0,0,0,.38), 0 0 24px rgba(141,111,204,.09);
+  }
+  .universe-cancer-reveal svg {
+    filter:none;
+  }
+  .cancer-constellation-stars circle,
+  .cancer-beehive-cluster circle,
+  .cancer-crab-silhouette path,
+  .cancer-crab-silhouette circle,
+  .cancer-constellation-lines path {
+    filter:none;
+  }
+  .cancer-constellation-stars circle,
+  .cancer-beehive-cluster circle {
+    animation:none;
+  }
+  .universe-mystery-dialog,
+  .universe-mystery-backdrop {
+    animation-duration:.22s;
+  }
+}
