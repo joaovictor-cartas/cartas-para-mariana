@@ -4309,15 +4309,29 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   filter:drop-shadow(0 0 5px #e5d5ff);
   animation:cancer-star-glow 2s ease-in-out infinite alternate;
 }
-.cancer-crab-outline {
-  fill:rgba(183,157,229,.035);
-  stroke:rgba(211,190,255,.62);
-  stroke-width:1.15;
+.cancer-crab-outline path {
+  fill:rgba(183,157,229,.018);
+  stroke:rgba(211,190,255,.34);
+  stroke-width:1;
   stroke-linecap:round;
   stroke-linejoin:round;
   stroke-dasharray:520;
   stroke-dashoffset:520;
   animation:cancer-lines-draw 3.2s .8s ease forwards;
+}
+.cancer-beehive-cluster circle {
+  fill:#f6eaff;
+  filter:drop-shadow(0 0 4px #d8bfff);
+  animation:cancer-star-glow 1.8s ease-in-out infinite alternate;
+}
+.cancer-star-label {
+  fill:rgba(226,215,249,.78);
+  font:italic 9px Georgia,serif;
+}
+.cancer-m44-label {
+  fill:rgba(223,205,255,.82);
+  font:7px Georgia,serif;
+  letter-spacing:.04em;
 }
 .universe-cancer-reveal strong {
   color:#e8dcff;
@@ -4348,6 +4362,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   .universe-mystery-traces path,
   .cancer-constellation-lines path,
   .cancer-constellation-stars circle,
-  .cancer-crab-outline,
+  .cancer-crab-outline path,\n  .cancer-beehive-cluster circle,
   .universe-cancer-reveal { animation:none !important; stroke-dashoffset:0; }
 }
