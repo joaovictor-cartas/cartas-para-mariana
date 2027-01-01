@@ -4027,3 +4027,468 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     background-attachment:scroll;
   }
 }
+
+
+/* Estrela misteriosa: descoberta gradual no Universo Particular */
+.universe-mystery-sky {
+  position: relative;
+  z-index: 2;
+  min-height: 138px;
+  margin: 8px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  isolation: isolate;
+}
+.universe-mystery-sky:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(440px, 78%);
+  height: 1px;
+  top: 48%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-8deg);
+  background: linear-gradient(90deg, transparent, rgba(181,163,255,.24), rgba(225,219,255,.55), transparent);
+  filter: drop-shadow(0 0 8px rgba(190,166,255,.4));
+}
+.universe-mystery-caption,
+.universe-mystery-whisper {
+  color: rgba(205,196,230,.66);
+  font-size: .58rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.universe-mystery-whisper {
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: none;
+  color: rgba(205,196,230,.5);
+}
+.universe-mystery-star {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff9e8;
+  background: transparent;
+  cursor: pointer;
+  isolation: isolate;
+  filter: drop-shadow(0 0 12px rgba(207,194,255,.9));
+  animation: mystery-star-float 4.5s ease-in-out infinite;
+}
+.universe-mystery-star:focus-visible {
+  outline: 2px solid #f2e8ff;
+  outline-offset: 7px;
+}
+.universe-mystery-star-halo {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(221,207,255,.58);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(195,169,255,.46), inset 0 0 14px rgba(195,169,255,.18);
+  animation: mystery-star-pulse 3.2s ease-in-out infinite;
+}
+.universe-mystery-star-core {
+  position: relative;
+  z-index: 1;
+  font-size: 1.55rem;
+  text-shadow: 0 0 8px #fff, 0 0 22px #d9c7ff, 0 0 38px #a88ae8;
+  transition: transform .25s ease, filter .25s ease;
+}
+.universe-mystery-star:hover .universe-mystery-star-core {
+  transform: scale(1.2) rotate(18deg);
+  filter: brightness(1.25);
+}
+.universe-mystery-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(3,5,17,.78);
+  backdrop-filter: blur(13px);
+  animation: mystery-backdrop-in .35s ease both;
+}
+.universe-mystery-dialog {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 42px 30px 30px;
+  overflow: hidden;
+  border: 1px solid rgba(202,183,245,.28);
+  border-radius: 25px;
+  text-align: center;
+  color: #f4efff;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(119,91,173,.28), transparent 55%),
+    linear-gradient(155deg, #111329, #090d20 75%);
+  box-shadow: 0 25px 90px rgba(0,0,0,.48), 0 0 45px rgba(141,111,204,.12);
+  animation: mystery-dialog-in .55s cubic-bezier(.2,.75,.25,1) both;
+}
+.universe-mystery-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid rgba(220,207,248,.16);
+  border-radius: 50%;
+  color: #d9d0ed;
+  background: rgba(255,255,255,.04);
+  cursor: pointer;
+}
+.universe-mystery-emblem {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 22px;
+  border: 1px solid rgba(216,199,255,.42);
+  border-radius: 50%;
+  color: #fff9e8;
+  background: radial-gradient(circle, rgba(199,174,255,.2), rgba(199,174,255,.025) 70%);
+  box-shadow: 0 0 28px rgba(174,146,236,.2), inset 0 0 22px rgba(196,174,255,.12);
+  font-size: 1.7rem;
+  text-shadow: 0 0 18px #e6d8ff;
+}
+.universe-mystery-eyebrow {
+  margin: 0 0 12px;
+  color: #b9a6e3;
+  font-size: .62rem;
+  letter-spacing: .2em;
+}
+.universe-mystery-dialog h2 {
+  margin: 0 auto 14px;
+  max-width: 340px;
+  color: #f4efff;
+  font: 400 clamp(1.8rem,6vw,2.35rem)/1.12 Georgia,serif;
+}
+.universe-mystery-copy {
+  max-width: 340px;
+  min-height: 76px;
+  margin: 0 auto;
+  color: rgba(229,223,243,.8);
+  font-size: .96rem;
+  line-height: 1.75;
+}
+.universe-mystery-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 25px 0 22px;
+}
+.universe-mystery-progress span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(205,190,235,.2);
+  box-shadow: 0 0 0 1px rgba(205,190,235,.1);
+  transition: background .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+.universe-mystery-progress span.is-lit {
+  transform: scale(1.25);
+  background: #e7d9ff;
+  box-shadow: 0 0 12px rgba(213,190,255,.85);
+}
+.universe-mystery-next {
+  min-width: 190px;
+  border: 1px solid rgba(220,201,255,.4);
+  border-radius: 999px;
+  padding: 12px 22px;
+  color: #fff;
+  background: linear-gradient(135deg, #8063b8, #42336e);
+  box-shadow: 0 8px 24px rgba(92,62,154,.22);
+  font-weight: 650;
+  cursor: pointer;
+}
+.universe-mystery-next:focus-visible {
+  outline: 2px solid #e3d4ff;
+  outline-offset: 4px;
+}
+@keyframes mystery-star-float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes mystery-star-pulse {
+  0%,100% { opacity: .55; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes mystery-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mystery-dialog-in {
+  from { opacity: 0; transform: translateY(15px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width:760px) {
+  .universe-mystery-sky { min-height: 128px; }
+  .universe-mystery-dialog { padding: 40px 22px 25px; }
+  .universe-mystery-copy { font-size: .91rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .universe-mystery-star,
+  .universe-mystery-star-halo,
+  .universe-mystery-backdrop,
+  .universe-mystery-dialog {
+    animation: none !important;
+  }
+}
+
+
+/* Evolução temporal e revelação híbrida da constelação de Câncer */
+.universe-mystery-traces {
+  position:absolute;
+  width:min(320px,88%);
+  height:112px;
+  top:calc(50% - 34px);
+  left:50%;
+  transform:translate(-50%,-50%);
+  overflow:visible;
+  pointer-events:none;
+  opacity:.86;
+  filter:drop-shadow(0 0 7px rgba(205,190,255,.8));
+}
+.universe-mystery-traces path {
+  fill:none;
+  stroke:rgba(211,195,255,.48);
+  stroke-width:.8;
+  stroke-dasharray:3 5;
+  animation:mystery-trace-draw 2.4s ease both;
+}
+.universe-mystery-traces circle {
+  fill:#f8efff;
+  filter:drop-shadow(0 0 5px #d9c6ff);
+}
+.universe-mystery-constellation-tag {
+  color:#e7d9ff;
+  font:500 .58rem/1.2 Georgia,serif;
+  letter-spacing:.2em;
+  text-shadow:0 0 12px rgba(205,180,255,.9);
+}
+.universe-mystery-sky.mystery-stage-3 .universe-mystery-star {
+  transform:translateY(-4px) scale(.82);
+}
+.universe-cancer-reveal {
+  width:min(100%,330px);
+  margin:24px auto 2px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  animation:cancer-reveal-in .9s ease both;
+}
+.universe-cancer-reveal svg {
+  display:block;
+  width:100%;
+  max-height:220px;
+  overflow:visible;
+  filter:drop-shadow(0 0 10px rgba(187,164,255,.42));
+}
+.cancer-constellation-lines path {
+  fill:none;
+  stroke:rgba(216,200,255,.76);
+  stroke-width:1.15;
+  stroke-linecap:round;
+  stroke-dasharray:180;
+  stroke-dashoffset:180;
+  animation:cancer-lines-draw 2.8s .25s ease forwards;
+}
+.cancer-constellation-stars circle {
+  fill:#fff9ed;
+  filter:drop-shadow(0 0 5px #e5d5ff);
+  animation:cancer-star-glow 2s ease-in-out infinite alternate;
+}
+.cancer-crab-outline path {
+  fill:rgba(183,157,229,.018);
+  stroke:rgba(211,190,255,.34);
+  stroke-width:1;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:520;
+  stroke-dashoffset:520;
+  animation:cancer-lines-draw 3.2s .8s ease forwards;
+}
+.cancer-beehive-cluster circle {
+  fill:#f6eaff;
+  filter:drop-shadow(0 0 4px #d8bfff);
+  animation:cancer-star-glow 1.8s ease-in-out infinite alternate;
+}
+.cancer-star-label {
+  fill:rgba(226,215,249,.78);
+  font:italic 9px Georgia,serif;
+}
+.cancer-m44-label {
+  fill:rgba(223,205,255,.82);
+  font:7px Georgia,serif;
+  letter-spacing:.04em;
+}
+.universe-cancer-reveal strong {
+  color:#e8dcff;
+  font:500 .76rem/1.3 Georgia,serif;
+  letter-spacing:.2em;
+}
+.universe-cancer-reveal span {
+  color:rgba(226,218,241,.66);
+  font-size:.72rem;
+  letter-spacing:.04em;
+}
+@keyframes mystery-trace-draw {
+  from { opacity:0; stroke-dashoffset:35; }
+  to { opacity:1; stroke-dashoffset:0; }
+}
+@keyframes cancer-lines-draw {
+  to { stroke-dashoffset:0; }
+}
+@keyframes cancer-star-glow {
+  from { opacity:.68; }
+  to { opacity:1; }
+}
+@keyframes cancer-reveal-in {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .universe-mystery-traces path,
+  .cancer-constellation-lines path,
+  .cancer-constellation-stars circle,
+  .cancer-crab-silhouette path,\n  .cancer-crab-silhouette circle,\n  .cancer-beehive-cluster circle,
+  .universe-cancer-reveal { animation:none !important; stroke-dashoffset:0; }
+}
+
+
+/* Final polish: the astronomical star pattern leads, the crab stays a faint artistic hint. */
+.cancer-crab-silhouette path {
+  fill:rgba(157,128,207,.13);
+  stroke:rgba(211,190,255,.34);
+  stroke-width:1;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  filter:drop-shadow(0 0 7px rgba(167,137,222,.13));
+}
+.cancer-crab-silhouette circle {
+  fill:rgba(236,224,255,.68);
+  filter:drop-shadow(0 0 4px rgba(220,198,255,.65));
+}
+.cancer-constellation-lines path {
+  stroke:rgba(231,218,255,.9);
+  stroke-width:1.35;
+  filter:drop-shadow(0 0 2px rgba(218,196,255,.6));
+}
+.cancer-constellation-stars circle {
+  filter:drop-shadow(0 0 6px #e5d5ff);
+}
+.cancer-beehive-cluster circle {
+  fill:#fff8e9;
+  filter:drop-shadow(0 0 4px #ddc7ff);
+}
+.universe-mystery-next-date {
+  margin:16px 0 2px;
+  color:rgba(207,190,239,.82);
+  font-size:.62rem;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-align:center;
+}
+
+
+.universe-cancer-message {
+  width:100%;
+  margin:17px auto 0;
+  padding:18px 16px 4px;
+  border-top:1px solid rgba(208,190,239,.18);
+  text-align:center;
+}
+.universe-cancer-message-kicker {
+  display:block;
+  margin-bottom:10px;
+  color:rgba(193,171,230,.82);
+  font-size:.57rem;
+  font-weight:600;
+  letter-spacing:.19em;
+}
+.universe-cancer-message h3 {
+  margin:0 auto 12px;
+  color:#f0e7ff;
+  font:italic 1.35rem/1.25 Georgia,serif;
+  font-weight:400;
+}
+.universe-cancer-message p {
+  max-width:330px;
+  margin:0 auto 10px;
+  color:rgba(225,217,239,.76);
+  font-size:.78rem;
+  line-height:1.65;
+}
+
+
+.universe-cancer-signoff {
+  display:block;
+  margin:20px auto 4px;
+  color:#e9d9ff;
+  font:italic 1.08rem/1.4 Georgia,serif;
+  letter-spacing:.035em;
+  text-shadow:0 0 14px rgba(194,164,245,.24);
+}
+
+
+/* Mobile performance and reliable vertical scrolling for the mystery reveal */
+.universe-mystery-backdrop {
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  padding: max(16px, env(safe-area-inset-top)) 14px max(22px, env(safe-area-inset-bottom));
+  backdrop-filter:blur(5px);
+  -webkit-backdrop-filter:blur(5px);
+}
+.universe-mystery-dialog {
+  flex:0 0 auto;
+  margin: auto 0;
+  width:min(100%,440px);
+  max-height:none;
+  overflow:visible;
+  touch-action:pan-y;
+}
+@media (max-width:600px) {
+  .universe-mystery-backdrop {
+    backdrop-filter:blur(3px);
+    -webkit-backdrop-filter:blur(3px);
+  }
+  .universe-mystery-dialog {
+    padding:38px 20px 26px;
+    box-shadow:0 14px 42px rgba(0,0,0,.38), 0 0 24px rgba(141,111,204,.09);
+  }
+  .universe-cancer-reveal svg {
+    filter:none;
+  }
+  .cancer-constellation-stars circle,
+  .cancer-beehive-cluster circle,
+  .cancer-crab-silhouette path,
+  .cancer-crab-silhouette circle,
+  .cancer-constellation-lines path {
+    filter:none;
+  }
+  .cancer-constellation-stars circle,
+  .cancer-beehive-cluster circle {
+    animation:none;
+  }
+  .universe-mystery-dialog,
+  .universe-mystery-backdrop {
+    animation-duration:.22s;
+  }
+}

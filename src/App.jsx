@@ -1197,14 +1197,119 @@ function DailyPearl({items,onOpen}) {
 
 function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
   const [activePlanet,setActivePlanet]=useState(null);
+  const [starOpen,setStarOpen]=useState(false);
   const tones=['violet','blue','rose','gold','teal'];
+  const today=new Date();
+  const localToday=new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime();
+  const traceDate=new Date(2027,0,8).getTime();
+  const revealDate=new Date(2027,0,15).getTime();
+  const scheduledStage=localToday>=revealDate?3:localToday>=traceDate?2:1;
+  // Preview is opt-in through the URL and never changes the real release dates.
+  const previewParam=new URLSearchParams(window.location.search).get('mysteryPreview');
+  const previewStage=['1','2','3'].includes(previewParam)?Number(previewParam):null;
+  const mysteryStage=previewStage||scheduledStage;
+  const mysteryCopy=mysteryStage===1
+    ? {eyebrow:'SINAL DESCONHECIDO · 01',title:'Você percebeu?',body:'Há uma luz nova neste céu. Ela não estava aqui antes — e, por enquanto, ninguém sabe de onde veio.'}
+    : mysteryStage===2
+      ? {eyebrow:'O SINAL CONTINUA · 02',title:'A luz deixou um rastro.',body:'Pequenos pontos começaram a surgir ao redor dela. Ainda não formam um desenho completo, mas parecem pertencer à mesma história.'}
+      : {eyebrow:'CONSTELAÇÃO DESCOBERTA · 03',title:'Algumas estrelas têm histórias próprias.',body:'O desenho escondido entre os pontos revela uma constelação antiga. Olhe com atenção: talvez você reconheça sua forma.'};
+  const nextClueDate=mysteryStage===1?'08 JAN 2027':mysteryStage===2?'15 JAN 2027':null;
+
   return <section className="universe-page">
     <div className="universe-nebula universe-nebula-one"/><div className="universe-nebula universe-nebula-two"/>
     <div className="universe-topline"><span><Orbit size={15}/> ARQUIVO CELESTIAL</span><span>{planets.length} {planets.length===1?'PLANETA':'PLANETAS'}</span></div>
     <header className="universe-heading"><p className="universe-eyebrow"><Sparkles size={14}/> UM LUGAR QUE SÓ EXISTE AQUI</p><h1>Nosso Universo <em>Particular</em></h1><p>Existem mundos que só fazem sentido para quem já esteve neles.</p><div className="universe-heading-line"><span/></div></header>
     <div className="universe-actions"><div className="universe-note"><Star size={15}/> Cada planeta guarda um significado próprio.</div><button className="universe-create" onClick={onCreate}><Plus size={17}/> Criar planeta</button></div>
+
+    <div className={`universe-mystery-sky mystery-stage-${mysteryStage}`}>
+      <span className="universe-mystery-caption">{mysteryStage===1?'UM PONTO DE LUZ PARECE DIFERENTE':mysteryStage===2?'NOVOS PONTOS SURGIRAM NO CÉU':'UMA CONSTELAÇÃO FOI REVELADA'}</span>
+      <button className="universe-mystery-star" type="button" onClick={()=>setStarOpen(true)} aria-label="Investigar a estrela desconhecida" title="Investigar sinal desconhecido">
+        <span className="universe-mystery-star-halo"/>
+        <span className="universe-mystery-star-core">✦</span>
+      </button>
+      {mysteryStage>=2&&<svg className="universe-mystery-traces" viewBox="0 0 320 112" aria-hidden="true">
+        <path d="M160 8 L119 35 L91 72 L133 94 L188 90 L224 56 L201 24 L160 8" />
+        <path d="M119 35 L188 90 M91 72 L224 56 M160 8 L133 94" />
+        {[[160,8],[119,35],[91,72],[133,94],[188,90],[224,56],[201,24]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i===0?3.2:2.1}/>)}
+      </svg>}
+      {mysteryStage===3&&<div className="universe-mystery-constellation-tag">CÂNCER · ♋</div>}
+      <span className="universe-mystery-whisper">{mysteryStage===1?'talvez você tenha encontrado algo novo':mysteryStage===2?'os pontos parecem procurar um ao outro':'agora é possível reconhecer o desenho'}</span>
+    </div>
+
     {planets.length===0 ? <div className="universe-empty"><div className="universe-empty-orb"><span>✦</span></div><h2>O espaço está esperando seus mundos.</h2><p>Crie o primeiro planeta. Escolha um nome, uma atmosfera e o significado que ele terá.</p><button className="universe-create" onClick={onCreate}><Plus size={17}/> Criar o primeiro planeta</button></div> : <div className="universe-map">{planets.map((planet,index)=><article key={planet.id} className={`universe-planet-card planet-tone-${tones.includes(planet.color)?planet.color:'violet'} planet-position-${index%8}`}><button className="universe-planet-open" onClick={()=>setActivePlanet(planet)} aria-label={`Explorar ${planet.name}`}><span className="universe-orb"><span className="universe-orb-symbol">{planet.symbol||'✦'}</span></span><strong>{planet.name}</strong><small>{planet.description||'Um mundo à espera de histórias.'}</small></button><div className="universe-planet-tools"><button onClick={()=>onEdit(planet)} aria-label={`Editar ${planet.name}`}><Pencil size={13}/></button><button onClick={()=>onDelete(planet)} aria-label={`Excluir ${planet.name}`}><X size={14}/></button></div></article>)}</div>}
-    {activePlanet&&<div className="universe-modal-backdrop" role="presentation" onClick={()=>setActivePlanet(null)}><section className={`universe-modal planet-tone-${activePlanet.color||'violet'}`} role="dialog" aria-modal="true" aria-label={activePlanet.name} onClick={e=>e.stopPropagation()}><button className="universe-modal-close" onClick={()=>setActivePlanet(null)} aria-label="Fechar"><X size={18}/></button><div className="universe-modal-orb"><span>{activePlanet.symbol||'✦'}</span></div><p className="universe-eyebrow">UM MUNDO PARTICULAR</p><h2>{activePlanet.name}</h2><p>{activePlanet.description||'Este planeta ainda está esperando suas primeiras lembranças.'}</p><button className="universe-create" onClick={()=>{onExplore(activePlanet);setActivePlanet(null)}}><Sparkles size={15}/> Explorar este planeta</button><button className="universe-modal-edit" onClick={()=>{onEdit(activePlanet);setActivePlanet(null)}}><Pencil size={14}/> Editar planeta</button></section></div>}
+
+    {starOpen&&<div className="universe-mystery-backdrop" role="presentation" onClick={()=>setStarOpen(false)}>
+      <section className="universe-mystery-dialog" role="dialog" aria-modal="true" aria-labelledby="universe-mystery-title" onClick={event=>event.stopPropagation()}>
+        <button className="universe-mystery-close" type="button" onClick={()=>setStarOpen(false)} aria-label="Fechar descoberta"><X size={18}/></button>
+        <div className="universe-mystery-emblem"><span>✦</span></div>
+        <p className="universe-mystery-eyebrow">{mysteryCopy.eyebrow}</p>
+        <h2 id="universe-mystery-title">{mysteryCopy.title}</h2>
+        <p className="universe-mystery-copy">{mysteryCopy.body}</p>
+        {nextClueDate&&<p className="universe-mystery-next-date">PRÓXIMA PISTA · {nextClueDate}</p>}
+        {mysteryStage===3&&<div className="universe-cancer-reveal">
+          <svg viewBox="0 0 320 230" role="img" aria-label="Mapa estilizado da constelação de Câncer: asterismo em Y invertido, quadrilátero de estrelas em torno do aglomerado M44 e silhueta artística discreta de caranguejo">
+            <g className="cancer-crab-silhouette" aria-hidden="true">
+              {/* Raised claws, inspired by the supplied crab silhouette */}
+              <path d="M126 112 C105 102 82 91 62 76 C43 62 33 43 43 28 C54 12 79 13 96 24 C108 32 113 45 109 57 C105 69 94 77 81 75 C91 91 111 99 132 105 Z"/>
+              <path d="M194 112 C215 102 238 91 258 76 C277 62 287 43 277 28 C266 12 241 13 224 24 C212 32 207 45 211 57 C215 69 226 77 239 75 C229 91 209 99 188 105 Z"/>
+              {/* Broad rounded shell */}
+              <path d="M160 82 C125 82 101 101 101 128 C101 157 126 178 160 181 C194 178 219 157 219 128 C219 101 195 82 160 82 Z"/>
+              {/* Eyes */}
+              <circle cx="139" cy="87" r="5.2"/>
+              <circle cx="181" cy="87" r="5.2"/>
+              {/* Four walking legs */}
+              <path d="M112 117 C88 108 67 111 48 124 L29 143 C48 140 66 132 83 132 C94 132 103 137 112 145 Z"/>
+              <path d="M108 139 C85 136 66 145 51 163 L39 184 C58 177 74 164 91 160 C99 158 106 160 115 165 Z"/>
+              <path d="M208 117 C232 108 253 111 272 124 L291 143 C272 140 254 132 237 132 C226 132 217 137 208 145 Z"/>
+              <path d="M212 139 C235 136 254 145 269 163 L281 184 C262 177 246 164 229 160 C221 158 214 160 205 165 Z"/>
+              {/* Lower swimmer legs */}
+              <path d="M137 169 C129 184 124 199 130 213 C141 201 148 188 151 176 Z"/>
+              <path d="M183 169 C191 184 196 199 190 213 C179 201 172 188 169 176 Z"/>
+            </g>
+            <g className="cancer-constellation-lines">
+              <path d="M160 22 L160 75 L160 125 M160 75 L111 94 L160 125 L211 94 L160 75 M160 125 L104 181 M160 125 L246 181"/>
+            </g>
+            <g className="cancer-constellation-stars">
+              <circle cx="160" cy="22" r="3.1"/>
+              <circle cx="160" cy="75" r="3.6"/>
+              <circle cx="111" cy="94" r="2.7"/>
+              <circle cx="211" cy="94" r="2.7"/>
+              <circle cx="160" cy="125" r="4"/>
+              <circle cx="104" cy="181" r="3.2"/>
+              <circle cx="246" cy="181" r="3.2"/>
+            </g>
+            <g className="cancer-beehive-cluster">
+              {[[145,103],[151,98],[157,102],[164,98],[171,104],[151,109],[158,112],[166,110],[174,114],[145,116],[157,120],[168,121],[179,107],[139,109],[161,106],[150,124],[176,123],[183,116],[136,117],[162,93]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%4===0?1.65:1.05}/>)}
+            </g>
+            <text className="cancer-star-label" x="169" y="19">ι</text>
+            <text className="cancer-star-label" x="169" y="72">γ</text>
+            <text className="cancer-star-label" x="96" y="89">η</text>
+            <text className="cancer-star-label" x="217" y="89">θ</text>
+            <text className="cancer-star-label" x="169" y="137">δ</text>
+            <text className="cancer-star-label" x="87" y="194">α</text>
+            <text className="cancer-star-label" x="253" y="194">β</text>
+            <text className="cancer-m44-label" x="180" y="111">M44</text>
+          </svg>
+          <strong>CANCRI · CÂNCER ♋</strong>
+          <span>O caranguejo escondido no mapa das estrelas.</span>
+          <div className="universe-cancer-message">
+            <span className="universe-cancer-message-kicker">UM SIGNIFICADO NESTE UNIVERSO</span>
+            <h3>Uma estrela entre tantas outras.</h3>
+            <p>Entre bilhões de estrelas espalhadas pelo universo, esta constelação encontrou seu lugar aqui.</p>
+            <p>Câncer. Um pequeno desenho no céu, mas com um significado particular neste universo.</p>
+            <p>Talvez algumas coisas não precisem ser explicadas por inteiro. Basta reconhecer que existem detalhes que tornam certos lugares únicos.</p>
+            <p>E agora você sabe: essa estrela nunca esteve tão sozinha quanto parecia.</p>
+            <span className="universe-cancer-signoff">te amo, xuruca</span>
+          </div>
+        </div>}
+        <div className="universe-mystery-progress" aria-label={`Etapa ${mysteryStage} de 3`}>
+          {[1,2,3].map(step=><span key={step} className={step<=mysteryStage?'is-lit':''}/>)}
+        </div>
+        <button className="universe-mystery-next" type="button" onClick={()=>setStarOpen(false)}>Voltar ao universo</button>
+      </section>
+    </div>}
+
+    {activePlanet&&<div className="universe-modal-backdrop" role="presentation" onClick={()=>setActivePlanet(null)}><section className={`universe-modal planet-tone-${activePlanet.color||'violet'}`} role="dialog" aria-modal="true" aria-label={activePlanet.name} onClick={event=>event.stopPropagation()}><button className="universe-modal-close" onClick={()=>setActivePlanet(null)} aria-label="Fechar"><X size={18}/></button><div className="universe-modal-orb"><span>{activePlanet.symbol||'✦'}</span></div><p className="universe-eyebrow">UM MUNDO PARTICULAR</p><h2>{activePlanet.name}</h2><p>{activePlanet.description||'Este planeta ainda está esperando suas primeiras lembranças.'}</p><button className="universe-create" onClick={()=>{onExplore(activePlanet);setActivePlanet(null)}}><Sparkles size={15}/> Explorar este planeta</button><button className="universe-modal-edit" onClick={()=>{onEdit(activePlanet);setActivePlanet(null)}}><Pencil size={14}/> Editar planeta</button></section></div>}
   </section>;
 }
 
