@@ -1299,6 +1299,7 @@ function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
             <p>Câncer. Um pequeno desenho no céu, mas com um significado particular neste universo.</p>
             <p>Talvez algumas coisas não precisem ser explicadas por inteiro. Basta reconhecer que existem detalhes que tornam certos lugares únicos.</p>
             <p>E agora você sabe: essa estrela nunca esteve tão sozinha quanto parecia.</p>
+            <span className="universe-cancer-signoff">te amo, xuruca</span>
           </div>
         </div>}
         <div className="universe-mystery-progress" aria-label={`Etapa ${mysteryStage} de 3`}>
