@@ -1245,18 +1245,38 @@ function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
         <h2 id="universe-mystery-title">{mysteryCopy.title}</h2>
         <p className="universe-mystery-copy">{mysteryCopy.body}</p>
         {mysteryStage===3&&<div className="universe-cancer-reveal">
-          <svg viewBox="0 0 320 230" role="img" aria-label="Representação artística híbrida da constelação de Câncer, com estrelas conectadas formando a silhueta de um caranguejo">
+          <svg viewBox="0 0 320 230" role="img" aria-label="Representação artística da constelação real de Câncer: quadrilátero central, prolongamento em Y invertido, aglomerado M44 e contorno sutil de caranguejo">
+            <g className="cancer-crab-outline">
+              <path d="M107 83 Q82 61 57 69 L37 55 L22 65 L40 82 Q61 87 78 101 Q66 120 77 139 L52 157 L61 169 L91 147 Q111 159 137 149 L151 166 L143 188"/>
+              <path d="M213 83 Q238 61 263 69 L283 55 L298 65 L280 82 Q259 87 242 101 Q254 120 243 139 L268 157 L259 169 L229 147 Q209 159 183 149 L169 166 L177 188"/>
+              <path d="M121 91 Q160 69 199 91 Q218 112 199 137 Q160 158 121 137 Q102 112 121 91Z"/>
+            </g>
             <g className="cancer-constellation-lines">
-              <path d="M160 108 L112 75 L73 47 L42 72 M112 75 L92 112 L55 143 M160 108 L208 75 L247 47 L278 72 M208 75 L228 112 L265 143 M160 108 L160 155 L130 190 M160 155 L190 190"/>
-              <path d="M112 75 L160 108 L208 75 M92 112 L160 155 L228 112"/>
+              <path d="M160 24 L160 78 L160 126 M160 78 L103 96 L160 126 L218 99 L160 78 M160 126 L104 177 M218 99 L247 179"/>
             </g>
             <g className="cancer-constellation-stars">
-              {[[160,108],[112,75],[73,47],[42,72],[92,112],[55,143],[208,75],[247,47],[278,72],[228,112],[265,143],[160,155],[130,190],[190,190]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i===0?4:2.8}/>)}
+              <circle cx="160" cy="24" r="3.2"/>
+              <circle cx="160" cy="78" r="3.8"/>
+              <circle cx="103" cy="96" r="3"/>
+              <circle cx="218" cy="99" r="3"/>
+              <circle cx="160" cy="126" r="4.2"/>
+              <circle cx="104" cy="177" r="3.4"/>
+              <circle cx="247" cy="179" r="3.4"/>
             </g>
-            <path className="cancer-crab-outline" d="M122 101 Q108 91 96 91 L76 80 L61 91 L78 104 L95 102 Q86 117 94 131 L75 145 L82 155 L105 139 Q118 150 139 148 L151 165 L143 184 M198 101 Q212 91 224 91 L244 80 L259 91 L242 104 L225 102 Q234 117 226 131 L245 145 L238 155 L215 139 Q202 150 181 148 L169 165 L177 184 M132 100 Q160 82 188 100 Q204 116 188 137 Q160 153 132 137 Q116 116 132 100Z"/>
+            <g className="cancer-beehive-cluster">
+              {[[151,105],[157,99],[164,103],[169,111],[158,113],[149,115],[174,101],[166,119],[144,108],[181,115],[154,122],[171,124]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%3===0?1.8:1.15}/>)}
+            </g>
+            <text className="cancer-star-label" x="171" y="20">ι</text>
+            <text className="cancer-star-label" x="171" y="74">γ</text>
+            <text className="cancer-star-label" x="91" y="91">η</text>
+            <text className="cancer-star-label" x="225" y="94">θ</text>
+            <text className="cancer-star-label" x="171" y="137">δ</text>
+            <text className="cancer-star-label" x="87" y="190">α</text>
+            <text className="cancer-star-label" x="253" y="192">β</text>
+            <text className="cancer-m44-label" x="181" y="119">M44</text>
           </svg>
           <strong>CANCRI · CÂNCER ♋</strong>
-          <span>Uma forma escondida entre as estrelas.</span>
+          <span>O caranguejo escondido no mapa das estrelas.</span>
         </div>}
         <div className="universe-mystery-progress" aria-label={`Etapa ${mysteryStage} de 3`}>
           {[1,2,3].map(step=><span key={step} className={step<=mysteryStage?'is-lit':''}/>)}
