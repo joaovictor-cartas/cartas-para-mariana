@@ -1249,20 +1249,20 @@ function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
         {mysteryStage===3&&<div className="universe-cancer-reveal">
           <svg viewBox="0 0 320 230" role="img" aria-label="Mapa estilizado da constelação de Câncer: asterismo em Y invertido, quadrilátero de estrelas em torno do aglomerado M44 e silhueta artística discreta de caranguejo">
             <g className="cancer-crab-silhouette" aria-hidden="true">
-              <!-- Raised claws, inspired by the user's crab silhouette reference -->
+              {/* Raised claws, inspired by the supplied crab silhouette */}
               <path d="M126 112 C105 102 82 91 62 76 C43 62 33 43 43 28 C54 12 79 13 96 24 C108 32 113 45 109 57 C105 69 94 77 81 75 C91 91 111 99 132 105 Z"/>
               <path d="M194 112 C215 102 238 91 258 76 C277 62 287 43 277 28 C266 12 241 13 224 24 C212 32 207 45 211 57 C215 69 226 77 239 75 C229 91 209 99 188 105 Z"/>
-              <!-- Broad rounded shell -->
+              {/* Broad rounded shell */}
               <path d="M160 82 C125 82 101 101 101 128 C101 157 126 178 160 181 C194 178 219 157 219 128 C219 101 195 82 160 82 Z"/>
-              <!-- Eyes -->
+              {/* Eyes */}
               <circle cx="139" cy="87" r="5.2"/>
               <circle cx="181" cy="87" r="5.2"/>
-              <!-- Four walking legs -->
+              {/* Four walking legs */}
               <path d="M112 117 C88 108 67 111 48 124 L29 143 C48 140 66 132 83 132 C94 132 103 137 112 145 Z"/>
               <path d="M108 139 C85 136 66 145 51 163 L39 184 C58 177 74 164 91 160 C99 158 106 160 115 165 Z"/>
               <path d="M208 117 C232 108 253 111 272 124 L291 143 C272 140 254 132 237 132 C226 132 217 137 208 145 Z"/>
               <path d="M212 139 C235 136 254 145 269 163 L281 184 C262 177 246 164 229 160 C221 158 214 160 205 165 Z"/>
-              <!-- Lower swimmer legs -->
+              {/* Lower swimmer legs */}
               <path d="M137 169 C129 184 124 199 130 213 C141 201 148 188 151 176 Z"/>
               <path d="M183 169 C191 184 196 199 190 213 C179 201 172 188 169 176 Z"/>
             </g>
@@ -1292,6 +1292,14 @@ function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
           </svg>
           <strong>CANCRI · CÂNCER ♋</strong>
           <span>O caranguejo escondido no mapa das estrelas.</span>
+          <div className="universe-cancer-message">
+            <span className="universe-cancer-message-kicker">UM SIGNIFICADO NESTE UNIVERSO</span>
+            <h3>Uma estrela entre tantas outras.</h3>
+            <p>Entre bilhões de estrelas espalhadas pelo universo, esta constelação encontrou seu lugar aqui.</p>
+            <p>Câncer. Um pequeno desenho no céu, mas com um significado particular neste universo.</p>
+            <p>Talvez algumas coisas não precisem ser explicadas por inteiro. Basta reconhecer que existem detalhes que tornam certos lugares únicos.</p>
+            <p>E agora você sabe: essa estrela nunca esteve tão sozinha quanto parecia.</p>
+          </div>
         </div>}
         <div className="universe-mystery-progress" aria-label={`Etapa ${mysteryStage} de 3`}>
           {[1,2,3].map(step=><span key={step} className={step<=mysteryStage?'is-lit':''}/>)}
