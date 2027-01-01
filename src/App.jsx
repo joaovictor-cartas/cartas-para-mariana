@@ -1203,7 +1203,11 @@ function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
   const localToday=new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime();
   const traceDate=new Date(2027,0,8).getTime();
   const revealDate=new Date(2027,0,15).getTime();
-  const mysteryStage=localToday>=revealDate?3:localToday>=traceDate?2:1;
+  const scheduledStage=localToday>=revealDate?3:localToday>=traceDate?2:1;
+  // Preview is opt-in through the URL and never changes the real release dates.
+  const previewParam=new URLSearchParams(window.location.search).get('mysteryPreview');
+  const previewStage=['1','2','3'].includes(previewParam)?Number(previewParam):null;
+  const mysteryStage=previewStage||scheduledStage;
   const mysteryCopy=mysteryStage===1
     ? {eyebrow:'SINAL DESCONHECIDO · 01',title:'Você percebeu?',body:'Há uma luz nova neste céu. Ela não estava aqui antes — e, por enquanto, ninguém sabe de onde veio.'}
     : mysteryStage===2
