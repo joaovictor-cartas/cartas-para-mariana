@@ -4244,3 +4244,110 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     animation: none !important;
   }
 }
+
+
+/* Evolução temporal e revelação híbrida da constelação de Câncer */
+.universe-mystery-traces {
+  position:absolute;
+  width:min(320px,88%);
+  height:112px;
+  top:calc(50% - 34px);
+  left:50%;
+  transform:translate(-50%,-50%);
+  overflow:visible;
+  pointer-events:none;
+  opacity:.86;
+  filter:drop-shadow(0 0 7px rgba(205,190,255,.8));
+}
+.universe-mystery-traces path {
+  fill:none;
+  stroke:rgba(211,195,255,.48);
+  stroke-width:.8;
+  stroke-dasharray:3 5;
+  animation:mystery-trace-draw 2.4s ease both;
+}
+.universe-mystery-traces circle {
+  fill:#f8efff;
+  filter:drop-shadow(0 0 5px #d9c6ff);
+}
+.universe-mystery-constellation-tag {
+  color:#e7d9ff;
+  font:500 .58rem/1.2 Georgia,serif;
+  letter-spacing:.2em;
+  text-shadow:0 0 12px rgba(205,180,255,.9);
+}
+.universe-mystery-sky.mystery-stage-3 .universe-mystery-star {
+  transform:translateY(-4px) scale(.82);
+}
+.universe-cancer-reveal {
+  width:min(100%,330px);
+  margin:24px auto 2px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:9px;
+  animation:cancer-reveal-in .9s ease both;
+}
+.universe-cancer-reveal svg {
+  display:block;
+  width:100%;
+  max-height:220px;
+  overflow:visible;
+  filter:drop-shadow(0 0 10px rgba(187,164,255,.42));
+}
+.cancer-constellation-lines path {
+  fill:none;
+  stroke:rgba(216,200,255,.76);
+  stroke-width:1.15;
+  stroke-linecap:round;
+  stroke-dasharray:180;
+  stroke-dashoffset:180;
+  animation:cancer-lines-draw 2.8s .25s ease forwards;
+}
+.cancer-constellation-stars circle {
+  fill:#fff9ed;
+  filter:drop-shadow(0 0 5px #e5d5ff);
+  animation:cancer-star-glow 2s ease-in-out infinite alternate;
+}
+.cancer-crab-outline {
+  fill:rgba(183,157,229,.035);
+  stroke:rgba(211,190,255,.62);
+  stroke-width:1.15;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:520;
+  stroke-dashoffset:520;
+  animation:cancer-lines-draw 3.2s .8s ease forwards;
+}
+.universe-cancer-reveal strong {
+  color:#e8dcff;
+  font:500 .76rem/1.3 Georgia,serif;
+  letter-spacing:.2em;
+}
+.universe-cancer-reveal span {
+  color:rgba(226,218,241,.66);
+  font-size:.72rem;
+  letter-spacing:.04em;
+}
+@keyframes mystery-trace-draw {
+  from { opacity:0; stroke-dashoffset:35; }
+  to { opacity:1; stroke-dashoffset:0; }
+}
+@keyframes cancer-lines-draw {
+  to { stroke-dashoffset:0; }
+}
+@keyframes cancer-star-glow {
+  from { opacity:.68; }
+  to { opacity:1; }
+}
+@keyframes cancer-reveal-in {
+  from { opacity:0; transform:translateY(10px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .universe-mystery-traces path,
+  .cancer-constellation-lines path,
+  .cancer-constellation-stars circle,
+  .cancer-crab-outline,
+  .universe-cancer-reveal { animation:none !important; stroke-dashoffset:0; }
+}
