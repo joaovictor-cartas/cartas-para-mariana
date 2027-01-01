@@ -4027,3 +4027,220 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
     background-attachment:scroll;
   }
 }
+
+
+/* Estrela misteriosa: descoberta gradual no Universo Particular */
+.universe-mystery-sky {
+  position: relative;
+  z-index: 2;
+  min-height: 138px;
+  margin: 8px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  isolation: isolate;
+}
+.universe-mystery-sky:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: min(440px, 78%);
+  height: 1px;
+  top: 48%;
+  left: 50%;
+  transform: translateX(-50%) rotate(-8deg);
+  background: linear-gradient(90deg, transparent, rgba(181,163,255,.24), rgba(225,219,255,.55), transparent);
+  filter: drop-shadow(0 0 8px rgba(190,166,255,.4));
+}
+.universe-mystery-caption,
+.universe-mystery-whisper {
+  color: rgba(205,196,230,.66);
+  font-size: .58rem;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.universe-mystery-whisper {
+  font-size: .62rem;
+  letter-spacing: .08em;
+  text-transform: none;
+  color: rgba(205,196,230,.5);
+}
+.universe-mystery-star {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff9e8;
+  background: transparent;
+  cursor: pointer;
+  isolation: isolate;
+  filter: drop-shadow(0 0 12px rgba(207,194,255,.9));
+  animation: mystery-star-float 4.5s ease-in-out infinite;
+}
+.universe-mystery-star:focus-visible {
+  outline: 2px solid #f2e8ff;
+  outline-offset: 7px;
+}
+.universe-mystery-star-halo {
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(221,207,255,.58);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(195,169,255,.46), inset 0 0 14px rgba(195,169,255,.18);
+  animation: mystery-star-pulse 3.2s ease-in-out infinite;
+}
+.universe-mystery-star-core {
+  position: relative;
+  z-index: 1;
+  font-size: 1.55rem;
+  text-shadow: 0 0 8px #fff, 0 0 22px #d9c7ff, 0 0 38px #a88ae8;
+  transition: transform .25s ease, filter .25s ease;
+}
+.universe-mystery-star:hover .universe-mystery-star-core {
+  transform: scale(1.2) rotate(18deg);
+  filter: brightness(1.25);
+}
+.universe-mystery-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 22px;
+  background: rgba(3,5,17,.78);
+  backdrop-filter: blur(13px);
+  animation: mystery-backdrop-in .35s ease both;
+}
+.universe-mystery-dialog {
+  position: relative;
+  width: min(100%, 440px);
+  padding: 42px 30px 30px;
+  overflow: hidden;
+  border: 1px solid rgba(202,183,245,.28);
+  border-radius: 25px;
+  text-align: center;
+  color: #f4efff;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(119,91,173,.28), transparent 55%),
+    linear-gradient(155deg, #111329, #090d20 75%);
+  box-shadow: 0 25px 90px rgba(0,0,0,.48), 0 0 45px rgba(141,111,204,.12);
+  animation: mystery-dialog-in .55s cubic-bezier(.2,.75,.25,1) both;
+}
+.universe-mystery-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid rgba(220,207,248,.16);
+  border-radius: 50%;
+  color: #d9d0ed;
+  background: rgba(255,255,255,.04);
+  cursor: pointer;
+}
+.universe-mystery-emblem {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 22px;
+  border: 1px solid rgba(216,199,255,.42);
+  border-radius: 50%;
+  color: #fff9e8;
+  background: radial-gradient(circle, rgba(199,174,255,.2), rgba(199,174,255,.025) 70%);
+  box-shadow: 0 0 28px rgba(174,146,236,.2), inset 0 0 22px rgba(196,174,255,.12);
+  font-size: 1.7rem;
+  text-shadow: 0 0 18px #e6d8ff;
+}
+.universe-mystery-eyebrow {
+  margin: 0 0 12px;
+  color: #b9a6e3;
+  font-size: .62rem;
+  letter-spacing: .2em;
+}
+.universe-mystery-dialog h2 {
+  margin: 0 auto 14px;
+  max-width: 340px;
+  color: #f4efff;
+  font: 400 clamp(1.8rem,6vw,2.35rem)/1.12 Georgia,serif;
+}
+.universe-mystery-copy {
+  max-width: 340px;
+  min-height: 76px;
+  margin: 0 auto;
+  color: rgba(229,223,243,.8);
+  font-size: .96rem;
+  line-height: 1.75;
+}
+.universe-mystery-progress {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 25px 0 22px;
+}
+.universe-mystery-progress span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(205,190,235,.2);
+  box-shadow: 0 0 0 1px rgba(205,190,235,.1);
+  transition: background .3s ease, box-shadow .3s ease, transform .3s ease;
+}
+.universe-mystery-progress span.is-lit {
+  transform: scale(1.25);
+  background: #e7d9ff;
+  box-shadow: 0 0 12px rgba(213,190,255,.85);
+}
+.universe-mystery-next {
+  min-width: 190px;
+  border: 1px solid rgba(220,201,255,.4);
+  border-radius: 999px;
+  padding: 12px 22px;
+  color: #fff;
+  background: linear-gradient(135deg, #8063b8, #42336e);
+  box-shadow: 0 8px 24px rgba(92,62,154,.22);
+  font-weight: 650;
+  cursor: pointer;
+}
+.universe-mystery-next:focus-visible {
+  outline: 2px solid #e3d4ff;
+  outline-offset: 4px;
+}
+@keyframes mystery-star-float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes mystery-star-pulse {
+  0%,100% { opacity: .55; transform: scale(.9); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+@keyframes mystery-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mystery-dialog-in {
+  from { opacity: 0; transform: translateY(15px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (max-width:760px) {
+  .universe-mystery-sky { min-height: 128px; }
+  .universe-mystery-dialog { padding: 40px 22px 25px; }
+  .universe-mystery-copy { font-size: .91rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .universe-mystery-star,
+  .universe-mystery-star-halo,
+  .universe-mystery-backdrop,
+  .universe-mystery-dialog {
+    animation: none !important;
+  }
+}
