@@ -4362,15 +4362,23 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   .universe-mystery-traces path,
   .cancer-constellation-lines path,
   .cancer-constellation-stars circle,
-  .cancer-crab-outline path,\n  .cancer-beehive-cluster circle,
+  .cancer-crab-silhouette path,\n  .cancer-crab-silhouette circle,\n  .cancer-beehive-cluster circle,
   .universe-cancer-reveal { animation:none !important; stroke-dashoffset:0; }
 }
 
 
 /* Final polish: the astronomical star pattern leads, the crab stays a faint artistic hint. */
-.cancer-crab-outline path {
-  stroke:rgba(211,190,255,.22);
-  stroke-width:.85;
+.cancer-crab-silhouette path {
+  fill:rgba(157,128,207,.13);
+  stroke:rgba(211,190,255,.34);
+  stroke-width:1;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  filter:drop-shadow(0 0 7px rgba(167,137,222,.13));
+}
+.cancer-crab-silhouette circle {
+  fill:rgba(236,224,255,.68);
+  filter:drop-shadow(0 0 4px rgba(220,198,255,.65));
 }
 .cancer-constellation-lines path {
   stroke:rgba(231,218,255,.9);
