@@ -4400,3 +4400,33 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
   letter-spacing:.16em;
   text-align:center;
 }
+
+
+.universe-cancer-message {
+  width:100%;
+  margin:17px auto 0;
+  padding:18px 16px 4px;
+  border-top:1px solid rgba(208,190,239,.18);
+  text-align:center;
+}
+.universe-cancer-message-kicker {
+  display:block;
+  margin-bottom:10px;
+  color:rgba(193,171,230,.82);
+  font-size:.57rem;
+  font-weight:600;
+  letter-spacing:.19em;
+}
+.universe-cancer-message h3 {
+  margin:0 auto 12px;
+  color:#f0e7ff;
+  font:italic 1.35rem/1.25 Georgia,serif;
+  font-weight:400;
+}
+.universe-cancer-message p {
+  max-width:330px;
+  margin:0 auto 10px;
+  color:rgba(225,217,239,.76);
+  font-size:.78rem;
+  line-height:1.65;
+}
