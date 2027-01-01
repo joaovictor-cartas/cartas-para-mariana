@@ -1248,11 +1248,22 @@ function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
         {nextClueDate&&<p className="universe-mystery-next-date">PRÓXIMA PISTA · {nextClueDate}</p>}
         {mysteryStage===3&&<div className="universe-cancer-reveal">
           <svg viewBox="0 0 320 230" role="img" aria-label="Mapa estilizado da constelação de Câncer: asterismo em Y invertido, quadrilátero de estrelas em torno do aglomerado M44 e silhueta artística discreta de caranguejo">
-            <g className="cancer-crab-outline">
-              <path d="M118 91 Q91 70 66 79 L43 62 L28 74 L48 91 Q68 96 84 111 Q74 128 88 143 L67 158 L78 169 L103 150 Q119 158 139 148"/>
-              <path d="M202 91 Q229 70 254 79 L277 62 L292 74 L272 91 Q252 96 236 111 Q246 128 232 143 L253 158 L242 169 L217 150 Q201 158 181 148"/>
-              <path d="M127 91 Q160 74 193 91 Q210 112 193 137 Q160 153 127 137 Q110 112 127 91Z"/>
-              <path d="M139 145 Q132 165 122 178 M181 145 Q188 165 198 178"/>
+            <g className="cancer-crab-silhouette" aria-hidden="true">
+              <!-- Big claws -->
+              <path d="M126 104 C108 92 91 82 79 67 C69 54 55 49 42 55 C31 60 29 72 36 82 C42 91 54 94 65 89 C76 84 82 75 82 65 C96 82 108 100 121 119 Z"/>
+              <path d="M194 104 C212 92 229 82 241 67 C251 54 265 49 278 55 C289 60 291 72 284 82 C278 91 266 94 255 89 C244 84 238 75 238 65 C224 82 212 100 199 119 Z"/>
+              <!-- Main shell -->
+              <path d="M160 84 C139 84 121 96 115 113 C108 132 119 151 138 159 C151 165 169 165 182 159 C201 151 212 132 205 113 C199 96 181 84 160 84 Z"/>
+              <!-- Walking legs -->
+              <path d="M119 119 C99 112 87 111 72 117 L48 132 L54 141 L78 129 C91 125 103 130 116 139 Z"/>
+              <path d="M119 139 C99 139 86 145 73 158 L59 176 L68 182 L84 164 C96 155 108 155 124 158 Z"/>
+              <path d="M201 119 C221 112 233 111 248 117 L272 132 L266 141 L242 129 C229 125 217 130 204 139 Z"/>
+              <path d="M201 139 C221 139 234 145 247 158 L261 176 L252 182 L236 164 C224 155 212 155 196 158 Z"/>
+              <!-- Rear legs -->
+              <path d="M143 155 L128 184 L137 189 L153 161 Z"/>
+              <path d="M177 155 L192 184 L183 189 L167 161 Z"/>
+              <circle cx="151" cy="103" r="2.2"/>
+              <circle cx="169" cy="103" r="2.2"/>
             </g>
             <g className="cancer-constellation-lines">
               <path d="M160 22 L160 75 L160 125 M160 75 L111 94 L160 125 L211 94 L160 75 M160 125 L104 181 M160 125 L246 181"/>
