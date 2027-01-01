@@ -1197,14 +1197,68 @@ function DailyPearl({items,onOpen}) {
 
 function UniverseView({planets,onCreate,onEdit,onDelete,onExplore}) {
   const [activePlanet,setActivePlanet]=useState(null);
+  const [starOpen,setStarOpen]=useState(false);
+  const [starStep,setStarStep]=useState(0);
   const tones=['violet','blue','rose','gold','teal'];
+  const starClues=[
+    {
+      eyebrow:'SINAL DESCONHECIDO · 01',
+      title:'Você percebeu?',
+      body:'Há uma luz nova neste céu. Ela não estava aqui antes — e, por enquanto, ninguém sabe de onde veio.'
+    },
+    {
+      eyebrow:'O SINAL CONTINUA · 02',
+      title:'Ela não pertence a nenhuma rota conhecida.',
+      body:'As outras estrelas seguem seus caminhos. Esta parece permanecer exatamente onde está, como se aguardasse ser descoberta.'
+    },
+    {
+      eyebrow:'POR ENQUANTO… · 03',
+      title:'O mistério continua.',
+      body:'A estrela revelou apenas pequenos sinais. Talvez o próximo apareça quando você voltar a olhar para o céu.'
+    }
+  ];
+  const currentClue=starClues[Math.max(0,Math.min(starStep-1,starClues.length-1))];
+
   return <section className="universe-page">
     <div className="universe-nebula universe-nebula-one"/><div className="universe-nebula universe-nebula-two"/>
     <div className="universe-topline"><span><Orbit size={15}/> ARQUIVO CELESTIAL</span><span>{planets.length} {planets.length===1?'PLANETA':'PLANETAS'}</span></div>
     <header className="universe-heading"><p className="universe-eyebrow"><Sparkles size={14}/> UM LUGAR QUE SÓ EXISTE AQUI</p><h1>Nosso Universo <em>Particular</em></h1><p>Existem mundos que só fazem sentido para quem já esteve neles.</p><div className="universe-heading-line"><span/></div></header>
     <div className="universe-actions"><div className="universe-note"><Star size={15}/> Cada planeta guarda um significado próprio.</div><button className="universe-create" onClick={onCreate}><Plus size={17}/> Criar planeta</button></div>
+
+    <div className="universe-mystery-sky">
+      <span className="universe-mystery-caption">UM PONTO DE LUZ PARECE DIFERENTE</span>
+      <button
+        className="universe-mystery-star"
+        type="button"
+        onClick={()=>{setStarStep(step=>Math.max(step,1));setStarOpen(true);}}
+        aria-label="Investigar a estrela desconhecida"
+        title="Investigar sinal desconhecido"
+      >
+        <span className="universe-mystery-star-halo"/>
+        <span className="universe-mystery-star-core">✦</span>
+      </button>
+      <span className="universe-mystery-whisper">talvez você tenha encontrado algo novo</span>
+    </div>
+
     {planets.length===0 ? <div className="universe-empty"><div className="universe-empty-orb"><span>✦</span></div><h2>O espaço está esperando seus mundos.</h2><p>Crie o primeiro planeta. Escolha um nome, uma atmosfera e o significado que ele terá.</p><button className="universe-create" onClick={onCreate}><Plus size={17}/> Criar o primeiro planeta</button></div> : <div className="universe-map">{planets.map((planet,index)=><article key={planet.id} className={`universe-planet-card planet-tone-${tones.includes(planet.color)?planet.color:'violet'} planet-position-${index%8}`}><button className="universe-planet-open" onClick={()=>setActivePlanet(planet)} aria-label={`Explorar ${planet.name}`}><span className="universe-orb"><span className="universe-orb-symbol">{planet.symbol||'✦'}</span></span><strong>{planet.name}</strong><small>{planet.description||'Um mundo à espera de histórias.'}</small></button><div className="universe-planet-tools"><button onClick={()=>onEdit(planet)} aria-label={`Editar ${planet.name}`}><Pencil size={13}/></button><button onClick={()=>onDelete(planet)} aria-label={`Excluir ${planet.name}`}><X size={14}/></button></div></article>)}</div>}
-    {activePlanet&&<div className="universe-modal-backdrop" role="presentation" onClick={()=>setActivePlanet(null)}><section className={`universe-modal planet-tone-${activePlanet.color||'violet'}`} role="dialog" aria-modal="true" aria-label={activePlanet.name} onClick={e=>e.stopPropagation()}><button className="universe-modal-close" onClick={()=>setActivePlanet(null)} aria-label="Fechar"><X size={18}/></button><div className="universe-modal-orb"><span>{activePlanet.symbol||'✦'}</span></div><p className="universe-eyebrow">UM MUNDO PARTICULAR</p><h2>{activePlanet.name}</h2><p>{activePlanet.description||'Este planeta ainda está esperando suas primeiras lembranças.'}</p><button className="universe-create" onClick={()=>{onExplore(activePlanet);setActivePlanet(null)}}><Sparkles size={15}/> Explorar este planeta</button><button className="universe-modal-edit" onClick={()=>{onEdit(activePlanet);setActivePlanet(null)}}><Pencil size={14}/> Editar planeta</button></section></div>}
+
+    {starOpen&&<div className="universe-mystery-backdrop" role="presentation" onClick={()=>setStarOpen(false)}>
+      <section className="universe-mystery-dialog" role="dialog" aria-modal="true" aria-labelledby="universe-mystery-title" onClick={event=>event.stopPropagation()}>
+        <button className="universe-mystery-close" type="button" onClick={()=>setStarOpen(false)} aria-label="Fechar descoberta"><X size={18}/></button>
+        <div className="universe-mystery-emblem"><span>✦</span></div>
+        <p className="universe-mystery-eyebrow">{currentClue.eyebrow}</p>
+        <h2 id="universe-mystery-title">{currentClue.title}</h2>
+        <p className="universe-mystery-copy">{currentClue.body}</p>
+        <div className="universe-mystery-progress" aria-label={`Pista ${starStep} de 3`}>
+          {starClues.map((clue,index)=><span key={clue.eyebrow} className={index<starStep?'is-lit':''}/>)}
+        </div>
+        <button className="universe-mystery-next" type="button" onClick={()=>starStep<3?setStarStep(step=>Math.min(step+1,3)):setStarOpen(false)}>
+          {starStep<3?'Seguir o sinal':'Voltar ao universo'}
+        </button>
+      </section>
+    </div>}
+
+    {activePlanet&&<div className="universe-modal-backdrop" role="presentation" onClick={()=>setActivePlanet(null)}><section className={`universe-modal planet-tone-${activePlanet.color||'violet'}`} role="dialog" aria-modal="true" aria-label={activePlanet.name} onClick={event=>event.stopPropagation()}><button className="universe-modal-close" onClick={()=>setActivePlanet(null)} aria-label="Fechar"><X size={18}/></button><div className="universe-modal-orb"><span>{activePlanet.symbol||'✦'}</span></div><p className="universe-eyebrow">UM MUNDO PARTICULAR</p><h2>{activePlanet.name}</h2><p>{activePlanet.description||'Este planeta ainda está esperando suas primeiras lembranças.'}</p><button className="universe-create" onClick={()=>{onExplore(activePlanet);setActivePlanet(null)}}><Sparkles size={15}/> Explorar este planeta</button><button className="universe-modal-edit" onClick={()=>{onEdit(activePlanet);setActivePlanet(null)}}><Pencil size={14}/> Editar planeta</button></section></div>}
   </section>;
 }
 
