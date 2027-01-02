@@ -1477,6 +1477,7 @@ function ArchiveNavigation({section,onNavigate,onHome}) {
     ['calendar','Calendário',CalendarDays],
     ['stickers','Pequenas coisas',Shell],
     ['games','Jogos',Trophy],
+    ['bible','Leitura bíblica',BookMarked],
     ['timeline','Nossa história',Clock3],
     ['trash','Lixeira',Trash2]
   ];
