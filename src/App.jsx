@@ -1322,7 +1322,11 @@ function DailyPearl({items,onOpen}) {
   const [ready,setReady]=useState(false);
   const today = new Date();
   const dayOfYear = Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-Date.UTC(today.getFullYear(),0,1))/86400000);
-  const dailyPassage = DAILY_SCRIPTURE_PASSAGES[dayOfYear % DAILY_SCRIPTURE_PASSAGES.length];
+  const dateKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  const plannedReading = BIBLE_PLAN.find(item => item.date === dateKey);
+  const dailyPassage = plannedReading
+    ? [plannedReading.reading, `Personagem: ${plannedReading.character}. Leia a passagem com calma e transforme a Palavra em oração.`]
+    : DAILY_SCRIPTURE_PASSAGES[dayOfYear % DAILY_SCRIPTURE_PASSAGES.length];
   const validItems=items.filter(item=>item?.id&&item.title);
   const itemSignature=validItems.map(item=>`${item.id}:${item.type}`).sort().join("|");
   const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
@@ -1375,7 +1379,7 @@ function DailyPearl({items,onOpen}) {
     </button>
     <div className="daily-pearl-reveal" aria-live="polite"><span className="daily-pearl-label">UMA LEMBRANÇA REENCONTRADA</span><h3>{selection.title}</h3><p>{selection.subtitle}</p><button type="button" className="daily-pearl-link" onClick={()=>onOpen(selection)}>Reencontrar lembrança <span>↗</span></button></div>
     <div className="daily-pearl-scripture">
-      <span className="daily-pearl-label">PALAVRA PARA O SEU DIA</span>
+      <span className="daily-pearl-label">LEITURA BÍBLICA DO DIA</span>
       <h3>{dailyPassage[0]}</h3>
       <p>{dailyPassage[1]}</p>
       <span className="daily-pearl-scripture-note">Reserve um instante para ler, rezar e guardar essa Palavra no coração.</span>
