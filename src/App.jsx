@@ -1260,7 +1260,49 @@ function BibleReadingPlan({progress,onToggle}) {
     <p className="bible-plan-footnote">O acompanhamento é independente: marcar a leitura de uma pessoa não marca automaticamente a da outra.</p>
   </section>;
 }
-const DAILY_SCRIPTURE_PASSAGES = [["Salmo 23,1-4","O Senhor é meu pastor; nada me faltará."],["Isaías 41,10","Não temas, porque Deus está contigo e te fortalece."],["Mateus 11,28-30","Jesus convida os cansados a encontrar descanso nele."],["Filipenses 4,6-7","Apresente suas preocupações a Deus; sua paz guardará o coração."],["1 Coríntios 13,4-7","O amor é paciente, bondoso e perseverante."],["Salmo 46,1-3","Deus é refúgio e força, auxílio sempre presente."],["Provérbios 3,5-6","Confie no Senhor de todo o coração e entregue a ele seus caminhos."],["João 14,27","Jesus oferece uma paz diferente daquela que o mundo dá."],["Romanos 8,38-39","Nada poderá nos separar do amor de Deus."],["Lamentações 3,22-23","A misericórdia do Senhor se renova a cada manhã."],["Salmo 37,5","Entregue seu caminho ao Senhor e confie nele."],["1 Pedro 5,7","Deposite em Deus suas preocupações, pois ele cuida de você."],["Mateus 6,25-34","Não viva dominado pela ansiedade; confie no cuidado do Pai."],["Josué 1,9","Seja forte e corajoso: Deus caminha com você."],["Salmo 121,1-2","O auxílio vem do Senhor, criador do céu e da terra."],["João 15,9-12","Permaneça no amor de Cristo e ame como ele amou."],["Efésios 4,2-3","Cultive humildade, mansidão, paciência e unidade."],["Miqueias 6,8","Pratique a justiça, ame a misericórdia e caminhe humildemente com Deus."],["Salmo 34,18","O Senhor está perto dos corações feridos."],["2 Coríntios 12,9","A graça de Deus é suficiente; sua força se revela na fraqueza."],["Romanos 12,12","Alegre-se na esperança, seja paciente e perseverante na oração."],["Gálatas 6,9","Não se canse de fazer o bem; no tempo certo virá a colheita."],["Salmo 139,1-10","Deus conhece você profundamente e está presente em todo caminho."],["Lucas 6,36","Seja misericordioso como o Pai é misericordioso."],["Colossenses 3,12-14","Revista-se de compaixão, bondade, humildade e amor."],["Hebreus 11,1","A fé sustenta a esperança e nos dá firmeza no que não vemos."],["Salmo 27,1","O Senhor é luz e salvação; não há por que viver com medo."],["João 16,33","Em Cristo há paz e coragem mesmo em meio às dificuldades."],["1 Tessalonicenses 5,16-18","Alegre-se, reze sem cessar e agradeça em todas as circunstâncias."],["Apocalipse 21,4-5","Deus promete enxugar as lágrimas e fazer novas todas as coisas."]];
+const CATHOLIC_SCRIPTURE_BOOKS = [
+  ["Gênesis",50],["Êxodo",40],["Levítico",27],["Números",36],["Deuteronômio",34],
+  ["Josué",24],["Juízes",21],["Rute",4],["1 Samuel",31],["2 Samuel",24],
+  ["1 Reis",22],["2 Reis",25],["1 Crônicas",29],["2 Crônicas",36],["Esdras",10],
+  ["Neemias",13],["Tobias",14],["Judite",16],["Ester",16],["1 Macabeus",16],
+  ["2 Macabeus",15],["Jó",42],["Salmos",150],["Provérbios",31],["Eclesiastes",12],
+  ["Cântico dos Cânticos",8],["Sabedoria",19],["Eclesiástico",51],["Isaías",66],
+  ["Jeremias",52],["Lamentações",5],["Baruc",6],["Ezequiel",48],["Daniel",14],
+  ["Oseias",14],["Joel",3],["Amós",9],["Abdias",1],["Jonas",4],["Miqueias",7],
+  ["Naum",3],["Habacuc",3],["Sofonias",3],["Ageu",2],["Zacarias",14],["Malaquias",4],
+  ["Mateus",28],["Marcos",16],["Lucas",24],["João",21],["Atos dos Apóstolos",28],
+  ["Romanos",16],["1 Coríntios",16],["2 Coríntios",13],["Gálatas",6],["Efésios",6],
+  ["Filipenses",4],["Colossenses",4],["1 Tessalonicenses",5],["2 Tessalonicenses",3],
+  ["1 Timóteo",6],["2 Timóteo",4],["Tito",3],["Filemom",1],["Hebreus",13],
+  ["Tiago",5],["1 Pedro",5],["2 Pedro",3],["1 João",5],["2 João",1],["3 João",1],
+  ["Judas",1],["Apocalipse",22]
+];
+
+const DAILY_SCRIPTURE_THEMES = [
+  "Hoje, acolha a Palavra com calma e perceba o que Deus deseja cultivar em seu coração.",
+  "Leve esta leitura para a oração e entregue a Deus aquilo que você não consegue controlar.",
+  "Peça ao Senhor sabedoria para transformar esta Palavra em uma atitude concreta.",
+  "Leia devagar, agradeça pela presença de Deus e guarde uma frase no coração.",
+  "Deixe esta passagem renovar sua esperança e fortalecer sua caminhada.",
+  "Reflita sobre como viver hoje com mais fé, caridade, paciência e misericórdia.",
+  "Converse com Deus sobre o que esta leitura despertou em você."
+];
+
+function buildDailyScriptures() {
+  const chapters = CATHOLIC_SCRIPTURE_BOOKS.flatMap(([book,total]) =>
+    Array.from({length:total},(_,index)=>({book,chapter:index+1}))
+  );
+  return Array.from({length:365},(_,index)=>{
+    const chapterIndex = Math.floor(index*chapters.length/365);
+    const passage = chapters[chapterIndex];
+    return [
+      `${passage.book} ${passage.chapter}`,
+      DAILY_SCRIPTURE_THEMES[index % DAILY_SCRIPTURE_THEMES.length]
+    ];
+  });
+}
+
+const DAILY_SCRIPTURE_PASSAGES = buildDailyScriptures();
 
 function DailyPearl({items,onOpen}) {
   const [opened,setOpened]=useState(false);
