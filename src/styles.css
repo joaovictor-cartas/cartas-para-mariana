@@ -4527,3 +4527,32 @@ input:focus-visible,textarea:focus-visible,select:focus-visible {
 .bible-reading-label { margin:7px 0 0; color:#65745f; font-size:.76rem; font-weight:700; }
 .bible-reading-list { display:grid; gap:4px; margin:0; padding-left:18px; color:#495846; font: .9rem/1.5 Georgia,serif; }
 .bible-reading-list li { padding-left:2px; }
+
+.daily-pearl-scripture {
+  position: relative;
+  margin: 22px auto 0;
+  max-width: 620px;
+  padding: 22px 24px;
+  border: 1px solid rgba(145, 160, 137, .28);
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(249,247,237,.88), rgba(238,239,226,.78));
+  text-align: left;
+  box-shadow: 0 8px 24px rgba(91, 103, 83, .06);
+}
+.daily-pearl-scripture h3 {
+  margin: 8px 0 7px;
+  color: #63745f;
+  font: 600 1.1rem Georgia, serif;
+}
+.daily-pearl-scripture p {
+  margin: 0;
+  color: #5d6257;
+  font: italic 1rem/1.65 Georgia, serif;
+}
+.daily-pearl-scripture-note {
+  display: block;
+  margin-top: 12px;
+  color: #85877c;
+  font-size: .78rem;
+  line-height: 1.5;
+}
