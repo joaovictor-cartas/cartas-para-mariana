@@ -1260,10 +1260,15 @@ function BibleReadingPlan({progress,onToggle}) {
     <p className="bible-plan-footnote">O acompanhamento é independente: marcar a leitura de uma pessoa não marca automaticamente a da outra.</p>
   </section>;
 }
+const DAILY_SCRIPTURE_PASSAGES = [["Salmo 23,1-4","O Senhor é meu pastor; nada me faltará."],["Isaías 41,10","Não temas, porque Deus está contigo e te fortalece."],["Mateus 11,28-30","Jesus convida os cansados a encontrar descanso nele."],["Filipenses 4,6-7","Apresente suas preocupações a Deus; sua paz guardará o coração."],["1 Coríntios 13,4-7","O amor é paciente, bondoso e perseverante."],["Salmo 46,1-3","Deus é refúgio e força, auxílio sempre presente."],["Provérbios 3,5-6","Confie no Senhor de todo o coração e entregue a ele seus caminhos."],["João 14,27","Jesus oferece uma paz diferente daquela que o mundo dá."],["Romanos 8,38-39","Nada poderá nos separar do amor de Deus."],["Lamentações 3,22-23","A misericórdia do Senhor se renova a cada manhã."],["Salmo 37,5","Entregue seu caminho ao Senhor e confie nele."],["1 Pedro 5,7","Deposite em Deus suas preocupações, pois ele cuida de você."],["Mateus 6,25-34","Não viva dominado pela ansiedade; confie no cuidado do Pai."],["Josué 1,9","Seja forte e corajoso: Deus caminha com você."],["Salmo 121,1-2","O auxílio vem do Senhor, criador do céu e da terra."],["João 15,9-12","Permaneça no amor de Cristo e ame como ele amou."],["Efésios 4,2-3","Cultive humildade, mansidão, paciência e unidade."],["Miqueias 6,8","Pratique a justiça, ame a misericórdia e caminhe humildemente com Deus."],["Salmo 34,18","O Senhor está perto dos corações feridos."],["2 Coríntios 12,9","A graça de Deus é suficiente; sua força se revela na fraqueza."],["Romanos 12,12","Alegre-se na esperança, seja paciente e perseverante na oração."],["Gálatas 6,9","Não se canse de fazer o bem; no tempo certo virá a colheita."],["Salmo 139,1-10","Deus conhece você profundamente e está presente em todo caminho."],["Lucas 6,36","Seja misericordioso como o Pai é misericordioso."],["Colossenses 3,12-14","Revista-se de compaixão, bondade, humildade e amor."],["Hebreus 11,1","A fé sustenta a esperança e nos dá firmeza no que não vemos."],["Salmo 27,1","O Senhor é luz e salvação; não há por que viver com medo."],["João 16,33","Em Cristo há paz e coragem mesmo em meio às dificuldades."],["1 Tessalonicenses 5,16-18","Alegre-se, reze sem cessar e agradeça em todas as circunstâncias."],["Apocalipse 21,4-5","Deus promete enxugar as lágrimas e fazer novas todas as coisas."]];
+
 function DailyPearl({items,onOpen}) {
   const [opened,setOpened]=useState(false);
   const [selection,setSelection]=useState(null);
   const [ready,setReady]=useState(false);
+  const today = new Date();
+  const dayOfYear = Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())-Date.UTC(today.getFullYear(),0,1))/86400000);
+  const dailyPassage = DAILY_SCRIPTURE_PASSAGES[dayOfYear % DAILY_SCRIPTURE_PASSAGES.length];
   const validItems=items.filter(item=>item?.id&&item.title);
   const itemSignature=validItems.map(item=>`${item.id}:${item.type}`).sort().join("|");
   const dayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
@@ -1315,6 +1320,12 @@ function DailyPearl({items,onOpen}) {
       <span className="daily-pearl-orb"/>
     </button>
     <div className="daily-pearl-reveal" aria-live="polite"><span className="daily-pearl-label">UMA LEMBRANÇA REENCONTRADA</span><h3>{selection.title}</h3><p>{selection.subtitle}</p><button type="button" className="daily-pearl-link" onClick={()=>onOpen(selection)}>Reencontrar lembrança <span>↗</span></button></div>
+    <div className="daily-pearl-scripture">
+      <span className="daily-pearl-label">PALAVRA PARA O SEU DIA</span>
+      <h3>{dailyPassage[0]}</h3>
+      <p>{dailyPassage[1]}</p>
+      <span className="daily-pearl-scripture-note">Reserve um instante para ler, rezar e guardar essa Palavra no coração.</span>
+    </div>
     <p className="daily-pearl-footnote">Algumas lembranças repousam como conchas na areia. Hoje, o mar trouxe uma delas de volta.</p>
   </section>;
 }
