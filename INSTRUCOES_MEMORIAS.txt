@@ -1,16 +1,22 @@
-ATIVAR O SCRAPBOOK NO SUPABASE
+ATUALIZAÇÃO DO BANCO E PRIVACIDADE DO SCRAPBOOK
 
-Antes de publicar a nova versão do site, é necessário criar a estrutura de dados das memórias.
+Antes de publicar as melhorias, entre no projeto Supabase que está configurado nas variáveis VITE_SUPABASE_URL e VITE_SUPABASE_ANON_KEY do projeto Vercel. Não escolha um projeto apenas pelo nome antigo citado em instruções anteriores.
 
-1. Abra https://supabase.com/dashboard e entre no projeto cartas-para-mariana-novo.
-2. No menu lateral, abra SQL Editor.
-3. Escolha New query.
-4. Abra o arquivo supabase/memorias.sql deste pacote, copie todo o conteúdo e cole na consulta.
-5. Clique em Run e aguarde a confirmação de sucesso.
+1. Abra o SQL Editor desse projeto.
+2. Execute primeiro os scripts-base necessários para tabelas que ainda não existam.
+3. Execute supabase/2027-01-02_integrity_migration.sql para adicionar os campos usados pelo site e as políticas de atualização.
+4. Confira se a execução terminou sem erros. Não execute a migração em outro projeto.
 
-O script cria a tabela memories e o bucket privado memorias. As fotografias enviadas pelo scrapbook ficam privadas e cada conta só consegue acessar os próprios arquivos.
+A migração é aditiva: não apaga cartas, memórias, planetas ou outros registros. Ela corrige campos que o frontend já utiliza, como deleted_at, unlock_date e video_path, e inclui suporte à lixeira do universo.
 
-IMPORTANTE SOBRE A FOTOGRAFIA DA CAPA
-A fotografia que já está em public/foto-do-casal.jpg faz parte dos arquivos públicos do site publicado. A tela de login protege o conteúdo do banco, mas não transforma arquivos estáticos do site em arquivos privados. Portanto, quem descobrir o endereço direto desse arquivo poderá visualizá-lo. Se quiser privacidade total também para a fotografia da capa, será necessário movê-la para o bucket privado e ajustar a capa para carregar uma URL temporária autenticada.
+PRIVACIDADE DA FOTOGRAFIA DA CAPA
 
-As cartas existentes não são apagadas nem alteradas por este script.
+A fotografia public/foto-do-casal.jpg continua sendo um arquivo público enquanto permanecer nessa pasta. A autenticação do site não protege arquivos estáticos. Não remova o arquivo antigo até concluir a migração da imagem para um bucket privado, testar a visualização autenticada e confirmar que a capa funciona. Essa etapa ainda exige uma ação no Supabase e uma alteração da referência da imagem no frontend.
+
+MÍDIAS PRIVADAS
+
+Os buckets de memórias devem permanecer privados. O frontend usa URLs assinadas temporárias; elas expiram e precisam ser renovadas quando as memórias forem carregadas novamente.
+
+IMPORTANTE
+
+Não cole chaves secretas de serviço no frontend, no GitHub ou em variáveis VITE_. O site deve usar apenas a chave anon/public com políticas RLS corretamente configuradas.
