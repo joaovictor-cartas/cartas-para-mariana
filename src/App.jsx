@@ -996,7 +996,6 @@ export default function App() {
               ['calendar','Calendário',CalendarDays],
               ['stickers','Pequenas coisas',Shell],
               ['games','Jogos',Trophy],
-      ['bible','Leitura bíblica',BookMarked],
               ['bible','Leitura bíblica',BookMarked]
             ].map(([key,label,Icon])=>(
               <button key={key} onClick={()=>openSection(key)}><Icon size={17}/>{label}<span>↗</span></button>
