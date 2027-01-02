@@ -1216,29 +1216,67 @@ export default function App() {
   </main>;
 }
 
+const CATHOLIC_BIBLE_BOOKS = [
+  ["Gênesis",50],["Êxodo",40],["Levítico",27],["Números",36],["Deuteronômio",34],
+  ["Josué",24],["Juízes",21],["Rute",4],["1 Samuel",31],["2 Samuel",24],
+  ["1 Reis",22],["2 Reis",25],["1 Crônicas",29],["2 Crônicas",36],["Esdras",10],
+  ["Neemias",13],["Tobias",14],["Judite",16],["Ester",16],["1 Macabeus",16],
+  ["2 Macabeus",15],["Jó",42],["Salmos",150],["Provérbios",31],["Eclesiastes",12],
+  ["Cântico dos Cânticos",8],["Sabedoria",19],["Eclesiástico",51],["Isaías",66],
+  ["Jeremias",52],["Lamentações",5],["Baruc",6],["Ezequiel",48],["Daniel",14],
+  ["Oseias",14],["Joel",3],["Amós",9],["Abdias",1],["Jonas",4],["Miqueias",7],
+  ["Naum",3],["Habacuc",3],["Sofonias",3],["Ageu",2],["Zacarias",14],["Malaquias",4],
+  ["Mateus",28],["Marcos",16],["Lucas",24],["João",21],["Atos dos Apóstolos",28],
+  ["Romanos",16],["1 Coríntios",16],["2 Coríntios",13],["Gálatas",6],["Efésios",6],
+  ["Filipenses",4],["Colossenses",4],["1 Tessalonicenses",5],["2 Tessalonicenses",3],
+  ["1 Timóteo",6],["2 Timóteo",4],["Tito",3],["Filemom",1],["Hebreus",13],
+  ["Tiago",5],["1 Pedro",5],["2 Pedro",3],["1 João",5],["2 João",1],["3 João",1],
+  ["Judas",1],["Apocalipse",22]
+];
+
+function buildCatholic365Plan() {
+  const chapters = CATHOLIC_BIBLE_BOOKS.flatMap(([book,total]) =>
+    Array.from({length:total},(_,index)=>({book,chapter:index+1}))
+  );
+  return Array.from({length:365},(_,index)=>{
+    const start = Math.floor(index*chapters.length/365);
+    const end = Math.floor((index+1)*chapters.length/365);
+    const selected = chapters.slice(start,end);
+    const groups = [];
+    selected.forEach(item=>{
+      const last = groups[groups.length-1];
+      if(last && last.book===item.book && last.end+1===item.chapter) last.end=item.chapter;
+      else groups.push({book:item.book,start:item.chapter,end:item.chapter});
+    });
+    return {day:index+1,readings:groups.map(group=>
+      group.start===group.end ? `${group.book} ${group.start}` : `${group.book} ${group.start}–${group.end}`
+    )};
+  });
+}
+
 function BibleReadingPlan({progress,onToggle}) {
   const completedJoao = progress.filter(item=>item.joao_read).length;
   const completedMari = progress.filter(item=>item.mari_read).length;
   const completedBoth = progress.filter(item=>item.joao_read&&item.mari_read).length;
   const [expanded,setExpanded] = useState(1);
-  const days = Array.from({length:365},(_,index)=>index+1);
-  const dayStatus = day => progress.find(item=>item.day_number===day);
+  const days = buildCatholic365Plan();
+  const dayStatus = day => progress.find(item => item.day_number === day);
   return <section className="bible-plan">
     <div className="bible-plan-hero">
       <div className="bible-plan-icon"><BookMarked size={27}/></div>
       <p className="eyebrow">CAMINHADA DE FÉ · 2027</p>
       <h2>365 dias com a Palavra de Deus</h2>
-      <p>Uma jornada pela Bíblia Católica. Cada dia é uma oportunidade de conhecer melhor a Palavra e crescer na fé.</p>
+      <p>Uma jornada pela Bíblia Católica, do Gênesis ao Apocalipse, incluindo os livros deuterocanônicos.</p>
       <div className="bible-plan-stats">
         <div><strong>{completedJoao}/365</strong><span>João</span></div>
         <div><strong>{completedMari}/365</strong><span>Mari</span></div>
         <div><strong>{completedBoth}/365</strong><span>Os dois</span></div>
       </div>
     </div>
-    <div className="bible-plan-note"><strong>Como acompanhar</strong><p>Abra um dia e marque separadamente quando João e/ou Mari concluírem a leitura. O progresso fica salvo na conta do site.</p><small>As referências bíblicas serão organizadas no cronograma de leitura católica que acompanhará esta aba.</small></div>
+    <div className="bible-plan-note"><strong>Como acompanhar</strong><p>Em cada dia, leiam as passagens indicadas e marquem separadamente quando cada um concluir. O progresso fica salvo na conta do site.</p><small>O plano percorre os 73 livros da Bíblia Católica em sequência, distribuindo os capítulos ao longo dos 365 dias.</small></div>
     <div className="bible-plan-heading"><div><p className="eyebrow">SUA CAMINHADA</p><h3>Do dia 1 ao dia 365</h3></div><span>{progress.filter(item=>item.joao_read||item.mari_read).length} dias iniciados</span></div>
     <div className="bible-day-grid">
-      {days.map(day=>{
+      {days.map(({day,readings})=>{
         const item=dayStatus(day);
         const joao=Boolean(item?.joao_read), mari=Boolean(item?.mari_read);
         return <article className={`bible-day-card ${joao||mari?'has-reading':''} ${expanded===day?'is-expanded':''}`} key={day}>
@@ -1247,7 +1285,8 @@ function BibleReadingPlan({progress,onToggle}) {
             <span className="bible-day-state">{joao&&mari?'♡':joao?'J':mari?'M':'+'}</span>
           </button>
           {expanded===day&&<div className="bible-day-details">
-            <p>Leitura do dia {day}</p>
+            <p className="bible-reading-label">Leitura bíblica</p>
+            <ul className="bible-reading-list">{readings.map(reference=><li key={reference}>{reference}</li>)}</ul>
             <label className="bible-reader-check"><input type="checkbox" checked={joao} onChange={event=>onToggle(day,'joao',event.target.checked)}/><span>João já leu</span></label>
             <label className="bible-reader-check"><input type="checkbox" checked={mari} onChange={event=>onToggle(day,'mari',event.target.checked)}/><span>Mari já leu</span></label>
           </div>}
@@ -1257,7 +1296,6 @@ function BibleReadingPlan({progress,onToggle}) {
     <p className="bible-plan-footnote">O acompanhamento é independente: marcar a leitura de uma pessoa não marca automaticamente a da outra.</p>
   </section>;
 }
-
 function DailyPearl({items,onOpen}) {
   const [opened,setOpened]=useState(false);
   const [selection,setSelection]=useState(null);
