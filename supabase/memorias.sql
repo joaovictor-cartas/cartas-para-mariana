@@ -10,6 +10,9 @@ create table if not exists public.memories (
   music text,
   description text,
   image_path text,
+  video_path text,
+  deleted_at timestamptz,
+  updated_at timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
 
@@ -21,6 +24,9 @@ create policy "Usuário pode ler suas próprias memórias" on public.memories
 drop policy if exists "Usuário pode criar suas próprias memórias" on public.memories;
 create policy "Usuário pode criar suas próprias memórias" on public.memories
   for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "Usuário pode editar suas próprias memórias" on public.memories;
+create policy "Usuário pode editar suas próprias memórias" on public.memories
+  for update to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 drop policy if exists "Usuário pode apagar suas próprias memórias" on public.memories;
 create policy "Usuário pode apagar suas próprias memórias" on public.memories
   for delete to authenticated using (auth.uid() = user_id);
