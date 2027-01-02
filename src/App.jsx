@@ -1,7 +1,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight, Orbit, Sparkles, Pencil, X, Star } from 'lucide-react';
+import { BookOpen, Feather, LogOut, Plus, Search, Shell, ArrowLeft, ImagePlus, Music2, MapPin, CalendarDays, Trash2, Heart, Dumbbell, Footprints, Waves, NotebookPen, Sprout, Clock3, Trophy, ListMusic, ChevronLeft, ChevronRight, Orbit, Sparkles, Pencil, X, Star, BookMarked } from 'lucide-react';
 import TermoGame from './TermoGame';
 import UmaPalavraUmaMusica from './UmaPalavraUmaMusica';
 import Top3Game from './Top3Game';
@@ -41,6 +41,7 @@ export default function App() {
   const [letters, setLetters] = useState([]);
   const [memories, setMemories] = useState([]);
   const [entries, setEntries] = useState([]);
+  const [bibleProgress, setBibleProgress] = useState([]);
   const [trashItems, setTrashItems] = useState([]);
   const [view, setView] = useState('home');
   const [section, setSection] = useState('letters');
@@ -105,6 +106,7 @@ export default function App() {
       loadStickers();
       loadPlanets();
       loadAllPlanetMemories();
+      loadBibleProgress();
     }
   }, [session]);
 
@@ -133,6 +135,25 @@ export default function App() {
     }));
 
     setMemories(rows);
+  }
+
+  async function loadBibleProgress() {
+    const { data, error } = await supabase.from('bible_reading_progress').select('*').order('day_number', { ascending: true });
+    if (error) { if (!error.message.toLowerCase().includes('bible_reading_progress')) setAuthMessage(error.message); return; }
+    setBibleProgress(data || []);
+  }
+
+  async function toggleBibleReading(dayNumber, reader, checked) {
+    const current = bibleProgress.find(item => item.day_number === dayNumber);
+    const payload = {
+      user_id: session.user.id,
+      day_number: dayNumber,
+      joao_read: reader === 'joao' ? checked : Boolean(current?.joao_read),
+      mari_read: reader === 'mari' ? checked : Boolean(current?.mari_read)
+    };
+    const { data, error } = await supabase.from('bible_reading_progress').upsert(payload, { onConflict: 'user_id,day_number' }).select().single();
+    if (error) { alert(`Não foi possível salvar a leitura: ${error.message}`); return; }
+    setBibleProgress(old => [...old.filter(item => item.day_number !== dayNumber), data].sort((a,b) => a.day_number-b.day_number));
   }
 
   async function loadEntries() {
@@ -974,7 +995,9 @@ export default function App() {
               ['music','Músicas',ListMusic],
               ['calendar','Calendário',CalendarDays],
               ['stickers','Pequenas coisas',Shell],
-              ['games','Jogos',Trophy]
+              ['games','Jogos',Trophy],
+      ['bible','Leitura bíblica',BookMarked],
+              ['bible','Leitura bíblica',BookMarked]
             ].map(([key,label,Icon])=>(
               <button key={key} onClick={()=>openSection(key)}><Icon size={17}/>{label}<span>↗</span></button>
             ))}
@@ -1075,7 +1098,7 @@ export default function App() {
     <section className="content">
       <ArchiveNavigation section={section} onNavigate={openSection} onHome={()=>setView('home')}/>
 
-      {section === 'games' ? (
+      {section === 'bible' ? <BibleReadingPlan progress={bibleProgress} onToggle={toggleBibleReading}/> : section === 'games' ? (
         selectedGame === 'termo' ? (
           <TermoGame
             supabase={supabase}
