@@ -32,7 +32,7 @@ export default function App() {
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [authMode, setAuthMode] = useState('login');
-  const [email, setEmail] = useState('ss.joaovic@gmail.com');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authMessage, setAuthMessage] = useState('');
   const [recoveryMode, setRecoveryMode] = useState(false);
@@ -84,8 +84,12 @@ export default function App() {
       return;
     }
 
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (error) setAuthMessage('Não foi possível verificar sua sessão. Atualize a página e tente novamente.');
+      setSession(data?.session ?? null);
+      setAuthReady(true);
+    }).catch(() => {
+      setAuthMessage('Não foi possível verificar sua sessão. Confira sua conexão e tente novamente.');
       setAuthReady(true);
     });
 
@@ -127,10 +131,10 @@ export default function App() {
 
     const rows = await Promise.all((data || []).map(async m => {
       const imageResult = m.image_path
-        ? await supabase.storage.from('memorias').createSignedUrl(m.image_path, 604800)
+        ? await supabase.storage.from('memorias').createSignedUrl(m.image_path, 3600)
         : { data: null };
       const videoResult = m.video_path
-        ? await supabase.storage.from('memorias').createSignedUrl(m.video_path, 604800)
+        ? await supabase.storage.from('memorias').createSignedUrl(m.video_path, 3600)
         : { data: null };
       return { ...m, image_url: imageResult.data?.signedUrl || null, video_url: videoResult.data?.signedUrl || null };
     }));
@@ -257,8 +261,8 @@ export default function App() {
     const {data,error}=await supabase.from('universe_memories').select('*').is('deleted_at',null).order('memory_date',{ascending:false});
     if(error) return;
     const rows=await Promise.all((data||[]).map(async item=>{
-      const imageResult=item.image_path?await supabase.storage.from('universe-memories').createSignedUrl(item.image_path,604800):{data:null};
-      const videoResult=item.video_path?await supabase.storage.from('universe-memories').createSignedUrl(item.video_path,604800):{data:null};
+      const imageResult=item.image_path?await supabase.storage.from('universe-memories').createSignedUrl(item.image_path,3600):{data:null};
+      const videoResult=item.video_path?await supabase.storage.from('universe-memories').createSignedUrl(item.video_path,3600):{data:null};
       return {...item,image_url:imageResult.data?.signedUrl||null,video_url:videoResult.data?.signedUrl||null};
     }));
     setAllPlanetMemories(rows);
@@ -268,8 +272,8 @@ export default function App() {
     const {data,error}=await supabase.from('universe_memories').select('*').eq('planet_id',planetId).is('deleted_at',null).order('memory_date',{ascending:false});
     if(error) throw error;
     const rows=await Promise.all((data||[]).map(async item=>{
-      const imageResult=item.image_path?await supabase.storage.from('universe-memories').createSignedUrl(item.image_path,604800):{data:null};
-      const videoResult=item.video_path?await supabase.storage.from('universe-memories').createSignedUrl(item.video_path,604800):{data:null};
+      const imageResult=item.image_path?await supabase.storage.from('universe-memories').createSignedUrl(item.image_path,3600):{data:null};
+      const videoResult=item.video_path?await supabase.storage.from('universe-memories').createSignedUrl(item.video_path,3600):{data:null};
       return {...item,image_url:imageResult.data?.signedUrl||null,video_url:videoResult.data?.signedUrl||null};
     }));
     setPlanetMemories(rows);
@@ -390,7 +394,7 @@ export default function App() {
 
     const rows=await Promise.all((data||[]).map(async s=>{
       if(!s.image_path)return {...s,image_url:null};
-      const {data:signed}=await supabase.storage.from('pequenas-coisas').createSignedUrl(s.image_path,604800);
+      const {data:signed}=await supabase.storage.from('pequenas-coisas').createSignedUrl(s.image_path,3600);
       return {...s,image_url:signed?.signedUrl||null};
     }));
 
@@ -746,7 +750,7 @@ export default function App() {
   }
 
   async function loadTrash() {
-    const tables = [['letters','Carta'],['memories','Memória'],['personal_entries','Registro'],['stickers','Pequena coisa']];
+    const tables = [['letters','Carta'],['memories','Memória'],['personal_entries','Registro'],['stickers','Pequena coisa'],['universe_planets','Planeta'],['universe_memories','Lembrança de planeta']];
 
     const results = await Promise.all(tables.map(async ([table,label]) => {
       const { data, error } = await supabase.from(table).select('*').not('deleted_at','is',null).order('deleted_at',{ascending:false});
@@ -763,7 +767,7 @@ export default function App() {
     try {
       const { error } = await supabase.from(item.trash_table).update({deleted_at:null}).eq('id',item.id);
       if(error) throw error;
-      await Promise.all([loadLetters(),loadMemories(),loadEntries(),loadStickers(),loadTrash()]);
+      await Promise.all([loadLetters(),loadMemories(),loadEntries(),loadStickers(),loadPlanets(),loadAllPlanetMemories(),loadTrash()]);
     } catch(err) {
       alert(`Não foi possível restaurar: ${err.message}`);
     } finally {
@@ -787,6 +791,14 @@ export default function App() {
       if(item.trash_table==='stickers' && item.image_path) {
         const {error}=await supabase.storage.from('pequenas-coisas').remove([item.image_path]);
         if(error) throw error;
+      }
+
+      if(item.trash_table==='universe_memories') {
+        const paths = [item.image_path, item.video_path].filter(Boolean);
+        if (paths.length) {
+          const {error}=await supabase.storage.from('universe-memories').remove(paths);
+          if(error) throw error;
+        }
       }
 
       const {error}=await supabase.from(item.trash_table).delete().eq('id',item.id);
