@@ -26,3 +26,6 @@ create policy "Usuário pode atualizar seu progresso bíblico"
 on public.bible_reading_progress for update
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
+
+-- Permissões SQL para usuários autenticados; a RLS continua isolando cada conta.
+grant select, insert, update on table public.bible_reading_progress to authenticated;
