@@ -8,6 +8,8 @@ create table if not exists public.letters (
   date date not null,
   title text not null,
   body text not null,
+  unlock_date date,
+  deleted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (user_id, number)
@@ -15,19 +17,23 @@ create table if not exists public.letters (
 
 alter table public.letters enable row level security;
 
+drop policy if exists "Usuário pode ler suas próprias cartas" on public.letters;
 create policy "Usuário pode ler suas próprias cartas"
 on public.letters for select
 using (auth.uid() = user_id);
 
+drop policy if exists "Usuário pode criar suas próprias cartas" on public.letters;
 create policy "Usuário pode criar suas próprias cartas"
 on public.letters for insert
 with check (auth.uid() = user_id);
 
+drop policy if exists "Usuário pode editar suas próprias cartas" on public.letters;
 create policy "Usuário pode editar suas próprias cartas"
-on public.letters for update
+on public.letters for update to authenticated
 using (auth.uid() = user_id)
 with check (auth.uid() = user_id);
 
+drop policy if exists "Usuário pode apagar suas próprias cartas" on public.letters;
 create policy "Usuário pode apagar suas próprias cartas"
 on public.letters for delete
 using (auth.uid() = user_id);
