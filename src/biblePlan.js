@@ -1,6 +1,9 @@
 const day = (date, character, reading) => ({date, character, reading});
 const sequence = (month, startDay, character, book, first, last) =>
-  Array.from({length:last-first+1},(_,i)=>day(`2027-${String(month).padStart(2,'0')}-${String(startDay+i).padStart(2,'0')}`,character,`${book} ${first+i}`));
+  Array.from({length:last-first+1},(_,i)=>{
+    const date = new Date(Date.UTC(2027,month-1,startDay+i)).toISOString().slice(0,10);
+    return day(date,character,`${book} ${first+i}`);
+  });
 
 const BIBLE_PLAN = [
   ...sequence(1,1,"Salomão / Sabedoria","Pv",1,31),
